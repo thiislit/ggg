@@ -1,0 +1,34 @@
+# Evita que Supabase (plan Free) pause el proyecto por inactividad.
+# Supabase pausa los proyectos sin actividad en la base de datos durante ~7 días; el juego
+# solo usa Realtime (sin tablas), así que cada 3 días se lee una fila de `keep_alive`.
+# La tabla es de solo lectura para la clave pública (ver docs/supabase-keepalive.md).
+# Si falla (proyecto pausado o tabla borrada), GitHub avisa por correo del job fallido.
+name: Supabase keep-alive
+
+on:
+    schedule:
+        - cron: '17 12 */3 * *' # cada 3 días a las 12:17 UTC
+    workflow_dispatch: # botón "Run workflow" para probarlo a mano
+
+permissions:
+    contents: read
+
+jobs:
+    ping:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        env:
+            # Valores públicos por diseño (los mismos que lleva el juego en onlineConfig.js)
+            SUPABASE_URL: https://tqsbidpyjpwptyinywap.supabase.co
+            SUPABASE_PUBLISHABLE_KEY: sb_publishable_RjgoYecwk5upX8dTEfrriw_bU1PFv49
+        steps:
+            - name: Read keep_alive row
+              run: |
+                  status=$(curl -sS -o body.json -w '%{http_code}' --retry 3 --retry-delay 10 \
+                    -H "apikey: $SUPABASE_PUBLISHABLE_KEY" \
+                    "$SUPABASE_URL/rest/v1/keep_alive?select=id&limit=1")
+                  echo "HTTP $status: $(cat body.json)"
+                  if [ "$status" != "200" ] || ! grep -q '"id"' body.json; then
+                    echo "::error::Supabase no respondió con la fila keep_alive (¿proyecto pausado o tabla borrada?)"
+                    exit 1
+                  fi
