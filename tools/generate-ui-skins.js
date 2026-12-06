@@ -77,25 +77,6 @@ const SKINS = {
         '.KDDDDDDDDDDDDK.',
         '..KKKKKKKKKKKK..',
     ],
-    // Marco de pantalla: borde de 4 px con relieve y centro TRANSPARENTE
-    ui_border: [
-        '.KKKKKKKKKKKKKK.',
-        'KWWWWWWWWWWWWWWK',
-        'KWHHHHHHHHHHHHSK',
-        'KWHKKKKKKKKKKSSK',
-        'KWHK........KSSK',
-        'KWHK........KSSK',
-        'KWHK........KSSK',
-        'KWHK........KSSK',
-        'KWHK........KSSK',
-        'KWHK........KSSK',
-        'KWHK........KSSK',
-        'KWHK........KSSK',
-        'KWHKKKKKKKKKKSSK',
-        'KSSSSSSSSSSSSSSK',
-        'KSSSSSSSSSSSSSSK',
-        '.KKKKKKKKKKKKKK.',
-    ],
 };
 
 /**
@@ -121,7 +102,8 @@ function drawRound(size, hollow) {
                 row += light > 0.45 ? 'W' : light > -0.1 ? 'H' : light > -0.6 ? 'S' : 'D';
             else if (hollow && d > outer - 3.5)
                 row += 'K'; // contorno interior
-            else if (hollow) row += '.'; // centro transparente
+            else if (hollow)
+                row += '.'; // centro transparente
             else if (Math.hypot(x - c * 0.65, y - c * 0.65) < size * 0.1)
                 row += 'W'; // brillo
             else row += 'F';
@@ -130,6 +112,53 @@ function drawRound(size, hollow) {
     }
     return rows;
 }
+/**
+ * Marco de pantalla con ESQUINAS REDONDEADAS (64x64, centro transparente), para que
+ * siga la curva de las pantallas de los teléfonos modernos. Borde de 4 px con relieve.
+ * Se estira en 9 partes con esquinas de 30 px (BORDER_SLICE en PixelFrame.js).
+ */
+function drawRoundedBorder(size = 64, radius = 26, thickness = 4) {
+    const rows = [];
+    for (let y = 0; y < size; y++) {
+        let row = '';
+        for (let x = 0; x < size; x++) {
+            const px = x + 0.5;
+            const py = y + 0.5;
+            const cx = Math.min(Math.max(px, radius), size - radius);
+            const cy = Math.min(Math.max(py, radius), size - radius);
+            const inCorner = cx !== px && cy !== py;
+            let depth;
+            let nx;
+            let ny;
+            if (inCorner) {
+                const dist = Math.hypot(px - cx, py - cy);
+                depth = radius - dist;
+                nx = (px - cx) / (dist || 1);
+                ny = (py - cy) / (dist || 1);
+            } else {
+                const edges = [
+                    [px, -1, 0],
+                    [py, 0, -1],
+                    [size - px, 1, 0],
+                    [size - py, 0, 1],
+                ];
+                const [d, ex, ey] = edges.reduce((m, e) => (e[0] < m[0] ? e : m));
+                depth = d;
+                nx = ex;
+                ny = ey;
+            }
+            const light = -(nx + ny) / Math.SQRT2; // 1 = arriba-izquierda
+            if (depth < 0 || depth >= thickness) row += '.';
+            else if (depth < 1 || depth >= thickness - 1)
+                row += 'K'; // contornos
+            else if (depth < 2) row += light > 0.2 ? 'W' : light < -0.2 ? 'D' : 'H';
+            else row += light > 0.2 ? 'H' : light < -0.2 ? 'S' : 'F';
+        }
+        rows.push(row);
+    }
+    return rows;
+}
+SKINS.ui_border = drawRoundedBorder();
 SKINS.ui_round = drawRound(24, false);
 SKINS.ui_ring = drawRound(24, true);
 

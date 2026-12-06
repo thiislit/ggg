@@ -29,6 +29,8 @@ export const PIXEL_SKIN = {
 
 /** Tamaño de las esquinas de la plantilla, en píxeles de la imagen. */
 const SLICE = 4;
+/** Esquinas del marco de pantalla redondeado (plantilla de 64x64). */
+export const BORDER_SLICE = 30;
 /** Tamaño de cada píxel de la plantilla en pantalla (unidades del juego). */
 export const DEFAULT_PIXEL = 4;
 
@@ -52,11 +54,22 @@ export function canUsePixelFrames(scene, key = PIXEL_SKIN.BUTTON) {
  * @param {number} height Alto final en unidades del juego
  * @param {number} tint Color (0xRRGGBB)
  * @param {number} [pixel] Tamaño de cada píxel de la plantilla
+ * @param {number} [slice] Tamaño de las esquinas fijas, en píxeles de la plantilla
  * @returns {Phaser.GameObjects.NineSlice | null}
  */
-export function addPixelFrame(scene, key, x, y, width, height, tint, pixel = DEFAULT_PIXEL) {
+export function addPixelFrame(
+    scene,
+    key,
+    x,
+    y,
+    width,
+    height,
+    tint,
+    pixel = DEFAULT_PIXEL,
+    slice = SLICE
+) {
     if (!canUsePixelFrames(scene, key)) return null;
-    const minSize = SLICE * 2;
+    const minSize = slice * 2;
     const frame = scene.add.nineslice(
         x,
         y,
@@ -64,10 +77,10 @@ export function addPixelFrame(scene, key, x, y, width, height, tint, pixel = DEF
         undefined,
         Math.max(minSize, Math.round(width / pixel)),
         Math.max(minSize, Math.round(height / pixel)),
-        SLICE,
-        SLICE,
-        SLICE,
-        SLICE
+        slice,
+        slice,
+        slice,
+        slice
     );
     frame.setScale(pixel);
     frame.setTint(tint);
