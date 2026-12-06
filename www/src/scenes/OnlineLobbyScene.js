@@ -4,6 +4,7 @@ import { AudioManager } from '../managers/AudioManager.js';
 import { CampaignManager } from '../managers/CampaignManager.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
+import { shareRoomCode } from '../managers/ShareManager.js';
 import {
     SupabaseOnlineChannel,
     getSupabaseClient,
@@ -118,9 +119,28 @@ export class OnlineLobbyScene extends Phaser.Scene {
             yoyo: true,
             repeat: -1,
         });
+        this.addButton(width / 2, height * 0.66, 'SHARE CODE', CONFIG.THEME.PRIMARY, () =>
+            this.shareCode(code)
+        );
         this.addButton(width / 2, height * 0.88, 'CANCEL', CONFIG.THEME.SECONDARY, () =>
             this.showMenu()
         );
+    }
+
+    /** Abre el menú de compartir del teléfono (o copia el código si no hay). */
+    async shareCode(code) {
+        const result = await shareRoomCode(code);
+        if (!this.waitingText) return; // la vista cambió mientras se compartía
+        if (result === 'copied') this.flashWaitingText('CODE COPIED!');
+        else if (result === 'unavailable') this.flashWaitingText('SHARE NOT AVAILABLE');
+    }
+
+    flashWaitingText(text) {
+        const label = this.waitingText;
+        label.setText(text);
+        this.time.delayedCall(1800, () => {
+            if (this.waitingText === label) label.setText('WAITING FOR RIVAL...');
+        });
     }
 
     showJoin(message = '') {
