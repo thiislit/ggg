@@ -33,9 +33,9 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 
 ## Pantalla completa
 
-- **Alto adaptable**: el ancho del juego es siempre 720 y el alto se calcula con la proporción real de la pantalla (, entre 1280 y 1700). Las escenas deben posicionar con , nunca con 1280 fijo.
-- **Borde a borde**:  (index.html) + plugin  de Capacitor (, modo inmersivo) + tema Android con .
-- **Zona de la cámara**: SplashScene guarda / (unidades del juego) en el registry. Para textos o botones cerca de los bordes usar  y .
+- **Alto adaptable**: el ancho del juego es siempre 720 y el alto se calcula con la proporción real de la pantalla (`managers/ScreenFit.js`, entre 1280 y 1700). Las escenas deben posicionar con `this.scale.height`, nunca con 1280 fijo.
+- **Borde a borde**: `viewport-fit=cover` (index.html) + plugin `SystemBars` de Capacitor (`hidden: true`, modo inmersivo) + tema Android con `windowLayoutInDisplayCutoutMode=shortEdges`.
+- **Zona de la cámara**: SplashScene guarda `safeTop`/`safeBottom` (unidades del juego) en el registry. Para textos o botones cerca de los bordes usar `belowSafeTop(scene, y)` y `aboveSafeBottom(scene, y)`.
 - En Android con WebView < 140 Capacitor aparta la app de la zona de la cámara (queda una franja); con WebView actual (teléfonos al día) ocupa toda la pantalla.
 
 ## Online Versus
