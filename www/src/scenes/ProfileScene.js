@@ -5,6 +5,7 @@ import { GAME_DATA } from '../data/GameData.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { ArrowSelector } from '../ui/components/ArrowSelector.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
+import { belowSafeTop } from '../managers/ScreenFit.js';
 
 export class ProfileScene extends Phaser.Scene {
     constructor() {
@@ -25,7 +26,7 @@ export class ProfileScene extends Phaser.Scene {
         // 2. Título Superior
         const titleText = this.fromStory ? 'IDENTIFY YOURSELF' : 'PLAYER PROFILE';
         this.add
-            .text(width / 2, height * 0.07, titleText, {
+            .text(width / 2, belowSafeTop(this, height * 0.07), titleText, {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '26px',
                 color: colors.PRIMARY_STR,

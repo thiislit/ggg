@@ -20,31 +20,14 @@ export class BackgroundScene extends Phaser.Scene {
         // --- MODO IMAGEN ESTÁTICA ---
         this.bgStatic = this.add.image(width / 2, height / 2, savedTheme);
 
-        this.bgStatic.setDisplaySize(width, height);
         this.bgStatic.setDepth(-100);
 
         if (savedTheme === ASSET_KEYS.IMAGES.BG_GREEN) {
             this.bgStatic.setTint(0x88ff88);
         }
 
-        // --- ANIMACIÓN DE PALPITAR ---
-        this.tweens.add({
-            targets: this.bgStatic,
-            scale: this.bgStatic.scale * 1.04,
-            duration: 3000,
-            yoyo: true,
-            repeat: -1,
-            ease: 'Sine.easeInOut',
-        });
-
-        this.tweens.add({
-            targets: this.bgStatic,
-            alpha: 0.85,
-            duration: 2500,
-            yoyo: true,
-            repeat: -1,
-            ease: 'Sine.easeInOut',
-        });
+        // Escala "cubrir" (sin deformar ni dejar huecos en pantallas altas) + palpitar y respirar
+        this.applyBackgroundAnimations();
 
         // Animaciones creadas globalmente en SplashScene
 
@@ -77,8 +60,10 @@ export class BackgroundScene extends Phaser.Scene {
         // --- LÓGICA DE ESCALADO "COVER" (Mantener proporción) ---
         const width = this.scale.width;
         const height = this.scale.height;
-        const scaleX = width / this.bgStatic.width;
-        const scaleY = height / this.bgStatic.height;
+        // Tamaño real de la imagen actual (no el del objeto, que puede venir de la anterior)
+        const frame = this.bgStatic.frame;
+        const scaleX = width / frame.realWidth;
+        const scaleY = height / frame.realHeight;
         const scale = Math.max(scaleX, scaleY);
 
         this.bgStatic.setScale(scale);

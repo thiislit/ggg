@@ -5,6 +5,7 @@ import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { DataManager } from '../managers/DataManager.js';
 import { CampaignManager } from '../managers/CampaignManager.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
+import { getSafeInsets } from '../managers/ScreenFit.js';
 
 export class SplashScene extends Phaser.Scene {
     constructor() {
@@ -115,22 +116,16 @@ export class SplashScene extends Phaser.Scene {
         this.scene.sendToBack('BackgroundScene');
         this.scene.bringToTop();
 
-        // --- SAFE AREA DETECTION ---
-        if (window.Capacitor && window.Capacitor.Plugins.SafeArea) {
-            window.Capacitor.Plugins.SafeArea.getSafeAreaInsets()
-                .then(({ insets }) => {
-                    this.game.registry.set('safeTop', insets.top);
-                    this.game.registry.set('safeBottom', insets.bottom);
-                    console.warn('Safe Area detected:', insets);
-                })
-                .catch(() => {
-                    this.game.registry.set('safeTop', 0);
-                    this.game.registry.set('safeBottom', 0);
-                });
-        } else {
-            this.game.registry.set('safeTop', 0);
-            this.game.registry.set('safeBottom', 0);
-        }
+        // --- ZONA SEGURA (notch / cámara / barra de gestos), en unidades del juego ---
+        const updateSafeArea = () => {
+            const insets = getSafeInsets();
+            this.game.registry.set('safeTop', insets.top);
+            this.game.registry.set('safeBottom', insets.bottom);
+        };
+        updateSafeArea();
+        // Capacitor publica las zonas un instante después de cargar la página
+        this.time.delayedCall(400, updateSafeArea);
+        window.addEventListener('resize', updateSafeArea);
 
         this.sound.pauseOnBlur = false;
 

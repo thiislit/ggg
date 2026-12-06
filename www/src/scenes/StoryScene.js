@@ -1,3 +1,4 @@
+import { aboveSafeBottom } from '../managers/ScreenFit.js';
 import { CONFIG } from '../data/config.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { DataManager } from '../managers/DataManager.js';
@@ -114,7 +115,10 @@ export class StoryScene extends Phaser.Scene {
 
         // 3. Caja de Texto
         const boxHeight = height * 0.3;
-        this.textBox = this.add.container(width / 2, height - boxHeight / 2 - 20);
+        this.textBox = this.add.container(
+            width / 2,
+            aboveSafeBottom(this, height - 20) - boxHeight / 2
+        );
 
         const bgBox = this.add
             .rectangle(0, 0, width * 0.9, boxHeight, 0x000000, 0.8)
@@ -135,7 +139,7 @@ export class StoryScene extends Phaser.Scene {
         this.textBox.setAlpha(0);
 
         this.tapText = this.add
-            .text(width / 2, height - 30, 'TAP TO CONTINUE ►', {
+            .text(width / 2, aboveSafeBottom(this, height - 30), 'TAP TO CONTINUE ►', {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
                 color: '#ffffff',

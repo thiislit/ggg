@@ -1,3 +1,4 @@
+import { aboveSafeBottom } from '../managers/ScreenFit.js';
 import { DataManager } from '../managers/DataManager.js';
 import { CONFIG } from '../data/config.js';
 import { CampaignManager } from '../managers/CampaignManager.js';
@@ -167,7 +168,7 @@ export class MainMenuScene extends Phaser.Scene {
 
         // --- VERSIÓN ---
         this.versionText = this.add
-            .text(width - 20, height - 20, `v${APP_VERSION}`, {
+            .text(width - 30, aboveSafeBottom(this, height - 20), `v${APP_VERSION}`, {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: CONFIG.FONTS.SIZES.SMALL,
                 color: CONFIG.THEME.secondaryStr,

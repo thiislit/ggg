@@ -1,3 +1,4 @@
+import { aboveSafeBottom } from '../managers/ScreenFit.js';
 import { DataManager } from '../managers/DataManager.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { CONFIG } from '../data/config.js';
@@ -296,7 +297,7 @@ export class SettingsScene extends Phaser.Scene {
 
         // 10. Footer
         this.add
-            .text(60, height - 30, 'PRIVACY', {
+            .text(60, aboveSafeBottom(this, height - 30), 'PRIVACY', {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '10px',
                 color: '#666',
@@ -306,7 +307,7 @@ export class SettingsScene extends Phaser.Scene {
             .on('pointerdown', () => window.open('privacy.html', '_self'));
 
         this.add
-            .text(width - 60, height - 30, 'CREDITS', {
+            .text(width - 60, aboveSafeBottom(this, height - 30), 'CREDITS', {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '10px',
                 color: '#666',

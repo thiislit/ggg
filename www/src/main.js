@@ -9,12 +9,14 @@ import { StoryScene } from './scenes/StoryScene.js';
 import { EpilogueScene } from './scenes/EpilogueScene.js'; // Importar la nueva escena
 import { OnlineLobbyScene } from './scenes/OnlineLobbyScene.js';
 import { MobileManager } from './managers/MobileManager.js'; // Import MobileManager
-import { GAME_WIDTH, GAME_HEIGHT } from './constants/game.js';
+import { GAME_WIDTH } from './constants/game.js';
+import { computeGameHeight } from './managers/ScreenFit.js';
 
 const config = {
     type: Phaser.AUTO,
     width: GAME_WIDTH,
-    height: GAME_HEIGHT,
+    // Alto según la proporción real de la pantalla: sin franjas negras en teléfonos alargados
+    height: computeGameHeight(window.innerWidth, window.innerHeight),
     backgroundColor: '#000000', // Color base negro (se verá mientras carga el fondo)
     pixelArt: true,
     scale: {

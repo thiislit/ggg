@@ -31,6 +31,13 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 4. Después de modificar recursos o complementos de Capacitor se ejecuta `npm run sync` antes de probar Android o iOS.
 5. `android/` e `ios/` no se editan manualmente salvo configuraciones nativas que estén documentadas; cualquier cambio nativo debe probarse en un dispositivo o emulador.
 
+## Pantalla completa
+
+- **Alto adaptable**: el ancho del juego es siempre 720 y el alto se calcula con la proporción real de la pantalla (, entre 1280 y 1700). Las escenas deben posicionar con , nunca con 1280 fijo.
+- **Borde a borde**:  (index.html) + plugin  de Capacitor (, modo inmersivo) + tema Android con .
+- **Zona de la cámara**: SplashScene guarda / (unidades del juego) en el registry. Para textos o botones cerca de los bordes usar  y .
+- En Android con WebView < 140 Capacitor aparta la app de la zona de la cámara (queda una franja); con WebView actual (teléfonos al día) ocupa toda la pantalla.
+
 ## Online Versus
 
 Partidas 1 contra 1 entre dos dispositivos usando **Supabase Realtime** (sin tablas ni servidor propio).

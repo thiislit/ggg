@@ -6,7 +6,7 @@ import {
     readScene,
     waitForGameState,
     tapGame,
-    menuButtonY,
+    tapMenu,
     MENU,
 } from './helpers.js';
 
@@ -28,7 +28,7 @@ async function tapChoice(page, index) {
 }
 
 async function startQuickPlay(page) {
-    await tapGame(page, 360, menuButtonY(MENU.QUICK_PLAY));
+    await tapMenu(page, MENU.QUICK_PLAY);
     await waitForScene(page, 'GameScene');
     await waitForGameState(page, 'IDLE');
     await page.waitForFunction(() => window.__RPS_GAME__.scene.getScene('GameScene').nextRondaBtn);
@@ -81,7 +81,7 @@ test.describe('RPS Retro en navegador', () => {
         page,
     }) => {
         await openMenu(page);
-        await tapGame(page, 360, menuButtonY(MENU.ONLINE));
+        await tapMenu(page, MENU.ONLINE);
         await waitForScene(page, 'OnlineLobbyScene');
 
         const practice = await readScene(page, 'OnlineLobbyScene', (s) => {

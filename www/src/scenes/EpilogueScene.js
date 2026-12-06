@@ -1,3 +1,4 @@
+import { aboveSafeBottom } from '../managers/ScreenFit.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { CONFIG } from '../data/config.js';
 import { DataManager } from '../managers/DataManager.js';
@@ -83,7 +84,7 @@ export class EpilogueScene extends Phaser.Scene {
 
         // 3. UI
         this.tapText = this.add
-            .text(width / 2, height - 50, 'TAP TO CONTINUE ►', {
+            .text(width / 2, aboveSafeBottom(this, height - 50), 'TAP TO CONTINUE ►', {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: '#ffffff',

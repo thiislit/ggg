@@ -17,6 +17,12 @@
       "spinnerColor": "#999999",
       "splashFullScreen": true,
       "splashImmersive": true
+    },
+    "SystemBars": {
+      "insetsHandling": "css",
+      "hidden": true,
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
     }
   }
 }

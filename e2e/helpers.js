@@ -1,8 +1,5 @@
 import { expect } from '@playwright/test';
 
-export const GAME_WIDTH = 720;
-export const GAME_HEIGHT = 1280;
-
 /**
  * Prepara la página: tutorial marcado como visto (si no, tapa la partida) y
  * recoge errores de JavaScript para que cada prueba pueda exigir que no haya ninguno.
@@ -58,20 +55,30 @@ export async function waitForGameState(page, states) {
     );
 }
 
-/** Toca el lienzo en coordenadas del juego (720x1280), igual que un dedo. */
+/** Tamaño actual del juego (el alto se adapta a la pantalla, ver ScreenFit.js). */
+export async function gameSize(page) {
+    return page.evaluate(() => ({
+        width: window.__RPS_GAME__.scale.width,
+        height: window.__RPS_GAME__.scale.height,
+    }));
+}
+
+/** Toca el lienzo en coordenadas del juego, igual que un dedo. */
 export async function tapGame(page, x, y) {
     const canvas = page.locator('canvas');
     const box = await canvas.boundingBox();
     expect(box).not.toBeNull();
+    const size = await gameSize(page);
     await page.mouse.click(
-        box.x + (x * box.width) / GAME_WIDTH,
-        box.y + (y * box.height) / GAME_HEIGHT
+        box.x + (x * box.width) / size.width,
+        box.y + (y * box.height) / size.height
     );
 }
 
-/** Posición de un botón del menú principal (mismo cálculo que MainMenuScene). */
-export function menuButtonY(index) {
-    return GAME_HEIGHT * 0.32 + index * GAME_HEIGHT * 0.095;
+/** Toca un botón del menú principal (mismo cálculo que MainMenuScene). */
+export async function tapMenu(page, index) {
+    const { width, height } = await gameSize(page);
+    await tapGame(page, width / 2, height * 0.32 + index * height * 0.095);
 }
 
 export const MENU = { STORY: 0, ONLINE: 1, QUICK_PLAY: 2, PROFILE: 3, OPTIONS: 4 };
