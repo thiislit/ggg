@@ -6,6 +6,7 @@ import { CREDITS } from '../data/Credits.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { Switch } from '../ui/components/Switch.js';
 import { Slider } from '../ui/components/Slider.js';
+import { PIXEL_SKIN, addPixelFrame, labelStyleFor } from '../ui/components/PixelFrame.js';
 
 export class SettingsScene extends Phaser.Scene {
     constructor() {
@@ -287,26 +288,64 @@ export class SettingsScene extends Phaser.Scene {
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0, 0.5);
+        // Botón 16 bits (como todos los del juego) para que se vea que abre un panel
+        const VOICE_BTN = { w: 150, h: 46 };
+        const voiceBtn = this.add.container(width / 2 + 110, voiceY);
+        const voiceFrame = addPixelFrame(
+            this,
+            PIXEL_SKIN.BUTTON,
+            0,
+            0,
+            VOICE_BTN.w,
+            VOICE_BTN.h,
+            0x888888,
+            2
+        );
+        const voiceFlat = voiceFrame ? null : this.add.graphics();
         this.voiceValue = this.add
-            .text(width / 2 + valueX + 40, voiceY, '', {
+            .text(0, -1, '', { fontFamily: '"Press Start 2P"', fontSize: '13px' })
+            .setOrigin(0.5);
+        const voiceArrow = this.add
+            .text(VOICE_BTN.w / 2 + 16, 0, '►', {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
-                color: colors.ACCENT_STR,
+                color: colors.PRIMARY_STR,
             })
-            .setOrigin(0.5)
+            .setOrigin(0.5);
+        voiceBtn.add([voiceFrame, voiceFlat, this.voiceValue, voiceArrow].filter(Boolean));
+        voiceBtn
+            .setSize(VOICE_BTN.w + 40, VOICE_BTN.h + 16)
             .setInteractive({ useHandCursor: true });
-        const showVoice = () =>
-            this.voiceValue?.active &&
-            this.voiceValue.setText(DataManager.isVoiceChatOn() ? 'ON ►' : 'OFF ►');
+        // La flecha "late" hacia la derecha: invita a tocar
+        this.tweens.add({ targets: voiceArrow, x: '+=8', duration: 450, yoyo: true, repeat: -1 });
+
+        const showVoice = () => {
+            if (!this.voiceValue?.active) return;
+            const on = DataManager.isVoiceChatOn();
+            const color = on ? CONFIG.THEME.PRIMARY : 0x888888;
+            this.voiceValue.setText(on ? 'ON ⚙' : 'OFF ⚙').setColor(labelStyleFor(color).fill);
+            voiceFrame?.setTint(color);
+            if (voiceFlat) {
+                voiceFlat.clear().fillStyle(color, 1);
+                voiceFlat.fillRoundedRect(
+                    -VOICE_BTN.w / 2,
+                    -VOICE_BTN.h / 2,
+                    VOICE_BTN.w,
+                    VOICE_BTN.h,
+                    8
+                );
+            }
+        };
         showVoice();
         const openVoice = (pointer, localX, localY, event) => {
             event?.stopPropagation?.();
             AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+            this.tweens.add({ targets: voiceBtn, scale: 0.92, duration: 60, yoyo: true });
             this.scene.launch('VoiceSettingsScene');
             this.scene.bringToTop('VoiceSettingsScene');
             this.scene.get('VoiceSettingsScene').events.once('voice-settings-closed', showVoice);
         };
-        this.voiceValue.on('pointerdown', openVoice);
+        voiceBtn.on('pointerdown', openVoice);
         this.voiceLabel.setInteractive({ useHandCursor: true }).on('pointerdown', openVoice);
 
         // 9. Botón BACK

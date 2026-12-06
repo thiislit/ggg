@@ -8,6 +8,8 @@ const BUTTON_PIXEL = 3;
 const FLAT_RADIUS = 36;
 const OFF_COLOR = 0x666666;
 const REC_COLOR = 0xff2222;
+/** Avisos por encima de todo el combate (botones de elección = 500, PLAY = 2000). */
+const HINT_DEPTH = 2600;
 
 /**
  * Botones de voz pegados a la esquina de cada avatar (se mueven con él al cambiar
@@ -141,30 +143,44 @@ export class VoiceButtons {
         });
     }
 
-    /** Mensaje corto junto a tu avatar ("VOICE ON", "RIVAL VOICE IS OFF"...). */
+    /**
+     * Mensaje corto bajo tu avatar ("VOICE ON", "RIVAL VOICE IS OFF"...).
+     * Va en la escena (no dentro del avatar) con profundidad alta, para que nunca
+     * quede detrás de los botones de piedra, papel y tijera.
+     */
     hint(text) {
         if (!this.myAvatar) return;
         this.hintText?.destroy();
         const label = this.scene.add
-            .text(0, 140, text, {
+            .text(this.myAvatar.x, this.myAvatar.y + 150, text, {
                 fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '12px',
+                fontSize: '13px',
                 color: '#ffffff',
                 backgroundColor: '#000000',
                 align: 'center',
-                padding: { x: 8, y: 6 },
+                lineSpacing: 6,
+                padding: { x: 10, y: 8 },
             })
-            .setOrigin(0.5);
-        this.myAvatar.add(label);
+            .setOrigin(0.5)
+            .setDepth(HINT_DEPTH);
+        // Borde del color del tema alrededor del aviso
+        const border = this.scene.add
+            .rectangle(label.x, label.y, label.width + 6, label.height + 6)
+            .setStrokeStyle(3, CONFIG.THEME.primary)
+            .setDepth(HINT_DEPTH);
         this.hintText = label;
+        this.hintBorder?.destroy();
+        this.hintBorder = border;
         this.scene.tweens.add({
-            targets: label,
+            targets: [label, border],
             alpha: 0,
-            delay: 1800,
+            delay: 2200,
             duration: 400,
             onComplete: () => {
                 label.destroy();
+                border.destroy();
                 if (this.hintText === label) this.hintText = null;
+                if (this.hintBorder === border) this.hintBorder = null;
             },
         });
     }
@@ -174,6 +190,7 @@ export class VoiceButtons {
         this.mine?.container.destroy();
         this.theirs?.container.destroy();
         this.hintText?.destroy();
+        this.hintBorder?.destroy();
         this.mine = null;
         this.theirs = null;
     }
