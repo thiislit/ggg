@@ -1,6 +1,7 @@
 import { CONFIG } from '../../data/config.js';
 import { ASSET_KEYS } from '../../constants/AssetKeys.js';
 import { AudioManager } from '../../managers/AudioManager.js';
+import { PIXEL_SKIN, addPixelFrame, addPixelImage, paintPiece } from './PixelFrame.js';
 
 export class Switch extends Phaser.GameObjects.Container {
     /**
@@ -32,8 +33,14 @@ export class Switch extends Phaser.GameObjects.Container {
     }
 
     setupGraphics() {
+        // 16 bits: ON = botón encendido del color del tema, OFF = ventana gris
+        const cx = this.valueX + 40;
+        this.frameOn = addPixelFrame(this.scene, PIXEL_SKIN.BUTTON, cx, 0, 88, 34, 0xffffff, 2);
+        this.frameOff = this.frameOn
+            ? addPixelFrame(this.scene, PIXEL_SKIN.PANEL, cx, 0, 88, 34, 0x888888, 2)
+            : null;
         this.switchBg = this.scene.add.graphics();
-        this.add(this.switchBg);
+        this.add([this.frameOn, this.frameOff, this.switchBg].filter(Boolean));
     }
 
     setupText() {
@@ -55,7 +62,9 @@ export class Switch extends Phaser.GameObjects.Container {
     }
 
     setupHandle() {
-        this.handle = this.scene.add.circle(0, 0, 14, this.colors.ACCENT);
+        this.handle =
+            addPixelImage(this.scene, PIXEL_SKIN.ROUND, 0, 0, 1, this.colors.ACCENT) ||
+            this.scene.add.circle(0, 0, 14, this.colors.ACCENT);
         this.add(this.handle);
     }
 
@@ -81,6 +90,16 @@ export class Switch extends Phaser.GameObjects.Container {
     }
 
     drawSwitch(enabled) {
+        if (this.frameOn) {
+            this.frameOn.setVisible(enabled).setTint(this.colors.PRIMARY);
+            this.frameOff.setVisible(!enabled);
+            paintPiece(this.handle, enabled ? 0xffffff : this.colors.ACCENT);
+            const text = enabled ? CONFIG.COLORS.TEXT_DARK : this.colors.ACCENT_STR;
+            this.offText.setFill(text);
+            this.onText.setFill(text);
+            this.moveHandle(enabled);
+            return;
+        }
         this.switchBg.clear();
         this.switchBg.lineStyle(2, this.colors.ACCENT);
         this.switchBg.strokeRoundedRect(this.valueX, -15, 80, 30, 15);
@@ -88,17 +107,21 @@ export class Switch extends Phaser.GameObjects.Container {
         if (enabled) {
             this.switchBg.fillStyle(this.colors.ACCENT, 1);
             this.switchBg.fillRoundedRect(this.valueX, -15, 80, 30, 15);
-            this.handle.setFillStyle(this.colors.PRIMARY);
+            paintPiece(this.handle, this.colors.PRIMARY);
             this.offText.setFill(CONFIG.COLORS.TEXT_DARK);
             this.onText.setFill(CONFIG.COLORS.TEXT_DARK);
         } else {
             this.switchBg.fillStyle(0x000000, 1);
             this.switchBg.fillRoundedRect(this.valueX, -15, 80, 30, 15);
-            this.handle.setFillStyle(this.colors.ACCENT);
+            paintPiece(this.handle, this.colors.ACCENT);
             this.offText.setFill(this.colors.ACCENT_STR);
             this.onText.setFill(this.colors.ACCENT_STR);
         }
 
+        this.moveHandle(enabled);
+    }
+
+    moveHandle(enabled) {
         this.scene.tweens.killTweensOf(this.handle);
         this.scene.tweens.add({
             targets: this.handle,

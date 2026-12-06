@@ -5,6 +5,10 @@ import { RetroButton } from './components/RetroButton.js';
 import { LAYOUT } from '../data/Layout.js';
 import { CombatParticipants } from './components/CombatParticipants.js';
 import { CombatTimer } from './components/CombatTimer.js';
+import { PIXEL_SKIN, addPixelFrame, addPixelImage } from './components/PixelFrame.js';
+
+/** Tamaño de píxel del marco de pantalla 16 bits (borde de 4 píxeles = 12 px). */
+const BORDER_PIXEL = 3;
 
 export class CombatUI {
     constructor(scene, enemy) {
@@ -18,6 +22,30 @@ export class CombatUI {
 
     // --- MARGINS & GRID ---
     updateMainMargins(width, height) {
+        // Marco 16 bits (se rehace si cambia el tamaño; el color se repinta)
+        const frame = this.elements.mainFrame;
+        if (frame && (frame.getData('w') !== width || frame.getData('h') !== height)) {
+            frame.destroy();
+            this.elements.mainFrame = null;
+        }
+        if (!this.elements.mainFrame) {
+            this.elements.mainFrame = addPixelFrame(
+                this.scene,
+                PIXEL_SKIN.BORDER,
+                width / 2,
+                height / 2,
+                width,
+                height,
+                CONFIG.THEME.primary,
+                BORDER_PIXEL
+            );
+            this.elements.mainFrame?.setDepth(1000).setData({ w: width, h: height });
+        }
+        if (this.elements.mainFrame) {
+            this.elements.mainFrame.setTint(CONFIG.THEME.primary);
+            return;
+        }
+
         if (!this.elements.mainMargin) {
             this.elements.mainMargin = this.scene.add.graphics().setDepth(1000);
         }
@@ -215,16 +243,20 @@ export class CombatUI {
     createNextRondaBtn(label, barY) {
         const { width } = this.scene.scale;
         const container = this.scene.add.container(width / 2, barY - 40).setDepth(2000);
-        const circle = this.scene.add
-            .circle(0, 0, 75, CONFIG.THEME.secondary)
-            .setStrokeStyle(4, CONFIG.THEME.primary);
+        // Botón redondo 16 bits (24 px x 6 = 144); sin WebGL, el círculo plano
+        const circle =
+            addPixelImage(this.scene, PIXEL_SKIN.ROUND, 0, 0, 6, CONFIG.THEME.secondary) ||
+            this.scene.add
+                .circle(0, 0, 75, CONFIG.THEME.secondary)
+                .setStrokeStyle(4, CONFIG.THEME.primary);
         const text = this.scene.add
             .text(0, 0, label, {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: label.length > 5 ? '18px' : '24px',
                 fill: '#ffffff',
             })
-            .setOrigin(0.5);
+            .setOrigin(0.5)
+            .setShadow(3, 3, '#000000', 0, false, true);
 
         container.add([circle, text]).setScale(0);
         container.setInteractive(new Phaser.Geom.Circle(0, 0, 75), Phaser.Geom.Circle.Contains);

@@ -3,7 +3,7 @@
  *
  *   node tools/generate-ui-skins.js
  *
- * Son PNG de 16x16 en GRIS: el juego los estira en 9 partes (esquinas de 4 px fijas)
+ * Son PNG de 16x16 (los redondos, 24x24) en GRIS: el juego los estira en 9 partes (esquinas de 4 px fijas)
  * y los pinta con el color del tema (tinte = multiplicar). Por eso:
  *   - blanco  = color del tema al 100 %
  *   - grises  = tonos más oscuros del mismo color
@@ -77,21 +77,76 @@ const SKINS = {
         '.KDDDDDDDDDDDDK.',
         '..KKKKKKKKKKKK..',
     ],
+    // Marco de pantalla: borde de 4 px con relieve y centro TRANSPARENTE
+    ui_border: [
+        '.KKKKKKKKKKKKKK.',
+        'KWWWWWWWWWWWWWWK',
+        'KWHHHHHHHHHHHHSK',
+        'KWHKKKKKKKKKKSSK',
+        'KWHK........KSSK',
+        'KWHK........KSSK',
+        'KWHK........KSSK',
+        'KWHK........KSSK',
+        'KWHK........KSSK',
+        'KWHK........KSSK',
+        'KWHK........KSSK',
+        'KWHK........KSSK',
+        'KWHKKKKKKKKKKSSK',
+        'KSSSSSSSSSSSSSSK',
+        'KSSSSSSSSSSSSSSK',
+        '.KKKKKKKKKKKKKK.',
+    ],
 };
+
+/**
+ * Botones redondos 24x24 dibujados por fórmula (círculo pixel art con luz arriba-izquierda).
+ * - ui_round: relleno del color del tema (botón PLAY / NEXT)
+ * - ui_ring: aro de color con el centro oscuro (piedra, papel, tijera)
+ */
+function drawRound(size, hollow) {
+    const rows = [];
+    const c = (size - 1) / 2; // centro entre píxeles
+    const outer = c + 0.5; // radio exterior (perfil de círculo limpio, sin bultos)
+    for (let y = 0; y < size; y++) {
+        let row = '';
+        for (let x = 0; x < size; x++) {
+            const dx = x - c;
+            const dy = y - c;
+            const d = Math.hypot(dx, dy);
+            const light = -(dx + dy) / (Math.SQRT2 * (d || 1)); // 1 = arriba-izquierda
+            if (d > outer) row += '.';
+            else if (d > outer - 1.1)
+                row += 'K'; // contorno
+            else if (d > outer - (hollow ? 2.6 : 3.1))
+                row += light > 0.45 ? 'W' : light > -0.1 ? 'H' : light > -0.6 ? 'S' : 'D';
+            else if (hollow && d > outer - 3.5)
+                row += 'K'; // contorno interior
+            else if (hollow) row += 'i';
+            else if (Math.hypot(x - c * 0.65, y - c * 0.65) < size * 0.1)
+                row += 'W'; // brillo
+            else row += 'F';
+        }
+        rows.push(row);
+    }
+    return rows;
+}
+SKINS.ui_round = drawRound(24, false);
+SKINS.ui_ring = drawRound(24, true);
 
 async function main() {
     const outDir = path.join(__dirname, '..', 'www', 'assets', 'ui');
     fs.mkdirSync(outDir, { recursive: true });
     for (const [name, rows] of Object.entries(SKINS)) {
-        const pixels = Buffer.alloc(16 * 16 * 4);
+        const size = rows.length;
+        const pixels = Buffer.alloc(size * size * 4);
         rows.forEach((row, y) =>
             [...row].forEach((ch, x) => {
                 if (ch === '.') return;
                 const g = GRAY[ch];
-                pixels.set([g, g, g, 255], (y * 16 + x) * 4);
+                pixels.set([g, g, g, 255], (y * size + x) * 4);
             })
         );
-        await sharp(pixels, { raw: { width: 16, height: 16, channels: 4 } })
+        await sharp(pixels, { raw: { width: size, height: size, channels: 4 } })
             .png()
             .toFile(path.join(outDir, `${name}.png`));
         console.log(`✔ ${name}.png`);

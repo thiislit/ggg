@@ -1,5 +1,6 @@
 import { CONFIG } from '../../data/config.js';
 import { AudioManager } from '../../managers/AudioManager.js';
+import { PIXEL_SKIN, addPixelFrame, addPixelImage } from './PixelFrame.js';
 
 /**
  * Selector Component with lateral arrows.
@@ -20,7 +21,24 @@ export class ArrowSelector extends Phaser.GameObjects.Container {
         } = options;
 
         // 1. Draw Background (If required)
-        if (type !== 'none') {
+        // 16 bits: aro (circular) o ventana (square); sin WebGL, el dibujo plano
+        const pixelBg =
+            type === 'circular'
+                ? addPixelImage(
+                      this.scene,
+                      PIXEL_SKIN.RING,
+                      0,
+                      0,
+                      Math.max(1, Math.round(size / 20)),
+                      color
+                  )
+                : type === 'square'
+                  ? addPixelFrame(this.scene, PIXEL_SKIN.PANEL, 0, 0, size + 8, size + 8, color)
+                  : null;
+        if (pixelBg) {
+            this.bg = pixelBg;
+            this.add(this.bg);
+        } else if (type !== 'none') {
             this.bg = this.scene.add.graphics();
             this.bg.lineStyle(4, color, 0.8);
             this.bg.fillStyle(0x000000, 0.5);

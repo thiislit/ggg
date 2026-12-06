@@ -2,6 +2,7 @@ import { CONFIG } from '../../data/config.js';
 import { DataManager } from '../../managers/DataManager.js';
 import { HeartBar } from './HeartBar.js';
 import { LAYOUT } from '../../data/Layout.js';
+import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 
 /** Planetas que puede elegir un jugador en su perfil. */
 export const PLAYER_PLANETS = {
@@ -125,21 +126,23 @@ export class CombatParticipants {
         const container = this.scene.add.container(x, y);
         const frameWidth = 220;
         const frameHeight = 220;
-        const background = this.scene.add.graphics();
-        background.fillStyle(0x000000, 0.5).lineStyle(3, CONFIG.THEME.primary, 0.8);
-        background.fillRoundedRect(-frameWidth / 2, -frameHeight / 2, frameWidth, frameHeight, 10);
-        background.strokeRoundedRect(
-            -frameWidth / 2,
-            -frameHeight / 2,
-            frameWidth,
-            frameHeight,
-            10
+        // Ventana 16 bits; sin WebGL, el marco plano anterior
+        const pixelFrame = addPixelFrame(
+            this.scene,
+            PIXEL_SKIN.PANEL,
+            0,
+            0,
+            frameWidth + 8,
+            frameHeight + 8,
+            CONFIG.THEME.primary
         );
+        const background = pixelFrame || this.drawFlatAvatarFrame(frameWidth, frameHeight);
         let avatar;
         if (this.scene.textures.exists(key)) {
             avatar = this.scene.add.image(0, 0, key);
+            const inner = pixelFrame ? 40 : 20; // dejar ver el borde de la ventana
             avatar.setScale(
-                Math.min((frameWidth - 20) / avatar.width, (frameHeight - 20) / avatar.height)
+                Math.min((frameWidth - inner) / avatar.width, (frameHeight - inner) / avatar.height)
             );
             avatar.setAlpha(1).setVisible(true);
         } else {
@@ -150,6 +153,21 @@ export class CombatParticipants {
         }
         container.add([background, avatar]);
         return container;
+    }
+
+    /** Marco de avatar plano (sin WebGL). */
+    drawFlatAvatarFrame(frameWidth, frameHeight) {
+        const background = this.scene.add.graphics();
+        background.fillStyle(0x000000, 0.5).lineStyle(3, CONFIG.THEME.primary, 0.8);
+        background.fillRoundedRect(-frameWidth / 2, -frameHeight / 2, frameWidth, frameHeight, 10);
+        background.strokeRoundedRect(
+            -frameWidth / 2,
+            -frameHeight / 2,
+            frameWidth,
+            frameHeight,
+            10
+        );
+        return background;
     }
 
     updateHearts(container, lives) {

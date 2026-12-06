@@ -366,8 +366,8 @@ export class GameScene extends Phaser.Scene {
                 duration: CONFIG.TIMING.BUTTON_BOUNCE,
                 yoyo: true,
             });
-            const bg = btn.list[0];
-            const txt = btn.list[3];
+            const bg = btn.bg;
+            const txt = btn.label;
             if (bg) bg.setFillStyle(0xffffff);
             if (txt) txt.setFill('#000000');
         }

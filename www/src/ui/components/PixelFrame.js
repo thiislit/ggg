@@ -12,10 +12,19 @@ import { ASSET_KEYS } from '../../constants/AssetKeys.js';
  * disponible, `addPixelFrame` devuelve null y quien lo llama dibuja el diseño antiguo.
  */
 
+// (|| {}: algunos tests sustituyen ASSET_KEYS por una versión mínima sin IMAGES)
+const IMAGES = ASSET_KEYS.IMAGES || /** @type {typeof ASSET_KEYS.IMAGES} */ ({});
+
 export const PIXEL_SKIN = {
-    BUTTON: ASSET_KEYS.IMAGES.UI_BUTTON,
-    BUTTON_DOWN: ASSET_KEYS.IMAGES.UI_BUTTON_DOWN,
-    PANEL: ASSET_KEYS.IMAGES.UI_PANEL,
+    BUTTON: IMAGES.UI_BUTTON,
+    BUTTON_DOWN: IMAGES.UI_BUTTON_DOWN,
+    PANEL: IMAGES.UI_PANEL,
+    /** Marco de pantalla (centro transparente) */
+    BORDER: IMAGES.UI_BORDER,
+    /** Círculo relleno 24x24 (botón PLAY / NEXT) */
+    ROUND: IMAGES.UI_ROUND,
+    /** Aro 24x24 con centro oscuro (piedra, papel, tijera) */
+    RING: IMAGES.UI_RING,
 };
 
 /** Tamaño de las esquinas de la plantilla, en píxeles de la imagen. */
@@ -63,6 +72,23 @@ export function addPixelFrame(scene, key, x, y, width, height, tint, pixel = DEF
     frame.setScale(pixel);
     frame.setTint(tint);
     return frame;
+}
+
+/**
+ * Plantilla que NO se estira (los círculos): se agranda un número entero de veces
+ * para que los píxeles queden cuadrados.
+ * @returns {Phaser.GameObjects.Image | null}
+ */
+export function addPixelImage(scene, key, x, y, pixel, tint) {
+    if (!canUsePixelFrames(scene, key)) return null;
+    return scene.add.image(x, y, key).setScale(pixel).setTint(tint);
+}
+
+/** Colorea una pieza que puede ser imagen 16 bits (tinte) o forma plana (relleno). */
+export function paintPiece(piece, color) {
+    if (!piece) return;
+    if (typeof piece.setFillStyle === 'function') piece.setFillStyle(color);
+    else piece.setTint?.(color);
 }
 
 /** Grosor del borde de un panel (para dejar margen al texto de dentro). */

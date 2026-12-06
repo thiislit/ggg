@@ -1,4 +1,5 @@
 import { CONFIG } from '../../data/config.js';
+import { PIXEL_SKIN, addPixelFrame, addPixelImage, paintPiece } from './PixelFrame.js';
 
 export class Slider extends Phaser.GameObjects.Container {
     /**
@@ -30,14 +31,40 @@ export class Slider extends Phaser.GameObjects.Container {
     }
 
     setupTrack() {
-        this.track = this.scene.add.rectangle(0, 0, this.sliderWidth, 10, 0x444444).setOrigin(0.5);
+        this.track =
+            addPixelFrame(
+                this.scene,
+                PIXEL_SKIN.PANEL,
+                0,
+                0,
+                this.sliderWidth + 16,
+                16,
+                0x888888,
+                2
+            ) || this.scene.add.rectangle(0, 0, this.sliderWidth, 10, 0x444444).setOrigin(0.5);
         this.add(this.track);
     }
 
     setupHandle() {
-        this.handle = this.scene.add
-            .circle(0, 0, 15, this.colors.PRIMARY)
-            .setInteractive({ draggable: true, useHandCursor: true });
+        // 16 bits: botón redondo de 24 px (zona táctil más grande); sin WebGL, círculo plano
+        const pixelHandle = addPixelImage(
+            this.scene,
+            PIXEL_SKIN.ROUND,
+            0,
+            0,
+            1,
+            this.colors.PRIMARY
+        );
+        this.handle = pixelHandle
+            ? pixelHandle.setInteractive({
+                  hitArea: new Phaser.Geom.Rectangle(-12, -12, 48, 48),
+                  hitAreaCallback: Phaser.Geom.Rectangle.Contains,
+                  draggable: true,
+                  useHandCursor: true,
+              })
+            : this.scene.add
+                  .circle(0, 0, 15, this.colors.PRIMARY)
+                  .setInteractive({ draggable: true, useHandCursor: true });
         this.add(this.handle);
     }
 
@@ -64,6 +91,6 @@ export class Slider extends Phaser.GameObjects.Container {
     // Método para refrescar los colores si el tema cambia
     refreshColors() {
         this.colors = CONFIG.THEME;
-        this.handle.setFillStyle(this.colors.PRIMARY);
+        paintPiece(this.handle, this.colors.PRIMARY);
     }
 }

@@ -42,8 +42,9 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 
 - Botones y ventanas usan plantillas de 16×16 en gris (`www/assets/ui/`, generadas con `tools/generate-ui-skins.js`) estiradas en 9 partes (*nine-slice*, esquinas de 4 px) y pintadas con el color del tema.
 - Todo pasa por `ui/components/PixelFrame.js` (`addPixelFrame`). El *nine-slice* de Phaser solo existe con WebGL: si no hay, devuelve `null` y cada sitio dibuja su diseño plano anterior.
-- Ya convertidos: `RetroButton` (todos los botones), diálogos de combate, ventana de la historia, récord del menú, campo de nombre del perfil, código y teclado de la sala online, marcador de serie.
-- Pendiente: marcos de avatar, botones de piedra/papel/tijera, barra de "READY", círculo PLAY, selectores con flechas, interruptores y deslizadores de OPTIONS.
+- Convertidos: `RetroButton` (todos los botones), diálogos de combate, ventana de la historia, récord del menú, campo de nombre, código y teclado de la sala online, marcador de serie, marco de la pantalla de combate, marcos de avatar, botón PLAY/NEXT, botones de piedra/papel/tijera, selectores con flechas, interruptores y deslizadores de OPTIONS.
+- Los círculos (`ui_round`, `ui_ring`, 24×24) no se estiran: se agrandan un número entero de veces (`addPixelImage`).
+- Pendiente: barra de tiempo "READY" del combate y paneles de emojis del modo online.
 
 ## Online Versus
 

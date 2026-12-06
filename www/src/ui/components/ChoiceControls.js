@@ -1,6 +1,12 @@
 import { CONFIG } from '../../data/config.js';
 import { LAYOUT } from '../../data/Layout.js';
 import { createEmojiDisplay } from './EmojiReactions.js';
+import { PIXEL_SKIN, addPixelImage } from './PixelFrame.js';
+
+/** Aro 16 bits de los botones: 24 px x 3 = 72; el hueco interior mide ~52. */
+const RING_PIXEL = 3;
+const RING_HOLE_RADIUS = 26;
+const FLAT_RADIUS = 38;
 
 /**
  * Botones de piedra, papel y tijera que pertenecen al jugador y a la CPU.
@@ -122,13 +128,22 @@ export class ChoiceControls {
 
     createButton(x, y, name, emoji, isPlayer, index) {
         const container = this.scene.add.container(x, y).setDepth(500);
-        const background = this.scene.add
-            .circle(0, 0, 38, 0x000000, 0.1)
-            .setStrokeStyle(CONFIG.UI.BORDER_WIDTH, CONFIG.THEME.primary);
+        // Aro 16 bits; sin WebGL, el círculo plano con borde
+        const ring = addPixelImage(
+            this.scene,
+            PIXEL_SKIN.RING,
+            0,
+            0,
+            RING_PIXEL,
+            CONFIG.THEME.primary
+        );
+        const radius = ring ? RING_HOLE_RADIUS : FLAT_RADIUS;
+        const background = this.scene.add.circle(0, 0, radius, 0x000000, 0.1);
+        if (!ring) background.setStrokeStyle(CONFIG.UI.BORDER_WIDTH, CONFIG.THEME.primary);
         const emojiText = this.scene.add
             .text(0, 0, emoji, { fontSize: CONFIG.FONTS.SIZES.EMOJI, padding: { x: 10, y: 10 } })
             .setOrigin(0.5);
-        const filter = this.scene.add.circle(0, 0, 38, 0x000000, 0.4);
+        const filter = this.scene.add.circle(0, 0, radius, 0x000000, 0.4);
         const label = this.scene.add
             .text(0, 50, name, {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -136,9 +151,20 @@ export class ChoiceControls {
                 fill: CONFIG.THEME.primaryStr,
             })
             .setOrigin(0.5);
-        container.add([background, emojiText, filter, label]);
+        container.add([ring, background, emojiText, filter, label].filter(Boolean));
+        // Acceso por nombre (el orden de la lista cambia si hay aro)
+        Object.assign(container, { ring, bg: background, label });
         if (isPlayer) {
-            background.setInteractive({ useHandCursor: true });
+            // Con aro, el relleno es solo el hueco: la zona táctil cubre el botón completo
+            background.setInteractive(
+                ring
+                    ? {
+                          hitArea: new Phaser.Geom.Circle(radius, radius, FLAT_RADIUS),
+                          hitAreaCallback: Phaser.Geom.Circle.Contains,
+                          useHandCursor: true,
+                      }
+                    : { useHandCursor: true }
+            );
             background.on('pointerdown', () => this.onPlayerChoice(index));
         }
         return container;
@@ -179,8 +205,8 @@ export class ChoiceControls {
         [this.playerButtons, this.cpuButtons].forEach((buttons) => {
             buttons.forEach((button) => {
                 if (!button) return;
-                const background = button.list ? button.list[0] : null;
-                const label = button.list ? button.list[3] : null;
+                const background = button.bg;
+                const label = button.label;
                 if (background) background.setFillStyle(0x000000, 0.1);
                 if (label) label.setFill(CONFIG.THEME.primaryStr);
             });
@@ -189,12 +215,12 @@ export class ChoiceControls {
     }
 
     applyTheme() {
-        this.playerButtons.forEach((button) =>
-            button?.list[0]?.setStrokeStyle(CONFIG.UI.BORDER_WIDTH, CONFIG.THEME.primary)
-        );
-        this.cpuButtons.forEach((button) =>
-            button?.list[0]?.setStrokeStyle(CONFIG.UI.BORDER_WIDTH, CONFIG.THEME.secondary)
-        );
+        const paint = (button, color) => {
+            if (button?.ring) button.ring.setTint(color);
+            else button?.bg?.setStrokeStyle(CONFIG.UI.BORDER_WIDTH, color);
+        };
+        this.playerButtons.forEach((button) => paint(button, CONFIG.THEME.primary));
+        this.cpuButtons.forEach((button) => paint(button, CONFIG.THEME.secondary));
         if (this.onlineRivalDisplay) {
             const [background, icon] = this.onlineRivalDisplay.list || [];
             background?.setStrokeStyle(4, CONFIG.THEME.secondary);

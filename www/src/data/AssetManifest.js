@@ -82,6 +82,9 @@ export const ASSETS = {
             { key: 'ui_button', path: 'assets/ui/ui_button.png' },
             { key: 'ui_button_down', path: 'assets/ui/ui_button_down.png' },
             { key: 'ui_panel', path: 'assets/ui/ui_panel.png' },
+            { key: 'ui_border', path: 'assets/ui/ui_border.png' },
+            { key: 'ui_round', path: 'assets/ui/ui_round.png' },
+            { key: 'ui_ring', path: 'assets/ui/ui_ring.png' },
         ],
     },
     SPRITESHEETS: [
