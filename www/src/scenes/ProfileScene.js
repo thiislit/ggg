@@ -110,6 +110,7 @@ export class ProfileScene extends Phaser.Scene {
             .setOrigin(0.5);
 
         // Contenedor del Input Visual
+        this.nameFieldY = currentY; // para colocar la casilla invisible del teclado
         const inputContainer = this.add.container(centerX, currentY);
 
         // Fondo del campo de texto
@@ -307,9 +308,24 @@ export class ProfileScene extends Phaser.Scene {
             this.hiddenInput = document.createElement('input');
             this.hiddenInput.type = 'text';
             this.hiddenInput.maxLength = 10;
-            this.hiddenInput.style.position = 'absolute';
-            this.hiddenInput.style.opacity = '0';
-            this.hiddenInput.style.left = '-1000px';
+            this.hiddenInput.autocapitalize = 'characters';
+            this.hiddenInput.autocomplete = 'off';
+            this.hiddenInput.spellcheck = false;
+            // Invisible pero FIJA arriba, dentro de la pantalla: si quedara fuera (antes iba
+            // debajo del juego), Safari en iPhone desplaza la página para mostrarla al abrir el
+            // teclado y el recuadro del nombre se sale de la vista. 16px evita el zoom de iOS.
+            Object.assign(this.hiddenInput.style, {
+                position: 'fixed',
+                top: `${Math.round((this.nameFieldY / this.scale.height) * 100)}%`,
+                left: '0',
+                width: '1px',
+                height: '1px',
+                opacity: '0',
+                border: '0',
+                padding: '0',
+                fontSize: '16px',
+                pointerEvents: 'none',
+            });
             document.body.appendChild(this.hiddenInput);
 
             this.hiddenInput.addEventListener('input', (e) => {
@@ -330,7 +346,7 @@ export class ProfileScene extends Phaser.Scene {
         }
 
         this.hiddenInput.value = this.nameTxt.text;
-        this.hiddenInput.focus();
+        this.hiddenInput.focus({ preventScroll: true });
         this.cursor.setVisible(true);
         this.updateCursorPosition();
     }
@@ -342,6 +358,8 @@ export class ProfileScene extends Phaser.Scene {
     }
 
     stopEditingName() {
+        // Por si el navegador desplazó la página al abrir el teclado: volver a su sitio
+        window.scrollTo(0, 0);
         this.cursor.setVisible(false);
         const finalName = this.nameTxt.text.trim() || 'PLAYER 1';
         this.nameTxt.setText(finalName);
