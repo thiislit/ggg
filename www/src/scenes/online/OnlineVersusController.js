@@ -22,14 +22,19 @@ export const LINGER_MS = 15000;
  * Por eso la sala sigue abierta LINGER_MS en segundo plano (sin escena) y OnlineMatch
  * responde a sus reintentos. No se cierra antes aunque el rival "salga" de la sala:
  * ese mismo microcorte suele hacer desaparecer su presencia un momento.
+ *
+ * Si la sala pasó a GAME OVER (revancha), esa escena es su dueña: aquí solo se
+ * retira la partida terminada y el canal sigue abierto.
  */
-function lingerThenClose(match, channel, ms = LINGER_MS) {
+function lingerThenClose(match, channel, { closeChannel = true } = {}) {
     match.silence();
     setTimeout(() => {
         match.destroy();
-        channel.close();
-    }, ms);
+        if (closeChannel) channel.close();
+    }, LINGER_MS);
 }
+
+/** @typedef {{ me: number, rival: number }} Series Partidas ganadas por cada uno en la sala. */
 
 /**
  * Todo lo específico de Online Versus dentro de GameScene:
@@ -42,9 +47,15 @@ function lingerThenClose(match, channel, ms = LINGER_MS) {
  * - Sin `channel`: práctica (PRACTICE) contra la IA con un rival de emojis simulado.
  */
 export class OnlineVersusController {
-    constructor(scene, { channel = null, rival = null } = {}) {
+    /**
+     * @param {any} scene
+     * @param {{ channel?: any, rival?: any, series?: Series }} [options]
+     *   `series`: marcador acumulado de las revanchas en esta sala (0-0 en una sala nueva).
+     */
+    constructor(scene, { channel = null, rival = null, series = { me: 0, rival: 0 } } = {}) {
         this.scene = scene;
         this.rival = rival;
+        this.series = series;
         this.isRealMatch = Boolean(channel);
         this.channel = channel || createOnlineChannel({ emojis: REACTION_EMOJIS });
         this.match = null;
@@ -54,6 +65,7 @@ export class OnlineVersusController {
         this.rivalGraceTimer = null;
         this.connectionLost = false;
         this.destroyed = false;
+        this.roomReleased = false;
         this.unsubscribers = [];
     }
 
@@ -284,9 +296,28 @@ export class OnlineVersusController {
     }
 
     /**
+     * Al terminar la partida: entrega la sala (canal + rival + marcador de la serie, ya
+     * actualizado con esta partida) a GAME OVER para ofrecer revancha.
+     * Devuelve null si no hay sala que entregar (práctica, abandono, rival ido).
+     * @param {boolean} isWin ¿Ganó este jugador la partida?
+     * @returns {{ channel: import('../../managers/OnlineChannel.js').OnlineChannel, rival: any, series: Series } | null}
+     */
+    releaseRoom(isWin) {
+        if (!this.isRealMatch || !this.match || !this.channel || this.channel.closed) return null;
+        if (!this.isMatchOver()) return null;
+        this.roomReleased = true;
+        const series = {
+            me: this.series.me + (isWin ? 1 : 0),
+            rival: this.series.rival + (isWin ? 0 : 1),
+        };
+        return { channel: this.channel, rival: this.channel.rival || this.rival, series };
+    }
+
+    /**
      * Cierra la sala y libera todo. GameScene lo llama al apagarse.
-     * Si la partida terminó normalmente, la sala sigue abierta un rato en segundo plano
-     * (ver `lingerThenClose`); si se abandona a mitad, se cierra ya para que el rival lo sepa.
+     * Si la partida terminó normalmente, la partida sigue respondiendo un rato en segundo
+     * plano (ver `lingerThenClose`); si se abandona a mitad, se cierra ya para que el rival
+     * lo sepa. Si la sala se entregó a GAME OVER (`releaseRoom`), no se cierra aquí.
      */
     destroy() {
         if (this.destroyed) return;
@@ -296,7 +327,7 @@ export class OnlineVersusController {
         this.unsubscribers.forEach((off) => off());
         this.unsubscribers = [];
         if (this.match && this.channel && this.isRealMatch && this.isMatchOver()) {
-            lingerThenClose(this.match, this.channel);
+            lingerThenClose(this.match, this.channel, { closeChannel: !this.roomReleased });
         } else {
             this.match?.destroy();
             this.channel?.close();

@@ -321,6 +321,53 @@ describe('OnlineVersusController', () => {
         expect(a.closed).toBe(true);
     });
 
+    it('hands the room to GAME OVER for a rematch instead of closing it', () => {
+        const { a } = createLinkedChannels();
+        const scene = createScene();
+        const controller = new OnlineVersusController(scene, {
+            channel: a,
+            rival: { id: 'r1', name: 'ZED' },
+        });
+        controller.build(BUILD);
+
+        // A mitad de partida no se entrega nada
+        expect(controller.releaseRoom()).toBeNull();
+
+        scene.currentState = GAME_STATE.GAME_OVER;
+        const room = controller.releaseRoom(true);
+        expect(room).toEqual({
+            channel: a,
+            rival: { id: 'r1', name: 'ZED' },
+            series: { me: 1, rival: 0 },
+        });
+
+        controller.destroy();
+        jest.advanceTimersByTime(LINGER_MS);
+        expect(a.closed).toBe(false); // ahora la sala es de GAME OVER
+    });
+
+    it('keeps the series score across rematches', () => {
+        const { a } = createLinkedChannels();
+        const scene = createScene();
+        const controller = new OnlineVersusController(scene, {
+            channel: a,
+            rival: { id: 'r1' },
+            series: { me: 2, rival: 1 },
+        });
+        controller.build(BUILD);
+        scene.currentState = GAME_STATE.GAME_OVER;
+
+        expect(controller.releaseRoom(false).series).toEqual({ me: 2, rival: 2 });
+    });
+
+    it('does not offer a room in practice mode', () => {
+        const scene = createScene();
+        const controller = new OnlineVersusController(scene);
+        controller.build(BUILD);
+        scene.currentState = GAME_STATE.GAME_OVER;
+        expect(controller.releaseRoom()).toBeNull();
+    });
+
     it('closes the room right away when the match is abandoned midway', () => {
         const { a } = createLinkedChannels();
         const scene = createScene();

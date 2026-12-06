@@ -69,7 +69,11 @@ export class GameScene extends Phaser.Scene {
         this.isOnline = !!data.isOnline;
         // Online Versus: canal ya conectado desde OnlineLobbyScene (sin canal = PRACTICE)
         this.online = this.isOnline
-            ? new OnlineVersusController(this, { channel: data.channel, rival: data.rival })
+            ? new OnlineVersusController(this, {
+                  channel: data.channel,
+                  rival: data.rival,
+                  series: data.series, // marcador de revanchas (undefined en sala nueva)
+              })
             : null;
 
         this.events.once('shutdown', () => {
@@ -538,6 +542,9 @@ export class GameScene extends Phaser.Scene {
                         campaignStatus: campaignStatus,
                         isCampaign: CampaignManager.isActive(),
                         isOnline: this.isOnline,
+                        isWin: isPlayerWin,
+                        // Online real: la sala sigue abierta en GAME OVER para ofrecer revancha
+                        room: this.online?.releaseRoom(isPlayerWin) || null,
                     });
                 }
             },

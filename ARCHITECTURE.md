@@ -36,7 +36,8 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 Partidas 1 contra 1 entre dos dispositivos usando **Supabase Realtime** (sin tablas ni servidor propio).
 
 ```text
-MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController) ─► GameOverScene ─► OnlineLobbyScene
+MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController) ─► GameOverScene ─┬─► REMATCH: GameScene (misma sala)
+                                                                                            └─► NEW ROOM: OnlineLobbyScene
                  crear / unirse con      rondas sincronizadas, emojis,
                  código de 5 dígitos     desconexiones
 ```
@@ -47,6 +48,7 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 | `managers/OnlineChannel.js` | Interfaz del canal (`send`, `on`, `close`) y rival simulado para PRACTICE |
 | `managers/SupabaseOnlineChannel.js` | Sala real: presencia (quién está, máx. 2), broadcast de mensajes, reconexión |
 | `managers/OnlineMatch.js` | Protocolo de ronda `ready → commit → reveal` (jugadas justas con huella + sal) |
+| `managers/RematchHandshake.js` | Acuerdo de revancha en GAME OVER: empieza solo si ambos aceptan (reintentos + respuesta, como las rondas) |
 | `scenes/online/OnlineVersusController.js` | Todo lo online dentro de `GameScene`; Quick Play/Story nunca lo crean |
 
 **Tolerancia a fallos de red**

@@ -1,5 +1,6 @@
 import { CONFIG } from '../data/config.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
+import { RematchHandshake } from '../managers/RematchHandshake.js';
 
 export class GameOverScene extends Phaser.Scene {
     constructor() {
@@ -132,6 +133,13 @@ export class GameOverScene extends Phaser.Scene {
         }
 
         // --- BOTONES ---
+        // Online con la sala aún abierta: REVANCHA con el mismo rival
+        if (isOnline && data.room?.channel && !data.room.channel.closed) {
+            this.setupRematch(data.room);
+            this.fadeIn();
+            return;
+        }
+
         let btnText = 'RESTART';
         /** @type {() => void} */
         let btnAction = () => {
@@ -163,7 +171,11 @@ export class GameOverScene extends Phaser.Scene {
             this.scene.start('MainMenuScene');
         });
 
-        // Efecto de entrada suave
+        this.fadeIn();
+    }
+
+    /** Efecto de entrada suave. */
+    fadeIn() {
         this.cameras.main.alpha = 0;
         this.tweens.add({
             targets: this.cameras.main,
@@ -171,5 +183,115 @@ export class GameOverScene extends Phaser.Scene {
             duration: CONFIG.TIMING.FADE_DURATION,
         });
     }
+
+    /**
+     * Pantalla final online: REMATCH (si ambos aceptan, nueva partida en la misma sala),
+     * NEW ROOM (volver al lobby) o MAIN MENU. Salir por cualquiera de los dos últimos
+     * cierra la sala y el rival ve "RIVAL LEFT THE ROOM".
+     * @param {{ channel: import('../managers/OnlineChannel.js').OnlineChannel, rival: any, series?: { me: number, rival: number } }} room
+     */
+    setupRematch({ channel, rival, series = { me: 0, rival: 0 } }) {
+        const { width, height } = this.scale;
+        let starting = false;
+
+        // Marcador de la serie en esta sala (se acumula con cada revancha)
+        this.add
+            .text(width / 2, height * 0.43, 'SERIES', {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: '12px',
+                color: '#888888',
+            })
+            .setOrigin(0.5);
+        const rivalName = String(rival?.name || 'RIVAL').slice(0, 12);
+        this.add
+            .text(width / 2, height * 0.465, `YOU  ${series.me} - ${series.rival}  ${rivalName}`, {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: '18px',
+                color: '#ffffff',
+            })
+            .setOrigin(0.5);
+
+        const status = this.add
+            .text(width / 2, height * 0.54, '', {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: CONFIG.FONTS.SIZES.NORMAL,
+                color: CONFIG.THEME.secondaryStr,
+                align: 'center',
+                lineSpacing: 10,
+            })
+            .setOrigin(0.5);
+        const setStatus = (text, color = CONFIG.THEME.secondaryStr, blink = false) => {
+            this.tweens.killTweensOf(status);
+            status.setText(text).setColor(color).setAlpha(1);
+            if (blink) {
+                this.tweens.add({
+                    targets: status,
+                    alpha: 0.3,
+                    duration: 500,
+                    yoyo: true,
+                    repeat: -1,
+                });
+            }
+        };
+
+        const rematchBtn = new RetroButton(
+            this,
+            width / 2,
+            height * 0.66,
+            'REMATCH',
+            CONFIG.THEME.primary,
+            () => {
+                if (handshake.meWants || !handshake.rivalPresent) return;
+                handshake.request();
+                if (!starting) {
+                    rematchBtn.setAlpha(0.5);
+                    setStatus('WAITING FOR RIVAL...', CONFIG.THEME.primaryStr, true);
+                }
+            }
+        );
+
+        const handshake = new RematchHandshake(channel, {
+            onRivalWants: () => setStatus('RIVAL WANTS\nA REMATCH!', CONFIG.THEME.accentStr, true),
+            onRivalLeft: () => {
+                rematchBtn.setAlpha(0.3);
+                setStatus('RIVAL LEFT THE ROOM', '#ff4444');
+            },
+            onRivalBack: () => {
+                rematchBtn.setAlpha(handshake.meWants ? 0.5 : 1);
+                if (handshake.meWants)
+                    setStatus('WAITING FOR RIVAL...', CONFIG.THEME.primaryStr, true);
+                else if (handshake.rivalWants)
+                    setStatus('RIVAL WANTS\nA REMATCH!', CONFIG.THEME.accentStr, true);
+                else setStatus('');
+            },
+            onStart: () => {
+                starting = true;
+                setStatus('REMATCH!', CONFIG.THEME.primaryStr);
+                this.cameras.main.fadeOut(400, 0, 0, 0);
+                this.cameras.main.once('camerafadeoutcomplete', () => {
+                    this.scene.start('GameScene', {
+                        isOnline: true,
+                        channel,
+                        rival,
+                        series,
+                    });
+                });
+            },
+        });
+
+        new RetroButton(this, width / 2, height * 0.77, 'NEW ROOM', CONFIG.THEME.secondary, () =>
+            this.scene.start('OnlineLobbyScene')
+        );
+        new RetroButton(this, width / 2, height * 0.88, 'MAIN MENU', CONFIG.THEME.secondary, () =>
+            this.scene.start('MainMenuScene')
+        );
+
+        // Al salir sin revancha se cierra la sala (el rival lo ve como "RIVAL LEFT THE ROOM").
+        // Si empieza la revancha, el canal pasa a GameScene y el acuerdo sigue respondiendo solo.
+        this.events.once('shutdown', () => {
+            if (starting) return;
+            handshake.destroy();
+            channel.close();
+        });
+    }
 }
-``;
