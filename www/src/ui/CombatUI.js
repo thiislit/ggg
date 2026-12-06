@@ -320,6 +320,7 @@ export class CombatUI {
             bar.setVisible(true).setFillStyle(CONFIG.THEME.primary).width = width * 0.4;
             bar.alpha = 0;
             bar.scaleX = 1;
+            if (bar.setRemaining) bar.setRemaining(1); // barra 16 bits: todos los bloques
         });
         this.elements.timeText1.alpha = 0;
         this.elements.timeText2.alpha = 0;

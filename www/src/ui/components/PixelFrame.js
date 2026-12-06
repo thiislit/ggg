@@ -23,7 +23,7 @@ export const PIXEL_SKIN = {
     BORDER: IMAGES.UI_BORDER,
     /** Círculo relleno 24x24 (botón PLAY / NEXT) */
     ROUND: IMAGES.UI_ROUND,
-    /** Aro 24x24 con centro oscuro (piedra, papel, tijera) */
+    /** Aro 24x24 con centro transparente (piedra, papel, tijera, emojis) */
     RING: IMAGES.UI_RING,
 };
 

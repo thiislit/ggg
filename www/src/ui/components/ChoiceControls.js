@@ -1,6 +1,6 @@
 import { CONFIG } from '../../data/config.js';
 import { LAYOUT } from '../../data/Layout.js';
-import { createEmojiDisplay } from './EmojiReactions.js';
+import { createEmojiDisplay, paintDisplayBorder } from './EmojiReactions.js';
 import { PIXEL_SKIN, addPixelImage } from './PixelFrame.js';
 
 /** Aro 16 bits de los botones: 24 px x 3 = 72; el hueco interior mide ~52. */
@@ -98,7 +98,7 @@ export class ChoiceControls {
         const hasValidChoice = choiceIndex >= 0 && choiceIndex < emojis.length;
         if (background) {
             background.setFillStyle(CONFIG.THEME.secondary, 0.35);
-            background.setStrokeStyle(4, CONFIG.THEME.primary);
+            paintDisplayBorder(this.onlineRivalDisplay, CONFIG.THEME.primary);
         }
         if (icon) {
             icon.setText(hasValidChoice ? emojis[choiceIndex] : '❌');
@@ -118,7 +118,7 @@ export class ChoiceControls {
         const [background, icon] = this.onlineRivalDisplay.list || [];
         if (background) {
             background.setFillStyle(0x000000, 0.45);
-            background.setStrokeStyle(4, CONFIG.THEME.secondary);
+            paintDisplayBorder(this.onlineRivalDisplay, CONFIG.THEME.secondary);
         }
         if (icon) {
             icon.setText('?');
@@ -222,8 +222,8 @@ export class ChoiceControls {
         this.playerButtons.forEach((button) => paint(button, CONFIG.THEME.primary));
         this.cpuButtons.forEach((button) => paint(button, CONFIG.THEME.secondary));
         if (this.onlineRivalDisplay) {
-            const [background, icon] = this.onlineRivalDisplay.list || [];
-            background?.setStrokeStyle(4, CONFIG.THEME.secondary);
+            const [, icon] = this.onlineRivalDisplay.list || [];
+            paintDisplayBorder(this.onlineRivalDisplay, CONFIG.THEME.secondary);
             icon?.setFill?.(CONFIG.THEME.secondaryStr);
         }
     }

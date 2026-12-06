@@ -1,5 +1,22 @@
 import { CONFIG } from '../../data/config.js';
 import { LAYOUT } from '../../data/Layout.js';
+import { PIXEL_SKIN, addPixelImage, paintPiece } from './PixelFrame.js';
+
+/** Aro 16 bits del contenedor grande (24 px x 8 = 192, como el círculo de radio 95). */
+const DISPLAY_RING_PIXEL = 8;
+/** Radio del hueco interior del aro grande. */
+const DISPLAY_HOLE_RADIUS = 68;
+/** Aro de cada emoji de la barra (24 px x 2 = 48, como el círculo de radio 24). */
+const SLOT_RING_PIXEL = 2;
+
+/**
+ * Colorea el borde de un contenedor de emoji: el aro 16 bits si lo tiene,
+ * o el trazo del círculo plano.
+ */
+export function paintDisplayBorder(display, color) {
+    if (display?.ring) display.ring.setTint(color);
+    else display?.list?.[0]?.setStrokeStyle(4, color);
+}
 
 export const REACTION_EMOJIS = ['😂', '😡', '😎', '👍', '💀'];
 
@@ -19,9 +36,10 @@ export function createEmojiDisplay(
 ) {
     const radius = LAYOUT.ONLINE.DISPLAY_RADIUS;
     const container = scene.add.container(x, y).setDepth(500);
-    const background = scene.add
-        .circle(0, 0, radius, 0x000000, 0.45)
-        .setStrokeStyle(4, strokeColor);
+    // Aro 16 bits encima (centro transparente); el círculo queda como relleno del hueco
+    const ring = addPixelImage(scene, PIXEL_SKIN.RING, 0, 0, DISPLAY_RING_PIXEL, strokeColor);
+    const background = scene.add.circle(0, 0, ring ? DISPLAY_HOLE_RADIUS : radius, 0x000000, 0.45);
+    if (!ring) background.setStrokeStyle(4, strokeColor);
     const icon = scene.add
         .text(0, 0, placeholder, {
             fontFamily: CONFIG.FONTS.MAIN,
@@ -30,7 +48,9 @@ export function createEmojiDisplay(
             padding: { x: 16, y: 16 },
         })
         .setOrigin(0.5);
-    container.add([background, icon]);
+    // El orden importa: list[0] = fondo y list[1] = emoji (los usan otras piezas)
+    container.add([background, icon, ring].filter(Boolean));
+    container.ring = ring;
     return container;
 }
 
@@ -70,9 +90,19 @@ export class EmojiReactions {
         const firstX = -((this.emojis.length - 1) * SPACING) / 2;
         this.slots = this.emojis.map((emoji, index) => {
             const slot = this.scene.add.container(firstX + index * SPACING, barY);
-            const background = this.scene.add
-                .circle(0, 0, SLOT_RADIUS, 0x000000, 0.5)
-                .setStrokeStyle(2, CONFIG.THEME.primary, 0.8);
+            const ring = addPixelImage(
+                this.scene,
+                PIXEL_SKIN.RING,
+                0,
+                0,
+                SLOT_RING_PIXEL,
+                CONFIG.THEME.primary
+            );
+            const background =
+                ring ||
+                this.scene.add
+                    .circle(0, 0, SLOT_RADIUS, 0x000000, 0.5)
+                    .setStrokeStyle(2, CONFIG.THEME.primary, 0.8);
             const icon = this.scene.add
                 .text(0, 0, emoji, { fontSize: '26px', padding: { x: 6, y: 6 } })
                 .setOrigin(0.5);
@@ -151,8 +181,12 @@ export class EmojiReactions {
     }
 
     applyTheme() {
-        this.display?.list?.[0]?.setStrokeStyle(4, CONFIG.THEME.primary);
-        this.slots.forEach((slot) => slot.list?.[0]?.setStrokeStyle(2, CONFIG.THEME.primary, 0.8));
+        paintDisplayBorder(this.display, CONFIG.THEME.primary);
+        this.slots.forEach((slot) => {
+            const background = slot.list?.[0];
+            if (background?.setStrokeStyle) background.setStrokeStyle(2, CONFIG.THEME.primary, 0.8);
+            else paintPiece(background, CONFIG.THEME.primary);
+        });
     }
 
     destroy() {

@@ -87,19 +87,19 @@ export class CombatParticipants {
         const speciesText = this.scene.add
             .text(0, speciesY, `SPECIES: ${species}`, {
                 fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '8px',
-                fill: CONFIG.THEME.secondaryStr,
+                fontSize: '11px',
+                fill: CONFIG.THEME.primaryStr,
             })
             .setOrigin(0.5)
-            .setAlpha(0.7);
+            .setAlpha(0.8);
         const planetText = this.scene.add
             .text(0, planetTextY, `PLANET: ${planet}`, {
                 fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '8px',
-                fill: CONFIG.THEME.secondaryStr,
+                fontSize: '11px',
+                fill: CONFIG.THEME.primaryStr,
             })
             .setOrigin(0.5)
-            .setAlpha(0.7);
+            .setAlpha(0.8);
         container.add([background, planetSprite, border, planetText, speciesText, nameText]);
         if (isPlayer) this.elements.p1NameTxt = nameText;
         else this.elements.p2NameTxt = nameText;

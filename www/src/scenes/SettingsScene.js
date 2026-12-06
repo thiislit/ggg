@@ -299,7 +299,7 @@ export class SettingsScene extends Phaser.Scene {
         this.add
             .text(60, aboveSafeBottom(this, height - 30), 'PRIVACY', {
                 fontFamily: '"Press Start 2P"',
-                fontSize: '10px',
+                fontSize: '12px',
                 color: '#666',
             })
             .setOrigin(0, 1)
@@ -309,7 +309,7 @@ export class SettingsScene extends Phaser.Scene {
         this.add
             .text(width - 60, aboveSafeBottom(this, height - 30), 'CREDITS', {
                 fontFamily: '"Press Start 2P"',
-                fontSize: '10px',
+                fontSize: '12px',
                 color: '#666',
             })
             .setOrigin(1, 1)

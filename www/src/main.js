@@ -11,6 +11,7 @@ import { OnlineLobbyScene } from './scenes/OnlineLobbyScene.js';
 import { MobileManager } from './managers/MobileManager.js'; // Import MobileManager
 import { GAME_WIDTH } from './constants/game.js';
 import { computeGameHeight } from './managers/ScreenFit.js';
+import { installPixelTransitions } from './ui/PixelTransition.js';
 
 const config = {
     type: Phaser.AUTO,
@@ -37,6 +38,9 @@ const config = {
         EpilogueScene,
     ],
 };
+
+// Transiciones 16 bits: los fundidos de pantalla también se pixelan
+installPixelTransitions(Phaser.Cameras.Scene2D.Camera);
 
 const game = new Phaser.Game(config);
 

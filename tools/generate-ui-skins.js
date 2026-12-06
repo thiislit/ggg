@@ -101,7 +101,7 @@ const SKINS = {
 /**
  * Botones redondos 24x24 dibujados por fórmula (círculo pixel art con luz arriba-izquierda).
  * - ui_round: relleno del color del tema (botón PLAY / NEXT)
- * - ui_ring: aro de color con el centro oscuro (piedra, papel, tijera)
+ * - ui_ring: aro de color con el centro transparente (piedra, papel, tijera, emojis)
  */
 function drawRound(size, hollow) {
     const rows = [];
@@ -121,7 +121,7 @@ function drawRound(size, hollow) {
                 row += light > 0.45 ? 'W' : light > -0.1 ? 'H' : light > -0.6 ? 'S' : 'D';
             else if (hollow && d > outer - 3.5)
                 row += 'K'; // contorno interior
-            else if (hollow) row += 'i';
+            else if (hollow) row += '.'; // centro transparente
             else if (Math.hypot(x - c * 0.65, y - c * 0.65) < size * 0.1)
                 row += 'W'; // brillo
             else row += 'F';

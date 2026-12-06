@@ -1,5 +1,63 @@
 import { CONFIG } from '../../data/config.js';
 import { LAYOUT } from '../../data/Layout.js';
+import { PIXEL_SKIN, addPixelFrame, canUsePixelFrames } from './PixelFrame.js';
+
+/** Barra 16 bits: bloques por lado, del botón PLAY hacia fuera. */
+const SEGMENTS = 10;
+const BAR_HEIGHT = 28;
+const BAR_PIXEL = 2;
+/** Distancia desde el centro donde empieza la barra (deja libre el botón PLAY). */
+const INNER_GAP = 70;
+const WARNING_COLOR = 0xff0000;
+
+/**
+ * Una barra de tiempo 16 bits: ventana pixel + bloques que se apagan desde fuera
+ * hacia el centro. Imita lo que CombatUI espera de la barra plana
+ * (setVisible, alpha, setFillStyle...).
+ */
+class PixelTimeBar extends Phaser.GameObjects.Container {
+    constructor(scene, x, y, length, direction) {
+        super(scene, x, y);
+        const frame = addPixelFrame(
+            scene,
+            PIXEL_SKIN.PANEL,
+            (direction * length) / 2,
+            0,
+            length,
+            BAR_HEIGHT,
+            CONFIG.THEME.primary,
+            BAR_PIXEL
+        );
+        const border = 4 * BAR_PIXEL;
+        const gap = 4;
+        const inner = length - border * 2;
+        const segmentWidth = (inner - gap * (SEGMENTS - 1)) / SEGMENTS;
+        /** Bloques ordenados del centro (0) hacia fuera. */
+        this.segments = Array.from({ length: SEGMENTS }, (_, i) => {
+            const offset = border + segmentWidth / 2 + i * (segmentWidth + gap);
+            return scene.add.rectangle(
+                direction * offset,
+                0,
+                segmentWidth,
+                BAR_HEIGHT - border * 2,
+                CONFIG.THEME.primary
+            );
+        });
+        this.add([frame, ...this.segments]);
+        scene.add.existing(this);
+    }
+
+    setFillStyle(color) {
+        this.segments.forEach((segment) => segment.setFillStyle(color));
+        return this;
+    }
+
+    /** @param {number} fraction Tiempo restante (1 = lleno, 0 = vacío) */
+    setRemaining(fraction) {
+        const visible = Math.ceil(fraction * SEGMENTS);
+        this.segments.forEach((segment, i) => segment.setVisible(i < visible));
+    }
+}
 
 /** Visualización y ciclo de vida de las barras de tiempo de una ronda. */
 export class CombatTimer {
@@ -9,6 +67,11 @@ export class CombatTimer {
     }
 
     init(width, barY) {
+        if (canUsePixelFrames(this.scene, PIXEL_SKIN.PANEL)) {
+            this.initPixelBars(width, barY);
+            return;
+        }
+        this.pixelBars = false;
         const barWidth = width * 0.4;
         const barHeight = 20;
         const centerX = width / 2;
@@ -73,7 +136,43 @@ export class CombatTimer {
             .setDepth(102);
     }
 
+    /** Versión 16 bits: dos barras de bloques simétricas (no necesitan máscaras). */
+    initPixelBars(width, barY) {
+        this.pixelBars = true;
+        const centerX = width / 2;
+        const length = width * 0.4 + 20 - INNER_GAP + 20;
+        this.elements.timeBar1 = new PixelTimeBar(
+            this.scene,
+            centerX - INNER_GAP,
+            barY,
+            length,
+            -1
+        ).setDepth(101);
+        this.elements.timeBar2 = new PixelTimeBar(
+            this.scene,
+            centerX + INNER_GAP,
+            barY,
+            length,
+            1
+        ).setDepth(101);
+        const style = {
+            fontSize: '14px',
+            fontFamily: CONFIG.FONTS.MAIN,
+            fill: CONFIG.THEME.primaryStr,
+        };
+        this.elements.timeText1 = this.scene.add
+            .text(LAYOUT.getColumnX(width, false), barY - 30, 'READY', style)
+            .setOrigin(0.5)
+            .setDepth(102);
+        this.elements.timeText2 = this.scene.add
+            .text(LAYOUT.getColumnX(width, true), barY - 30, 'READY', style)
+            .setOrigin(0.5)
+            .setDepth(102);
+        this.progress = { value: 0 };
+    }
+
     updatePositions(isPlayerRight, width) {
+        if (this.pixelBars) return; // simétricas: no cambian al cambiar de lado
         const { timeBar1, timeBar2, maskLeft, maskRight } = this.elements;
         if (isPlayerRight) {
             timeBar1
@@ -97,6 +196,10 @@ export class CombatTimer {
     }
 
     start(duration, onTimeout) {
+        if (this.pixelBars) {
+            this.startPixel(duration, onTimeout);
+            return;
+        }
         this.scene.tweens.add({
             targets: [this.elements.timeBar1, this.elements.timeBar2],
             scaleX: 0,
@@ -114,7 +217,33 @@ export class CombatTimer {
         });
     }
 
+    startPixel(duration, onTimeout) {
+        const bars = [this.elements.timeBar1, this.elements.timeBar2];
+        this.progress.value = 0;
+        bars.forEach((bar) => bar.setRemaining(1));
+        this.scene.tweens.add({
+            targets: this.progress,
+            value: 1,
+            duration,
+            onUpdate: () => {
+                const progress = this.progress.value;
+                const remaining = Math.ceil((1 - progress) * 5);
+                this.elements.timeText1.setText(`${remaining}s`);
+                this.elements.timeText2.setText(`${remaining}s`);
+                bars.forEach((bar) => {
+                    bar.setRemaining(1 - progress);
+                    if (progress > 0.7) bar.setFillStyle(WARNING_COLOR);
+                });
+            },
+            onComplete: onTimeout,
+        });
+    }
+
     stop() {
+        if (this.pixelBars) {
+            this.scene.tweens.killTweensOf(this.progress);
+            return;
+        }
         this.scene.tweens.killTweensOf([this.elements.timeBar1, this.elements.timeBar2]);
     }
 }

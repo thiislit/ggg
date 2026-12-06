@@ -91,7 +91,7 @@ export const CONFIG = {
     FONTS: {
         MAIN: '"Press Start 2P"', // Fuente Pixel Art
         SIZES: {
-            SMALL: '10px',
+            SMALL: '12px', // mínimo legible en teléfono (el juego se ve a ~55 % de su tamaño)
             NORMAL: '14px',
             LARGE: '20px',
             TITLE: '40px',

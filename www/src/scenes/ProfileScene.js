@@ -105,7 +105,7 @@ export class ProfileScene extends Phaser.Scene {
         this.add
             .text(centerX, currentY - 50, 'CODENAME', {
                 fontFamily: '"Press Start 2P"',
-                fontSize: '10px',
+                fontSize: '12px',
                 color: '#888',
             })
             .setOrigin(0.5);
@@ -288,7 +288,7 @@ export class ProfileScene extends Phaser.Scene {
         this.add
             .text(centerX, currentY - 45, 'BIOLOGICAL TYPE', {
                 fontFamily: '"Press Start 2P"',
-                fontSize: '11px',
+                fontSize: '12px',
                 color: '#888',
             })
             .setOrigin(0.5);
