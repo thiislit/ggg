@@ -278,6 +278,23 @@ export class SettingsScene extends Phaser.Scene {
         });
         diffRow.add([this.diffLabel, dL, this.diffValue, dR]);
 
+        // 8b. Mensajes de voz del modo online (apagado por defecto)
+        this.voiceSwitch = new Switch(
+            this,
+            width / 2,
+            startY + rowStep * 5,
+            DataManager.isVoiceChatOn(),
+            (newState) => DataManager.setVoiceChat(newState)
+        );
+        this.voiceSwitch.setX(width / 2 + 30);
+        this.voiceLabel = this.add
+            .text(width / 2 - 140, startY + rowStep * 5, 'VOICE CHAT', {
+                fontFamily: '"Press Start 2P"',
+                fontSize: '14px',
+                color: colors.PRIMARY_STR,
+            })
+            .setOrigin(0, 0.5);
+
         // 9. Botón BACK
         this.closeBtn = this.add
             .text(width / 2, height * 0.88, 'BACK', {
@@ -359,6 +376,7 @@ export class SettingsScene extends Phaser.Scene {
         if (this.muteLabel) this.muteLabel.setFill(c.PRIMARY_STR);
         if (this.vibrateLabel) this.vibrateLabel.setFill(c.PRIMARY_STR);
         if (this.bgDimLabel) this.bgDimLabel.setFill(c.PRIMARY_STR);
+        if (this.voiceLabel) this.voiceLabel.setFill(c.PRIMARY_STR);
 
         // Llamar a refreshColors en los nuevos componentes
         this.musicSlider.refreshColors();
@@ -366,6 +384,7 @@ export class SettingsScene extends Phaser.Scene {
         this.muteSwitch.refreshColors();
         this.vibrateSwitch.refreshColors();
         this.bgDimSwitch.refreshColors();
+        this.voiceSwitch?.refreshColors();
 
         this.closeBtn.setFill(c.PRIMARY_STR);
         this.themeLabel.setFill(c.PRIMARY_STR);

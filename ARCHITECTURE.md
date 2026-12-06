@@ -70,6 +70,15 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 
 **Invitación por link**: SHARE CODE envía `…/?room=12345` (`managers/ShareManager.js`). SplashScene guarda el código en el registry (`inviteRoom`) y MainMenuScene entra directo a `OnlineLobbyScene` uniéndose a esa sala. La tarjeta de vista previa (WhatsApp, iMessage) sale de las etiquetas `og:` de `index.html` y de `assets/icons/share-card.jpg`. La app nativa usa `ONLINE_CONFIG.PUBLIC_GAME_URL` para el link; si cambia el dominio de Netlify, hay que actualizar ese valor y las etiquetas `og:`.
 
+**Mensajes de voz (walkie-talkie)**
+
+- Tu avatar tiene un botón 🎙️ en la esquina superior derecha: el primer toque activa la voz; después, cada toque graba hasta **5 s** (tocar otra vez lo envía antes). En el avatar del rival, su estado (🔇/🔊); tocarlo lo silencia.
+- `managers/VoiceClip.js`: graba con Web Audio, baja a **8 kHz PCM 16 bits** en base64 (~107 KB por 5 s; Supabase Free admite 256 KB por mensaje) y reproduce por el contexto de audio del juego (ya desbloqueado: iPhone no bloquea el audio recibido). Mismo formato en iPhone, Android y web.
+- `managers/VoiceChat.js` (protecciones, con tests): apagado por defecto (`DataManager.isVoiceChatOn`, interruptor VOICE CHAT en OPTIONS); solo se envía si **ambos** lo activaron; pausa de 3 s entre mensajes; se descartan audios inválidos o seguidos (<2 s); silenciar al rival; nada se guarda en ningún servidor.
+- La música baja mientras se graba o suena una voz (`AudioManager.duckMusic`).
+- Permisos: `RECORD_AUDIO` (Android) y `NSMicrophoneUsageDescription` (iOS). El permiso se pide solo al activar la voz.
+- Al publicar: declarar en Play *Data safety* que se transmite audio (no se almacena) y mencionarlo en la política de privacidad.
+
 **Tolerancia a fallos de red**
 
 - Supabase reconecta solo; `SupabaseOnlineChannel` vuelve a anunciar la presencia (mismo `joinedAt`) y emite `connection`.

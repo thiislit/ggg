@@ -9,6 +9,16 @@ import { EmojiReactions, REACTION_EMOJIS } from '../../ui/components/EmojiReacti
 import { buildRivalOpponent } from '../../ui/components/CombatParticipants.js';
 import { DialogueBox } from '../../ui/components/DialogueBox.js';
 import { PIXEL_SKIN, addPixelFrame } from '../../ui/components/PixelFrame.js';
+import { VoiceButtons } from '../../ui/components/VoiceButtons.js';
+import { VoiceChat, VOICE_COOLDOWN_MS } from '../../managers/VoiceChat.js';
+import {
+    VoiceRecorder,
+    canRecordVoice,
+    getAudioContext,
+    playVoiceClip,
+    VOICE_MAX_MS,
+} from '../../managers/VoiceClip.js';
+import { DataManager } from '../../managers/DataManager.js';
 
 const RETURN_TO_LOBBY_MS = 3000;
 /** Tiempo que se espera a un rival desconectado antes de dar la partida por terminada. */
@@ -68,6 +78,9 @@ export class OnlineVersusController {
         this.destroyed = false;
         this.roomReleased = false;
         this.unsubscribers = [];
+        this.voice = null;
+        this.voiceButtons = null;
+        this.recorder = null;
     }
 
     /** Oponente que debe mostrar la escena (el otro jugador), o null para usar la CPU. */
@@ -108,6 +121,7 @@ export class OnlineVersusController {
         ];
 
         if (this.isRealMatch) this.createSeriesBadge(width, isPlayerRight);
+        if (this.isRealMatch) this.setupVoice();
 
         if (this.isRealMatch) {
             this.match = new OnlineMatch(this.channel, {
@@ -179,6 +193,91 @@ export class OnlineVersusController {
 
     applyTheme() {
         this.emojiReactions?.applyTheme();
+    }
+
+    // --- MENSAJES DE VOZ ---
+
+    /** Botones de voz en las esquinas de los avatares + reglas de VoiceChat. */
+    setupVoice() {
+        const scene = this.scene;
+        const { p1Avatar, p2Avatar } = scene.ui?.elements || {};
+        if (!p1Avatar || !p2Avatar) return; // sin avatares no hay dónde poner los botones
+        this.voiceButtons = new VoiceButtons(scene, {
+            myAvatar: p1Avatar,
+            rivalAvatar: p2Avatar,
+            onMyTap: () => this.onMicTap(),
+            onRivalTap: () => {
+                if (!this.voice?.rivalEnabled) return this.voiceButtons?.hint('RIVAL VOICE IS OFF');
+                const muted = this.voice.toggleRivalMute();
+                this.voiceButtons?.hint(muted ? 'RIVAL MUTED' : 'RIVAL UNMUTED');
+            },
+        });
+        this.voice = new VoiceChat(this.channel, {
+            enabled: DataManager.isVoiceChatOn(),
+            onPlay: (clip) => this.playRivalVoice(clip),
+            onChange: (state) => this.voiceButtons?.render(state),
+        });
+        this.voiceButtons.render(this.voice.state);
+
+        // Si lo apaga/enciende en OPTIONS durante la partida
+        const settings = scene.scene.get('SettingsScene');
+        const syncSetting = () => this.voice?.setEnabled(DataManager.isVoiceChatOn());
+        settings?.events?.on('settings-closed', syncSetting);
+        this.unsubscribers.push(() => settings?.events?.off('settings-closed', syncSetting));
+    }
+
+    /** Tu botón: activar la voz, o grabar/enviar un mensaje de hasta 5 s. */
+    async onMicTap() {
+        const voice = this.voice;
+        const buttons = this.voiceButtons;
+        if (!voice || !buttons) return;
+
+        if (!voice.enabled) {
+            if (!canRecordVoice()) return buttons.hint('NO MICROPHONE');
+            await DataManager.setVoiceChat(true);
+            voice.setEnabled(true);
+            return buttons.hint('VOICE ON\nTURN OFF IN OPTIONS');
+        }
+        if (voice.recording) return this.recorder?.stop(); // tocar otra vez: enviar ya
+        if (!voice.rivalEnabled) return buttons.hint('RIVAL VOICE IS OFF');
+        if (!voice.beginRecording()) return; // en pausa entre mensajes
+
+        const context = getAudioContext(this.scene);
+        if (!context) {
+            voice.cancelRecording();
+            return buttons.hint('NO MICROPHONE');
+        }
+        this.recorder = new VoiceRecorder(context);
+        AudioManager.duckMusic(true);
+        buttons.startCountdown(VOICE_MAX_MS);
+        try {
+            const clip = await this.recorder.record(VOICE_MAX_MS);
+            if (this.destroyed) return;
+            buttons.stopCountdown();
+            if (voice.finishRecording(clip)) buttons.speak('mine', clip.ms);
+            else buttons.hint('NOT SENT');
+            // Al acabar la pausa el botón vuelve a estar listo
+            this.scene.time.delayedCall(VOICE_COOLDOWN_MS + 50, () =>
+                this.voiceButtons?.render(this.voice.state)
+            );
+        } catch (error) {
+            console.warn('[Voice] recording failed', error);
+            if (this.destroyed) return;
+            buttons.stopCountdown();
+            voice.cancelRecording();
+            buttons.hint('MICROPHONE BLOCKED');
+        } finally {
+            AudioManager.duckMusic(false);
+            this.recorder = null;
+        }
+    }
+
+    playRivalVoice(clip) {
+        const source = playVoiceClip(getAudioContext(this.scene), clip);
+        if (!source) return;
+        AudioManager.duckMusic(true);
+        source.onended = () => AudioManager.duckMusic(false);
+        this.voiceButtons?.speak('rival', clip.ms);
     }
 
     // --- INTERNOS ---
@@ -375,5 +474,12 @@ export class OnlineVersusController {
         this.channel = null;
         this.emojiReactions?.destroy();
         this.emojiReactions = null;
+        this.recorder?.release();
+        if (this.recorder) AudioManager.duckMusic(false);
+        this.recorder = null;
+        this.voice?.destroy();
+        this.voice = null;
+        this.voiceButtons?.destroy();
+        this.voiceButtons = null;
     }
 }

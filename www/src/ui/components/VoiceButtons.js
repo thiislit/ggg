@@ -1,0 +1,180 @@
+import { CONFIG } from '../../data/config.js';
+import { PIXEL_SKIN, addPixelImage, paintPiece } from './PixelFrame.js';
+
+/** Esquina superior derecha del marco del avatar (228 x 228, centrado en 0,0). */
+const CORNER = { x: 104, y: -104 };
+/** Botón redondo 16 bits: 24 px x 3 = 72 (cómodo para el dedo en un teléfono). */
+const BUTTON_PIXEL = 3;
+const FLAT_RADIUS = 36;
+const OFF_COLOR = 0x666666;
+const REC_COLOR = 0xff2222;
+
+/**
+ * Botones de voz pegados a la esquina de cada avatar (se mueven con él al cambiar
+ * de lado), para que se sienta que los personajes se hablan:
+ * - En TU avatar: el micrófono. Apagado 🔇 → tocar lo activa. Activado 🎙️ → tocar
+ *   graba hasta 5 s (cuenta atrás dentro del botón; tocar otra vez lo envía antes).
+ * - En el avatar del RIVAL: su estado (🔇 apagado / 🔊 activado). Tocar lo silencia.
+ */
+export class VoiceButtons {
+    /**
+     * @param {Phaser.Scene} scene
+     * @param {{ myAvatar: any, rivalAvatar: any, onMyTap: () => void, onRivalTap: () => void }} options
+     */
+    constructor(scene, { myAvatar, rivalAvatar, onMyTap, onRivalTap }) {
+        this.scene = scene;
+        this.myAvatar = myAvatar;
+        this.rivalAvatar = rivalAvatar;
+        this.mine = this.createButton(myAvatar, onMyTap);
+        this.theirs = this.createButton(rivalAvatar, onRivalTap);
+        this.countdownTimer = null;
+        this.hintText = null;
+    }
+
+    createButton(avatar, onTap) {
+        const scene = this.scene;
+        const container = scene.add.container(CORNER.x, CORNER.y);
+        const pixel = addPixelImage(scene, PIXEL_SKIN.ROUND, 0, 0, BUTTON_PIXEL, OFF_COLOR);
+        const background = pixel || scene.add.circle(0, 0, FLAT_RADIUS, OFF_COLOR);
+        const icon = scene.add
+            .text(0, -1, '🔇', {
+                fontFamily: 'sans-serif',
+                fontSize: '32px',
+                padding: { x: 4, y: 4 },
+            })
+            .setOrigin(0.5);
+        container.add([background, icon]);
+        // Zona táctil más grande que el botón (dedo)
+        container.setSize(88, 88).setInteractive({ useHandCursor: true });
+        container.on('pointerdown', (pointer, x, y, event) => {
+            event?.stopPropagation?.();
+            this.scene.tweens.add({ targets: container, scale: 0.85, duration: 60, yoyo: true });
+            onTap();
+        });
+        avatar?.add(container);
+        return { container, background, icon };
+    }
+
+    /** Pinta ambos botones según el estado de VoiceChat. */
+    render(state) {
+        if (!this.mine) return;
+        const primary = CONFIG.THEME.primary;
+        const mine = this.mine;
+        if (!state.enabled) this.paint(mine, OFF_COLOR, '🔇', 1);
+        else if (state.recording) this.paint(mine, REC_COLOR, mine.icon.text, 1);
+        else this.paint(mine, primary, '🎙️', state.canSend ? 1 : 0.5);
+
+        if (!state.rivalEnabled) this.paint(this.theirs, OFF_COLOR, '🔇', 1);
+        else if (state.rivalMuted) this.paint(this.theirs, REC_COLOR, '🔇', 1);
+        else this.paint(this.theirs, primary, '🔊', 1);
+    }
+
+    paint(button, color, icon, alpha) {
+        paintPiece(button.background, color);
+        button.icon.setText(icon);
+        button.container.setAlpha(alpha);
+    }
+
+    /** Cuenta atrás 5, 4, 3... dentro de tu botón mientras grabas. */
+    startCountdown(ms) {
+        this.stopCountdown();
+        let remaining = Math.ceil(ms / 1000);
+        const show = () => {
+            this.mine?.icon
+                .setText(String(remaining))
+                .setFontFamily(CONFIG.FONTS.MAIN)
+                .setFontSize(26)
+                .setColor('#ffffff');
+        };
+        show();
+        this.scene.tweens.add({
+            targets: this.mine.container,
+            scale: 1.15,
+            duration: 300,
+            yoyo: true,
+            repeat: -1,
+        });
+        this.countdownTimer = this.scene.time.addEvent({
+            delay: 1000,
+            repeat: remaining - 1,
+            callback: () => {
+                remaining -= 1;
+                if (remaining > 0) show();
+            },
+        });
+    }
+
+    stopCountdown() {
+        this.countdownTimer?.remove(false);
+        this.countdownTimer = null;
+        if (!this.mine) return;
+        this.scene.tweens.killTweensOf(this.mine.container);
+        this.mine.container.setScale(1);
+        this.mine.icon.setFontFamily('sans-serif').setFontSize(32);
+    }
+
+    /**
+     * Feedback de "este avatar está hablando": el avatar late y su botón vibra
+     * durante lo que dura el audio.
+     * @param {'mine' | 'rival'} who
+     */
+    speak(who, ms) {
+        const avatar = who === 'mine' ? this.myAvatar : this.rivalAvatar;
+        const button = who === 'mine' ? this.mine : this.theirs;
+        if (!avatar || !button) return;
+        const beats = Math.max(1, Math.round(ms / 300));
+        this.scene.tweens.add({
+            targets: avatar,
+            scale: 1.04,
+            duration: 150,
+            yoyo: true,
+            repeat: beats - 1,
+            onComplete: () => avatar.setScale(1),
+        });
+        this.scene.tweens.add({
+            targets: button.container,
+            angle: { from: -12, to: 12 },
+            duration: 100,
+            yoyo: true,
+            repeat: beats * 1.5,
+            onComplete: () => button.container.setAngle(0),
+        });
+    }
+
+    /** Mensaje corto junto a tu avatar ("VOICE ON", "RIVAL VOICE IS OFF"...). */
+    hint(text) {
+        if (!this.myAvatar) return;
+        this.hintText?.destroy();
+        const label = this.scene.add
+            .text(0, 140, text, {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: '12px',
+                color: '#ffffff',
+                backgroundColor: '#000000',
+                align: 'center',
+                padding: { x: 8, y: 6 },
+            })
+            .setOrigin(0.5);
+        this.myAvatar.add(label);
+        this.hintText = label;
+        this.scene.tweens.add({
+            targets: label,
+            alpha: 0,
+            delay: 1800,
+            duration: 400,
+            onComplete: () => {
+                label.destroy();
+                if (this.hintText === label) this.hintText = null;
+            },
+        });
+    }
+
+    destroy() {
+        this.stopCountdown();
+        this.mine?.container.destroy();
+        this.theirs?.container.destroy();
+        this.hintText?.destroy();
+        this.mine = null;
+        this.theirs = null;
+    }
+}

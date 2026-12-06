@@ -48,6 +48,16 @@ export const AudioManager = {
         });
     },
 
+    /**
+     * Baja la música mientras hay voz (al grabar, para que el micrófono no la capte,
+     * y al oír al rival). Cada `duckMusic(true)` necesita su `duckMusic(false)`.
+     */
+    duckMusic(isDucking) {
+        this.duckCount = Math.max(0, this.duckCount + (isDucking ? 1 : -1));
+        const volume = this.duckCount > 0 ? this.volumes.music * 0.15 : this.volumes.music;
+        if (this.bgm?.setVolume) this.bgm.setVolume(volume);
+    },
+
     stopMusic() {
         if (this.bgm) this.bgm.stop();
     },

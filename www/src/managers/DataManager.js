@@ -18,6 +18,7 @@ import { CONFIG } from '../data/config.js'; // Import CONFIG
  * @property {boolean} isMuted - Si el audio está silenciado.
  * @property {boolean} vibrate - Si la vibración está habilitada.
  * @property {boolean} bgDim - Si el fondo está atenuado.
+ * @property {boolean} voiceChat - Mensajes de voz en Online Versus (apagado por defecto).
  * @property {boolean} isPlayerRight - Si el jugador está posicionado a la derecha.
  */
 
@@ -46,6 +47,7 @@ const KEYS = {
     /** @type {string} */ IS_MUTED: 'isMuted',
     /** @type {string} */ VIBRATE: 'vibrate',
     /** @type {string} */ BG_DIM: 'bgDim',
+    /** @type {string} */ VOICE_CHAT: 'voiceChat',
     /** @type {string} */ INTRO_SEEN: 'intro_seen',
     /** @type {string} */ TUTORIAL_SEEN: 'tutorial_seen',
     /** @type {string} */ STORY_COMPLETED: 'storyCompleted', // Nuevo flag
@@ -74,6 +76,7 @@ export const DataManager = {
         isMuted: false,
         vibrate: true,
         bgDim: false,
+        voiceChat: false,
         isPlayerRight: false,
     },
 
@@ -120,6 +123,8 @@ export const DataManager = {
         this.session.introSeen = await Storage.get(KEYS.INTRO_SEEN, false);
         this.session.tutorialSeen = await Storage.get(KEYS.TUTORIAL_SEEN, false);
         this.session.storyCompleted = await Storage.get(KEYS.STORY_COMPLETED, false); // Cargar aquí
+        // Al final: las pruebas simulan las lecturas en orden
+        this.settings.voiceChat = await Storage.get(KEYS.VOICE_CHAT, false);
     },
 
     // --- SETTERS CON PERSISTENCIA ---
@@ -233,6 +238,15 @@ export const DataManager = {
     async setBgDim(enabled) {
         this.settings.bgDim = enabled;
         await Storage.set(KEYS.BG_DIM, enabled);
+    },
+    /**
+     * Activa o desactiva los mensajes de voz del modo online y lo guarda.
+     * @param {boolean} enabled
+     * @returns {Promise<void>}
+     */
+    async setVoiceChat(enabled) {
+        this.settings.voiceChat = Boolean(enabled);
+        await Storage.set(KEYS.VOICE_CHAT, this.settings.voiceChat);
     },
     /**
      * Establece si el jugador está posicionado a la derecha y lo guarda persistentemente.
@@ -396,6 +410,10 @@ export const DataManager = {
      */
     isBgDim() {
         return this.settings.bgDim;
+    },
+    /** @returns {boolean} true si el jugador activó los mensajes de voz online. */
+    isVoiceChatOn() {
+        return Boolean(this.settings.voiceChat);
     },
     /**
      * Comprueba si el jugador está posicionado a la derecha.

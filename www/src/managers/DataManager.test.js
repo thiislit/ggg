@@ -38,6 +38,7 @@ describe('DataManager', () => {
         isMuted: false,
         vibrate: true,
         bgDim: false,
+        voiceChat: false, // voz apagada por defecto (protección del jugador)
         isPlayerRight: false,
     };
     const defaultSession = {
