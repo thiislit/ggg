@@ -8,6 +8,7 @@ import { OnlineMatch } from '../../managers/OnlineMatch.js';
 import { EmojiReactions, REACTION_EMOJIS } from '../../ui/components/EmojiReactions.js';
 import { buildRivalOpponent } from '../../ui/components/CombatParticipants.js';
 import { DialogueBox } from '../../ui/components/DialogueBox.js';
+import { PIXEL_SKIN, addPixelFrame } from '../../ui/components/PixelFrame.js';
 
 const RETURN_TO_LOBBY_MS = 3000;
 /** Tiempo que se espera a un rival desconectado antes de dar la partida por terminada. */
@@ -247,9 +248,9 @@ export class OnlineVersusController {
                 .text(0, dy, text, { fontFamily: CONFIG.FONTS.MAIN, fontSize: size, color })
                 .setOrigin(0.5);
         this.seriesScoreText = label(this.formatSeries(isPlayerRight), 12, '16px', '#ffffff');
-        const box = scene.add
-            .rectangle(0, 0, 124, 64, 0x000000, 1)
-            .setStrokeStyle(2, CONFIG.THEME.primary);
+        const box =
+            addPixelFrame(scene, PIXEL_SKIN.PANEL, 0, 0, 138, 72, CONFIG.THEME.primary, 3) ||
+            scene.add.rectangle(0, 0, 124, 64, 0x000000, 1).setStrokeStyle(2, CONFIG.THEME.primary);
         this.seriesBadge = scene.add
             .container(width / 2, y, [
                 box,

@@ -3,6 +3,7 @@ import { CONFIG } from '../data/config.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { DataManager } from '../managers/DataManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
+import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 
 export class StoryScene extends Phaser.Scene {
     constructor() {
@@ -120,9 +121,20 @@ export class StoryScene extends Phaser.Scene {
             aboveSafeBottom(this, height - 20) - boxHeight / 2
         );
 
-        const bgBox = this.add
-            .rectangle(0, 0, width * 0.9, boxHeight, 0x000000, 0.8)
-            .setStrokeStyle(4, CONFIG.COLORS.P1_BLUE);
+        // Ventana 16 bits (sin WebGL, el recuadro plano anterior)
+        const bgBox =
+            addPixelFrame(
+                this,
+                PIXEL_SKIN.PANEL,
+                0,
+                0,
+                width * 0.9,
+                boxHeight,
+                CONFIG.COLORS.P1_BLUE
+            ) ||
+            this.add
+                .rectangle(0, 0, width * 0.9, boxHeight, 0x000000, 0.8)
+                .setStrokeStyle(4, CONFIG.COLORS.P1_BLUE);
 
         this.textObject = this.add.text(-width * 0.42, -boxHeight * 0.4, '', {
             fontFamily: CONFIG.FONTS.MAIN,

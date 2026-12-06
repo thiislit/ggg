@@ -22,6 +22,9 @@ export const ASSET_KEYS = {
         STORY_SFX_END: 'sfx_end',
     },
     IMAGES: {
+        UI_BUTTON: 'ui_button',
+        UI_BUTTON_DOWN: 'ui_button_down',
+        UI_PANEL: 'ui_panel',
         BG_V3: 'v3_bg',
         BG_GREEN: 'bg_green',
         BG_PURPLE: 'bg_purple',

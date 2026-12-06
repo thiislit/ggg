@@ -1,6 +1,7 @@
 import { CONFIG } from '../../data/config.js';
 import { AudioManager } from '../../managers/AudioManager.js';
 import { ASSET_KEYS } from '../../constants/AssetKeys.js';
+import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 
 /**
  * Dialogue Bubble component with typewriter effect.
@@ -36,24 +37,19 @@ export class DialogueBox extends Phaser.GameObjects.Container {
         const bubbleHeight = Math.max(80, measureText.height + padding * 2);
         measureText.destroy();
 
-        // Background and Border
-        const bg = this.scene.add.graphics();
-        bg.fillStyle(0x000000, 0.8);
-        bg.fillRoundedRect(
-            -bubbleWidth / 2,
-            -bubbleHeight / 2,
+        // Background and Border: ventana 16 bits, o el globo plano sin WebGL
+        const frame = addPixelFrame(
+            this.scene,
+            PIXEL_SKIN.PANEL,
+            0,
+            0,
             bubbleWidth,
             bubbleHeight,
-            CONFIG.UI.DIALOGUE_BOX.RADIUS
+            this.color,
+            3
         );
-        bg.lineStyle(3, this.color, 1);
-        bg.strokeRoundedRect(
-            -bubbleWidth / 2,
-            -bubbleHeight / 2,
-            bubbleWidth,
-            bubbleHeight,
-            CONFIG.UI.DIALOGUE_BOX.RADIUS
-        );
+        const bg = frame || this.scene.add.graphics();
+        if (!frame) this.drawFlatBubble(bg, bubbleWidth, bubbleHeight);
 
         // Content Text
         this.content = this.scene.add
@@ -78,6 +74,26 @@ export class DialogueBox extends Phaser.GameObjects.Container {
             ease: 'Back.easeOut',
             onComplete: () => this.startTypewriter(),
         });
+    }
+
+    /** Globo plano anterior (sin WebGL). */
+    drawFlatBubble(bg, bubbleWidth, bubbleHeight) {
+        bg.fillStyle(0x000000, 0.8);
+        bg.fillRoundedRect(
+            -bubbleWidth / 2,
+            -bubbleHeight / 2,
+            bubbleWidth,
+            bubbleHeight,
+            CONFIG.UI.DIALOGUE_BOX.RADIUS
+        );
+        bg.lineStyle(3, this.color, 1);
+        bg.strokeRoundedRect(
+            -bubbleWidth / 2,
+            -bubbleHeight / 2,
+            bubbleWidth,
+            bubbleHeight,
+            CONFIG.UI.DIALOGUE_BOX.RADIUS
+        );
     }
 
     startTypewriter() {

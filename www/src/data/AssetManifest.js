@@ -77,6 +77,12 @@ export const ASSETS = {
             { key: 'princess_4', path: 'assets/images/story/princess_4.png' },
             { key: 'logo_rps', path: 'assets/images/rpsretro.png' },
         ],
+        // Plantillas 16 bits de la interfaz (gris, 16x16, nine-slice). Ver tools/generate-ui-skins.js
+        UI: [
+            { key: 'ui_button', path: 'assets/ui/ui_button.png' },
+            { key: 'ui_button_down', path: 'assets/ui/ui_button_down.png' },
+            { key: 'ui_panel', path: 'assets/ui/ui_panel.png' },
+        ],
     },
     SPRITESHEETS: [
         {

@@ -5,6 +5,7 @@ import { CampaignManager } from '../managers/CampaignManager.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { shareRoomCode } from '../managers/ShareManager.js';
+import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import {
     SupabaseOnlineChannel,
     getSupabaseClient,
@@ -357,17 +358,17 @@ export class OnlineLobbyScene extends Phaser.Scene {
 
     addCodeDisplay(text) {
         const { width, height } = this.scale;
-        const bg = this.track(this.add.graphics());
-        bg.fillStyle(0x000000, 0.7);
-        bg.fillRoundedRect(width / 2 - 220, height * 0.32 - 50, 440, 100, CONFIG.UI.BUTTON_RADIUS);
-        bg.lineStyle(3, CONFIG.THEME.primary);
-        bg.strokeRoundedRect(
-            width / 2 - 220,
-            height * 0.32 - 50,
-            440,
-            100,
-            CONFIG.UI.BUTTON_RADIUS
+        const frame = addPixelFrame(
+            this,
+            PIXEL_SKIN.PANEL,
+            width / 2,
+            height * 0.32,
+            448,
+            108,
+            CONFIG.THEME.primary
         );
+        if (frame) this.track(frame);
+        else this.drawFlatCodeBox(width, height);
         return this.track(
             this.add
                 .text(width / 2, height * 0.32, text, {
@@ -379,10 +380,31 @@ export class OnlineLobbyScene extends Phaser.Scene {
         );
     }
 
+    /** Recuadro del código sin WebGL (diseño plano anterior). */
+    drawFlatCodeBox(width, height) {
+        const bg = this.track(this.add.graphics());
+        bg.fillStyle(0x000000, 0.7);
+        bg.fillRoundedRect(width / 2 - 220, height * 0.32 - 50, 440, 100, CONFIG.UI.BUTTON_RADIUS);
+        bg.lineStyle(3, CONFIG.THEME.primary);
+        bg.strokeRoundedRect(
+            width / 2 - 220,
+            height * 0.32 - 50,
+            440,
+            100,
+            CONFIG.UI.BUTTON_RADIUS
+        );
+    }
+
     addKey(x, y, w, h, label, onPress) {
         const container = this.track(this.add.container(x, y));
+        const frame = addPixelFrame(this, PIXEL_SKIN.PANEL, 0, 0, w, h, CONFIG.THEME.primary, 3);
         const bg = this.add.graphics();
         const draw = (alpha) => {
+            if (frame) {
+                // 16 bits: al presionar, el panel se ilumina
+                frame.setAlpha(alpha > 0.6 ? 0.6 : 1);
+                return;
+            }
             bg.clear();
             bg.fillStyle(0x000000, alpha);
             bg.fillRoundedRect(-w / 2, -h / 2, w, h, CONFIG.UI.BUTTON_RADIUS);
@@ -397,7 +419,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
                 color: CONFIG.THEME.primaryStr,
             })
             .setOrigin(0.5);
-        container.add([bg, text]);
+        container.add([frame, bg, text].filter(Boolean));
         container.setSize(w, h).setInteractive({ useHandCursor: true });
         container.on('pointerdown', () => {
             draw(0.9);

@@ -6,6 +6,7 @@ import { RetroButton } from '../ui/components/RetroButton.js';
 import { ArrowSelector } from '../ui/components/ArrowSelector.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { belowSafeTop } from '../managers/ScreenFit.js';
+import { PIXEL_SKIN, addPixelFrame, labelStyleFor } from '../ui/components/PixelFrame.js';
 
 export class ProfileScene extends Phaser.Scene {
     constructor() {
@@ -114,15 +115,28 @@ export class ProfileScene extends Phaser.Scene {
         const inputContainer = this.add.container(centerX, currentY);
 
         // Fondo del campo de texto
+        // (la gráfica se queda siempre: es la zona táctil; solo se dibuja sin el panel 16 bits)
+        const inputFrame = addPixelFrame(
+            this,
+            PIXEL_SKIN.PANEL,
+            -40,
+            0,
+            204,
+            54,
+            colors.PRIMARY,
+            3
+        );
         const inputBg = this.add.graphics();
-        inputBg.fillStyle(0x000000, 0.6);
-        inputBg.lineStyle(2, colors.PRIMARY, 0.8);
-        inputBg.fillRoundedRect(-140, -25, 200, 50, 8);
-        inputBg.strokeRoundedRect(-140, -25, 200, 50, 8);
+        if (!inputFrame) {
+            inputBg.fillStyle(0x000000, 0.6);
+            inputBg.lineStyle(2, colors.PRIMARY, 0.8);
+            inputBg.fillRoundedRect(-140, -25, 200, 50, 8);
+            inputBg.strokeRoundedRect(-140, -25, 200, 50, 8);
+        }
 
         // Texto del nombre (dentro del fondo)
         this.nameTxt = this.add
-            .text(-130, 0, name, {
+            .text(inputFrame ? -124 : -130, 0, name, {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '18px',
                 color: colors.ACCENT_STR,
@@ -131,11 +145,14 @@ export class ProfileScene extends Phaser.Scene {
 
         // Botón OK al lado
         const okBtn = this.add.container(100, 0);
+        const okFrame = addPixelFrame(this, PIXEL_SKIN.BUTTON, 0, 0, 72, 54, colors.PRIMARY, 3);
         const okBg = this.add.graphics();
-        okBg.fillStyle(colors.PRIMARY, 1);
-        okBg.fillRoundedRect(-35, -25, 70, 50, 8);
-        okBg.lineStyle(2, 0xffffff, 1);
-        okBg.strokeRoundedRect(-35, -25, 70, 50, 8);
+        if (!okFrame) {
+            okBg.fillStyle(colors.PRIMARY, 1);
+            okBg.fillRoundedRect(-35, -25, 70, 50, 8);
+            okBg.lineStyle(2, 0xffffff, 1);
+            okBg.strokeRoundedRect(-35, -25, 70, 50, 8);
+        }
 
         const okTxt = this.add
             .text(0, 0, 'OK', {
@@ -145,13 +162,14 @@ export class ProfileScene extends Phaser.Scene {
             })
             .setOrigin(0.5);
 
-        okBtn.add([okBg, okTxt]);
+        okTxt.setColor(labelStyleFor(colors.PRIMARY).fill);
+        okBtn.add([okFrame, okBg, okTxt].filter(Boolean));
         okBg.setInteractive(
             new Phaser.Geom.Rectangle(-35, -25, 70, 50),
             Phaser.Geom.Rectangle.Contains
         );
 
-        inputContainer.add([inputBg, this.nameTxt, okBtn]);
+        inputContainer.add([inputFrame, inputBg, this.nameTxt, okBtn].filter(Boolean));
 
         // --- CURSOR PARPADEANTE ---
         this.cursor = this.add

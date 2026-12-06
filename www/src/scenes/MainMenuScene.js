@@ -4,6 +4,7 @@ import { CONFIG } from '../data/config.js';
 import { CampaignManager } from '../managers/CampaignManager.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { APP_VERSION } from '../constants/version.js';
+import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 
 export class MainMenuScene extends Phaser.Scene {
     constructor() {
@@ -138,6 +139,7 @@ export class MainMenuScene extends Phaser.Scene {
             if (this.recordText && this.recordText.active) {
                 this.recordText.setFill(c.PRIMARY_STR);
             }
+            this.recordFrame?.setTint(c.PRIMARY);
             if (this.recordBg && this.recordBg.active) {
                 this.recordBg.clear();
                 this.recordBg.fillStyle(0x000000, 0.7);
@@ -167,13 +169,26 @@ export class MainMenuScene extends Phaser.Scene {
             .setOrigin(0.5);
 
         const recordContainer = this.add.container(width / 2, height * 0.85);
-        this.recordBg = this.add.graphics();
-        this.recordBg.fillStyle(0x000000, 0.7);
-        this.recordBg.fillRoundedRect(-150, -25, 300, 50, CONFIG.UI.BUTTON_RADIUS);
-        this.recordBg.lineStyle(2, CONFIG.THEME.PRIMARY);
-        this.recordBg.strokeRoundedRect(-150, -25, 300, 50, CONFIG.UI.BUTTON_RADIUS);
+        // Panel 16 bits; sin WebGL, el dibujo plano anterior
+        this.recordFrame = addPixelFrame(
+            this,
+            PIXEL_SKIN.PANEL,
+            0,
+            0,
+            330,
+            60,
+            CONFIG.THEME.PRIMARY,
+            3
+        );
+        if (!this.recordFrame) {
+            this.recordBg = this.add.graphics();
+            this.recordBg.fillStyle(0x000000, 0.7);
+            this.recordBg.fillRoundedRect(-150, -25, 300, 50, CONFIG.UI.BUTTON_RADIUS);
+            this.recordBg.lineStyle(2, CONFIG.THEME.PRIMARY);
+            this.recordBg.strokeRoundedRect(-150, -25, 300, 50, CONFIG.UI.BUTTON_RADIUS);
+        }
 
-        recordContainer.add([this.recordBg, this.recordText]);
+        recordContainer.add([this.recordFrame || this.recordBg, this.recordText]);
 
         // --- VERSIÓN ---
         this.versionText = this.add

@@ -38,6 +38,13 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 - **Zona de la cámara**: SplashScene guarda `safeTop`/`safeBottom` (unidades del juego) en el registry. Para textos o botones cerca de los bordes usar `belowSafeTop(scene, y)` y `aboveSafeBottom(scene, y)`.
 - En Android con WebView < 140 Capacitor aparta la app de la zona de la cámara (queda una franja); con WebView actual (teléfonos al día) ocupa toda la pantalla.
 
+## Interfaz 16 bits
+
+- Botones y ventanas usan plantillas de 16×16 en gris (`www/assets/ui/`, generadas con `tools/generate-ui-skins.js`) estiradas en 9 partes (*nine-slice*, esquinas de 4 px) y pintadas con el color del tema.
+- Todo pasa por `ui/components/PixelFrame.js` (`addPixelFrame`). El *nine-slice* de Phaser solo existe con WebGL: si no hay, devuelve `null` y cada sitio dibuja su diseño plano anterior.
+- Ya convertidos: `RetroButton` (todos los botones), diálogos de combate, ventana de la historia, récord del menú, campo de nombre del perfil, código y teclado de la sala online, marcador de serie.
+- Pendiente: marcos de avatar, botones de piedra/papel/tijera, barra de "READY", círculo PLAY, selectores con flechas, interruptores y deslizadores de OPTIONS.
+
 ## Online Versus
 
 Partidas 1 contra 1 entre dos dispositivos usando **Supabase Realtime** (sin tablas ni servidor propio).
