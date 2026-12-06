@@ -237,6 +237,38 @@ describe('SupabaseOnlineChannel', () => {
         expect(channel.sent).toHaveLength(1);
     });
 
+    it('waits for a host who just created the room before reporting it empty', async () => {
+        jest.useFakeTimers();
+        const { online, getChannel } = setup();
+        const connecting = online.connect();
+        getChannel().setStatus('SUBSCRIBED');
+        getChannel().sync(); // primera lista: vacía (el anfitrión aún no se propagó)
+        await expect(connecting).resolves.toEqual([]);
+
+        const waiting = online.waitForOthers(4000);
+        jest.advanceTimersByTime(1500);
+        getChannel().setMembers([{ id: 'host', name: 'ZED', joinedAt: 1 }]);
+        getChannel().sync();
+
+        await expect(waiting).resolves.toEqual([{ id: 'host', name: 'ZED', joinedAt: 1 }]);
+        jest.useRealTimers();
+    });
+
+    it('reports an empty room if nobody shows up in time', async () => {
+        jest.useFakeTimers();
+        const { online, getChannel } = setup();
+        const connecting = online.connect();
+        getChannel().setStatus('SUBSCRIBED');
+        getChannel().sync();
+        await connecting;
+
+        const waiting = online.waitForOthers(4000);
+        jest.advanceTimersByTime(4000);
+
+        await expect(waiting).resolves.toEqual([]);
+        jest.useRealTimers();
+    });
+
     it('does not report a disconnection after being closed on purpose', async () => {
         const { online, getChannel } = setup();
         const connecting = online.connect();

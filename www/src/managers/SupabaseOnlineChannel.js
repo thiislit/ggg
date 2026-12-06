@@ -57,6 +57,8 @@ export class SupabaseOnlineChannel extends OnlineChannel {
         this.pendingFirstSync = null;
         this.connected = true;
         this.trackedMeta = null;
+        /** @type {(() => void) | null} */
+        this.pendingOthers = null;
     }
 
     /**
@@ -165,11 +167,34 @@ export class SupabaseOnlineChannel extends OnlineChannel {
         return this.getMembers().filter((member) => member.id !== this.profile.id);
     }
 
+    /**
+     * Espera hasta `timeoutMs` a que aparezca alguien en la sala (sin anunciarse).
+     * Sirve al unirse justo después de que el anfitrión creó la sala: su presencia
+     * puede tardar un momento en propagarse y la primera lista llegar vacía.
+     * @returns {Promise<any[]>} los miembros presentes (vacío si nadie apareció a tiempo)
+     */
+    waitForOthers(timeoutMs) {
+        const others = this.getOthers();
+        if (others.length > 0 || this.closed) return Promise.resolve(others);
+        return new Promise((resolve) => {
+            const finish = () => {
+                clearTimeout(timer);
+                this.pendingOthers = null;
+                resolve(this.closed ? [] : this.getOthers());
+            };
+            const timer = setTimeout(finish, timeoutMs);
+            this.pendingOthers = () => {
+                if (this.getOthers().length > 0) finish();
+            };
+        });
+    }
+
     handleSync() {
         if (this.pendingFirstSync) {
             this.pendingFirstSync.succeed();
             return;
         }
+        this.pendingOthers?.();
         if (!this.entered || this.closed) return;
 
         const members = this.getMembers();

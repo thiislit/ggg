@@ -15,6 +15,8 @@ import {
 
 const MAX_CREATE_ATTEMPTS = 3;
 const MATCH_START_DELAY_MS = 1200;
+/** Margen extra al unirse antes de decir "ROOM NOT FOUND" (sala recién creada). */
+const JOIN_WAIT_MS = 4000;
 
 /**
  * Sala del modo Online Versus: crear una sala (muestra un código) o unirse
@@ -199,8 +201,13 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.showConnecting(`JOINING ROOM ${code}...`);
         try {
             const channel = this.newChannel(code);
-            const others = await channel.connect();
+            let others = await channel.connect();
             if (flow !== this.flowId) return channel.close();
+            // Sala recién creada: la presencia del anfitrión puede tardar un momento
+            if (others.length === 0) {
+                others = await channel.waitForOthers(JOIN_WAIT_MS);
+                if (flow !== this.flowId) return channel.close();
+            }
             if (others.length === 0) {
                 channel.close();
                 return this.showJoin('ROOM NOT FOUND');
