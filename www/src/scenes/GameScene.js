@@ -543,6 +543,7 @@ export class GameScene extends Phaser.Scene {
                         isCampaign: CampaignManager.isActive(),
                         isOnline: this.isOnline,
                         isWin: isPlayerWin,
+                        opponentName: this.cpuName, // online: el nombre del rival
                         // Online real: la sala sigue abierta en GAME OVER para ofrecer revancha
                         room: this.online?.releaseRoom(isPlayerWin) || null,
                     });

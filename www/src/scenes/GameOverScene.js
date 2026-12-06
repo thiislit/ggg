@@ -46,6 +46,12 @@ export class GameOverScene extends Phaser.Scene {
                 color = '#ff0000';
                 isWin = false;
             }
+        } else if (isOnline && typeof data.isWin === 'boolean') {
+            // Online: resultado directo, sin depender del nombre del ganador
+            isWin = data.isWin;
+            titleText = data.opponentName ? `VS ${data.opponentName}` : 'MATCH OVER';
+            mainText = isWin ? 'YOU WIN!' : 'YOU LOSE';
+            color = isWin ? '#33ff66' : '#ff3333';
         } else {
             // Modo Rápido (Lógica anterior)
             const isZorgWinner = winner === 'ZORG';
