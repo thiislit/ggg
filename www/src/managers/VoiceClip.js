@@ -126,6 +126,13 @@ export function isValidClip(clip) {
     );
 }
 
+/** Pico de volumen de un trozo de audio (0 = silencio, 1 = saturado). */
+export function peakLevel(samples) {
+    let peak = 0;
+    for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
+    return Math.min(1, peak);
+}
+
 /** Contexto de audio: el del juego (ya desbloqueado) o uno nuevo. */
 export function getAudioContext(scene) {
     const shared = scene?.sound?.context;
@@ -147,9 +154,16 @@ export function canRecordVoice() {
  * Pide el micrófono solo al llamarla y lo suelta al terminar.
  */
 export class VoiceRecorder {
-    /** @param {AudioContext} context */
-    constructor(context) {
+    /**
+     * @param {AudioContext} context
+     * @param {{ gain?: number, onLevel?: (peak: number) => void }} [options]
+     *   gain: ganancia del micrófono (1 = normal). onLevel: pico 0–1 de cada trozo grabado
+     *   (para el medidor de "TEST MIC"; 1 = saturado).
+     */
+    constructor(context, { gain = 1, onLevel = null } = {}) {
         this.context = context;
+        this.gain = gain;
+        this.onLevel = onLevel;
         this.stream = null;
         this.nodes = [];
         this.chunks = [];
@@ -173,16 +187,21 @@ export class VoiceRecorder {
         await resumed;
 
         const source = context.createMediaStreamSource(this.stream);
+        const level = context.createGain();
+        level.gain.value = this.gain; // ajuste MIC LEVEL
         const processor = context.createScriptProcessor(4096, 1, 1);
         const silent = context.createGain();
         silent.gain.value = 0; // hay que conectarlo a la salida para que funcione, pero sin sonar
         processor.onaudioprocess = (event) => {
-            this.chunks.push(new Float32Array(event.inputBuffer.getChannelData(0)));
+            const chunk = new Float32Array(event.inputBuffer.getChannelData(0));
+            this.chunks.push(chunk);
+            this.onLevel?.(peakLevel(chunk));
         };
-        source.connect(processor);
+        source.connect(level);
+        level.connect(processor);
         processor.connect(silent);
         silent.connect(context.destination);
-        this.nodes = [source, processor, silent];
+        this.nodes = [source, level, processor, silent];
         this.startedAt = Date.now();
 
         return new Promise((resolve) => {
@@ -232,9 +251,10 @@ export class VoiceRecorder {
  * Reproduce un mensaje de voz recibido.
  * @param {AudioContext} context
  * @param {{ data: string, rate: number }} clip
+ * @param {number} [volume] 1 = normal
  * @returns {AudioBufferSourceNode | null}
  */
-export function playVoiceClip(context, clip) {
+export function playVoiceClip(context, clip, volume = 1) {
     if (!context || !isValidClip(clip)) return null;
     const samples = upsample(decodePcm16(clip.data), clip.rate, context.sampleRate);
     if (samples.length === 0) return null;
@@ -242,7 +262,10 @@ export function playVoiceClip(context, clip) {
     buffer.getChannelData(0).set(samples);
     const source = context.createBufferSource();
     source.buffer = buffer;
-    source.connect(context.destination);
+    const gain = context.createGain();
+    gain.gain.value = volume; // ajuste RIVAL VOLUME
+    source.connect(gain);
+    gain.connect(context.destination);
     if (context.state === 'suspended') context.resume();
     source.start();
     return source;

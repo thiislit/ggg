@@ -5,6 +5,7 @@ const {
     downsample,
     upsample,
     isValidClip,
+    peakLevel,
     VOICE_SAMPLE_RATE,
     VOICE_MAX_BASE64,
 } = require('./VoiceClip.js');
@@ -68,6 +69,12 @@ describe('VoiceClip format', () => {
     it('resamples to 8 kHz for sending and back up for playing', () => {
         expect(downsample(new Float32Array(48000), 48000).length).toBe(8000);
         expect(upsample(new Float32Array(8000), 8000, 44100).length).toBe(44100);
+    });
+
+    it('measures the peak level for the TEST MIC meter (1 = saturated)', () => {
+        expect(peakLevel(Float32Array.from([0, 0.2, -0.6, 0.1]))).toBeCloseTo(0.6);
+        expect(peakLevel(Float32Array.from([1.8, -2]))).toBe(1);
+        expect(peakLevel(new Float32Array(0))).toBe(0);
     });
 
     it('rejects clips that are too long, too big or malformed', () => {

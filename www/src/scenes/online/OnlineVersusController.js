@@ -247,7 +247,7 @@ export class OnlineVersusController {
             voice.cancelRecording();
             return buttons.hint('NO MICROPHONE');
         }
-        this.recorder = new VoiceRecorder(context);
+        this.recorder = new VoiceRecorder(context, { gain: DataManager.getMicGain() });
         AudioManager.duckMusic(true);
         buttons.startCountdown(VOICE_MAX_MS);
         try {
@@ -273,7 +273,11 @@ export class OnlineVersusController {
     }
 
     playRivalVoice(clip) {
-        const source = playVoiceClip(getAudioContext(this.scene), clip);
+        const source = playVoiceClip(
+            getAudioContext(this.scene),
+            clip,
+            DataManager.getVoiceVolume()
+        );
         if (!source) return;
         AudioManager.duckMusic(true);
         source.onended = () => AudioManager.duckMusic(false);

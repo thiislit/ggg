@@ -76,6 +76,7 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 - `managers/VoiceClip.js`: graba con Web Audio, baja a **8 kHz PCM 16 bits** en base64 (~107 KB por 5 s; Supabase Free admite 256 KB por mensaje) y reproduce por el contexto de audio del juego (ya desbloqueado: iPhone no bloquea el audio recibido). Mismo formato en iPhone, Android y web.
 - `managers/VoiceChat.js` (protecciones, con tests): apagado por defecto (`DataManager.isVoiceChatOn`, interruptor VOICE CHAT en OPTIONS); solo se envía si **ambos** lo activaron; pausa de 3 s entre mensajes; se descartan audios inválidos o seguidos (<2 s); silenciar al rival; nada se guarda en ningún servidor.
 - La música baja mientras se graba o suena una voz (`AudioManager.duckMusic`).
+- Panel **VOICE CHAT** (`scenes/VoiceSettingsScene.js`, se abre desde la fila VOICE CHAT de OPTIONS): encendido/apagado, **MIC LEVEL** (ganancia 0,1–2×), **TEST MIC** (graba 3 s con medidor de 10 bloques y lo reproduce) y **RIVAL VOLUME** (0–2×). Se guardan en `DataManager` (`micGain`, `voiceVolume`).
 - Permisos: `RECORD_AUDIO` (Android) y `NSMicrophoneUsageDescription` (iOS). El permiso se pide solo al activar la voz.
 - Al publicar: declarar en Play *Data safety* que se transmite audio (no se almacena) y mencionarlo en la política de privacidad.
 

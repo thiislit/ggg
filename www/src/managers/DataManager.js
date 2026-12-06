@@ -19,6 +19,8 @@ import { CONFIG } from '../data/config.js'; // Import CONFIG
  * @property {boolean} vibrate - Si la vibración está habilitada.
  * @property {boolean} bgDim - Si el fondo está atenuado.
  * @property {boolean} voiceChat - Mensajes de voz en Online Versus (apagado por defecto).
+ * @property {number} micGain - Ganancia del micrófono para la voz (0.1–2, 1 = normal).
+ * @property {number} voiceVolume - Volumen al que se oye al rival (0–2, 1 = normal).
  * @property {boolean} isPlayerRight - Si el jugador está posicionado a la derecha.
  */
 
@@ -48,10 +50,18 @@ const KEYS = {
     /** @type {string} */ VIBRATE: 'vibrate',
     /** @type {string} */ BG_DIM: 'bgDim',
     /** @type {string} */ VOICE_CHAT: 'voiceChat',
+    /** @type {string} */ MIC_GAIN: 'micGain',
+    /** @type {string} */ VOICE_VOLUME: 'voiceVolume',
     /** @type {string} */ INTRO_SEEN: 'intro_seen',
     /** @type {string} */ TUTORIAL_SEEN: 'tutorial_seen',
     /** @type {string} */ STORY_COMPLETED: 'storyCompleted', // Nuevo flag
 };
+
+/** Nivel de voz válido entre `min` y 2 (valores raros guardados vuelven a 1). */
+function clampVoiceLevel(value, min) {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.min(2, Math.max(min, number)) : 1;
+}
 
 export const DataManager = {
     /**
@@ -77,6 +87,8 @@ export const DataManager = {
         vibrate: true,
         bgDim: false,
         voiceChat: false,
+        micGain: 1,
+        voiceVolume: 1,
         isPlayerRight: false,
     },
 
@@ -125,6 +137,8 @@ export const DataManager = {
         this.session.storyCompleted = await Storage.get(KEYS.STORY_COMPLETED, false); // Cargar aquí
         // Al final: las pruebas simulan las lecturas en orden
         this.settings.voiceChat = await Storage.get(KEYS.VOICE_CHAT, false);
+        this.settings.micGain = clampVoiceLevel(await Storage.get(KEYS.MIC_GAIN, 1), 0.1);
+        this.settings.voiceVolume = clampVoiceLevel(await Storage.get(KEYS.VOICE_VOLUME, 1), 0);
     },
 
     // --- SETTERS CON PERSISTENCIA ---
@@ -244,6 +258,16 @@ export const DataManager = {
      * @param {boolean} enabled
      * @returns {Promise<void>}
      */
+    /** @param {number} gain 0.1–2 (1 = normal) */
+    async setMicGain(gain) {
+        this.settings.micGain = clampVoiceLevel(gain, 0.1);
+        await Storage.set(KEYS.MIC_GAIN, this.settings.micGain);
+    },
+    /** @param {number} volume 0–2 (1 = normal) */
+    async setVoiceVolume(volume) {
+        this.settings.voiceVolume = clampVoiceLevel(volume, 0);
+        await Storage.set(KEYS.VOICE_VOLUME, this.settings.voiceVolume);
+    },
     async setVoiceChat(enabled) {
         this.settings.voiceChat = Boolean(enabled);
         await Storage.set(KEYS.VOICE_CHAT, this.settings.voiceChat);
@@ -414,6 +438,14 @@ export const DataManager = {
     /** @returns {boolean} true si el jugador activó los mensajes de voz online. */
     isVoiceChatOn() {
         return Boolean(this.settings.voiceChat);
+    },
+    /** @returns {number} Ganancia del micrófono (1 = normal). */
+    getMicGain() {
+        return this.settings.micGain ?? 1;
+    },
+    /** @returns {number} Volumen de la voz del rival (1 = normal). */
+    getVoiceVolume() {
+        return this.settings.voiceVolume ?? 1;
     },
     /**
      * Comprueba si el jugador está posicionado a la derecha.

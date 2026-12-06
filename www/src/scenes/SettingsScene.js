@@ -278,22 +278,36 @@ export class SettingsScene extends Phaser.Scene {
         });
         diffRow.add([this.diffLabel, dL, this.diffValue, dR]);
 
-        // 8b. Mensajes de voz del modo online (apagado por defecto)
-        this.voiceSwitch = new Switch(
-            this,
-            width / 2,
-            startY + rowStep * 5,
-            DataManager.isVoiceChatOn(),
-            (newState) => DataManager.setVoiceChat(newState)
-        );
-        this.voiceSwitch.setX(width / 2 + 30);
+        // 8b. Mensajes de voz: abre el panel VOICE CHAT (encendido, micrófono, prueba, volumen)
+        const voiceY = startY + rowStep * 5;
         this.voiceLabel = this.add
-            .text(width / 2 - 140, startY + rowStep * 5, 'VOICE CHAT', {
+            .text(width / 2 - 140, voiceY, 'VOICE CHAT', {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0, 0.5);
+        this.voiceValue = this.add
+            .text(width / 2 + valueX + 40, voiceY, '', {
+                fontFamily: '"Press Start 2P"',
+                fontSize: '14px',
+                color: colors.ACCENT_STR,
+            })
+            .setOrigin(0.5)
+            .setInteractive({ useHandCursor: true });
+        const showVoice = () =>
+            this.voiceValue?.active &&
+            this.voiceValue.setText(DataManager.isVoiceChatOn() ? 'ON ►' : 'OFF ►');
+        showVoice();
+        const openVoice = (pointer, localX, localY, event) => {
+            event?.stopPropagation?.();
+            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+            this.scene.launch('VoiceSettingsScene');
+            this.scene.bringToTop('VoiceSettingsScene');
+            this.scene.get('VoiceSettingsScene').events.once('voice-settings-closed', showVoice);
+        };
+        this.voiceValue.on('pointerdown', openVoice);
+        this.voiceLabel.setInteractive({ useHandCursor: true }).on('pointerdown', openVoice);
 
         // 9. Botón BACK
         this.closeBtn = this.add
@@ -384,7 +398,6 @@ export class SettingsScene extends Phaser.Scene {
         this.muteSwitch.refreshColors();
         this.vibrateSwitch.refreshColors();
         this.bgDimSwitch.refreshColors();
-        this.voiceSwitch?.refreshColors();
 
         this.closeBtn.setFill(c.PRIMARY_STR);
         this.themeLabel.setFill(c.PRIMARY_STR);
