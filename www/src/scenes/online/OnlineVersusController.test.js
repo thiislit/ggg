@@ -96,6 +96,7 @@ function createScene() {
         add: {
             container: jest.fn((x, y) => new FakeObject(x, y)),
             circle: jest.fn(() => new FakeObject()),
+            rectangle: jest.fn(() => new FakeObject()),
             text: jest.fn((x, y, value) => new FakeObject(x, y, value)),
         },
         tweens: { add: jest.fn() },
@@ -358,6 +359,27 @@ describe('OnlineVersusController', () => {
         scene.currentState = GAME_STATE.GAME_OVER;
 
         expect(controller.releaseRoom(false).series).toEqual({ me: 2, rival: 2 });
+    });
+
+    it('shows the series badge only in rematches', () => {
+        const first = new OnlineVersusController(createScene(), {
+            channel: createLinkedChannels().a,
+        });
+        first.build(BUILD);
+        expect(first.seriesBadge).toBeUndefined();
+
+        const scene = createScene();
+        const rematch = new OnlineVersusController(scene, {
+            channel: createLinkedChannels().a,
+            series: { me: 1, rival: 0 },
+        });
+        rematch.build(BUILD);
+        expect(rematch.seriesBadge).toBeDefined();
+        expect(rematch.seriesScoreText.text).toBe('1 - 0');
+
+        // Si el jugador se cambia a la derecha, sus victorias pasan al lado derecho
+        rematch.onSwitchSides(720, true);
+        expect(rematch.seriesScoreText.text).toBe('0 - 1');
     });
 
     it('does not offer a room in practice mode', () => {

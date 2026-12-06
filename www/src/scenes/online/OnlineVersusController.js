@@ -106,6 +106,8 @@ export class OnlineVersusController {
             this.channel.on('connection', ({ connected }) => this.onConnectionChange(connected)),
         ];
 
+        if (this.isRealMatch) this.createSeriesBadge(width, isPlayerRight);
+
         if (this.isRealMatch) {
             this.match = new OnlineMatch(this.channel, {
                 roundDurationMs: CONFIG.TIMING.ROUND_DURATION,
@@ -165,6 +167,13 @@ export class OnlineVersusController {
 
     onSwitchSides(width, isPlayerRight) {
         this.emojiReactions?.move(LAYOUT.getOnlinePanelX(width, isPlayerRight));
+        this.seriesScoreText?.setText(this.formatSeries(isPlayerRight));
+    }
+
+    /** "2 - 1" con cada número del lado de la pantalla donde está cada jugador. */
+    formatSeries(isPlayerRight) {
+        const { me, rival } = this.series;
+        return isPlayerRight ? `${rival} - ${me}` : `${me} - ${rival}`;
     }
 
     applyTheme() {
@@ -221,6 +230,33 @@ export class OnlineVersusController {
                 .setDepth(3500);
         }
         this.alertText.setText(text).setVisible(true);
+    }
+
+    /**
+     * Marcador de la serie ("SERIES 1 - 0") en el centro, entre los corazones de ambos.
+     * Solo en revanchas: en la primera partida siempre sería 0 - 0.
+     */
+    createSeriesBadge(width, isPlayerRight) {
+        const { me, rival } = this.series;
+        if (me + rival === 0) return;
+        const scene = this.scene;
+        const y = LAYOUT.getHeartsY(scene.scale.height); // misma línea que los corazones
+
+        const label = (text, dy, size, color) =>
+            scene.add
+                .text(0, dy, text, { fontFamily: CONFIG.FONTS.MAIN, fontSize: size, color })
+                .setOrigin(0.5);
+        this.seriesScoreText = label(this.formatSeries(isPlayerRight), 12, '16px', '#ffffff');
+        const box = scene.add
+            .rectangle(0, 0, 124, 64, 0x000000, 1)
+            .setStrokeStyle(2, CONFIG.THEME.primary);
+        this.seriesBadge = scene.add
+            .container(width / 2, y, [
+                box,
+                label('SERIES', -14, '10px', '#888888'),
+                this.seriesScoreText,
+            ])
+            .setDepth(1500); // por encima de la cuadrícula
     }
 
     hideAlert() {
