@@ -113,11 +113,12 @@ function drawRound(size, hollow) {
     return rows;
 }
 /**
- * Marco de pantalla con ESQUINAS REDONDEADAS (64x64, centro transparente), para que
+ * Marco de pantalla con ESQUINAS REDONDEADAS (80x80, centro transparente), para que
  * siga la curva de las pantallas de los teléfonos modernos. Borde de 4 px con relieve.
- * Se estira en 9 partes con esquinas de 30 px (BORDER_SLICE en PixelFrame.js).
+ * Se estira en 9 partes con esquinas de 38 px (BORDER_SLICE en PixelFrame.js).
+ * Radio 34 px x 3 = ~102 unidades del juego ≈ 55 px reales: cubre hasta los iPhone Pro.
  */
-function drawRoundedBorder(size = 64, radius = 26, thickness = 4) {
+function drawRoundedBorder(size = 80, radius = 34, thickness = 4) {
     const rows = [];
     for (let y = 0; y < size; y++) {
         let row = '';

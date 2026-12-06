@@ -29,8 +29,8 @@ export const PIXEL_SKIN = {
 
 /** Tamaño de las esquinas de la plantilla, en píxeles de la imagen. */
 const SLICE = 4;
-/** Esquinas del marco de pantalla redondeado (plantilla de 64x64). */
-export const BORDER_SLICE = 30;
+/** Esquinas del marco de pantalla redondeado (plantilla de 80x80, radio 34). */
+export const BORDER_SLICE = 38;
 /** Tamaño de cada píxel de la plantilla en pantalla (unidades del juego). */
 export const DEFAULT_PIXEL = 4;
 
