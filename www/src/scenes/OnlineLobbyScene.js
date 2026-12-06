@@ -17,6 +17,9 @@ import {
 
 const MAX_CREATE_ATTEMPTS = 3;
 const MATCH_START_DELAY_MS = 1200;
+/** Tecla OK: verde, para que se encuentre de un vistazo. */
+const OK_KEY_COLOR = 0x22dd44;
+
 /** Margen extra al unirse antes de decir "ROOM NOT FOUND" (sala recién creada). */
 const JOIN_WAIT_MS = 4000;
 
@@ -166,15 +169,18 @@ export class OnlineLobbyScene extends Phaser.Scene {
         keys.forEach((key, index) => {
             const col = index % 3;
             const row = Math.floor(index / 3);
-            this.addKey(
+            const keyObject = this.addKey(
                 startX + col * (keyW + gapX),
                 startY + row * (keyH + gapY),
                 keyW,
                 keyH,
                 key,
-                () => this.onKey(key)
+                () => this.onKey(key),
+                key === 'OK' ? { fill: OK_KEY_COLOR } : {}
             );
+            if (key === 'OK') this.okKey = keyObject;
         });
+        this.updateOkKey();
 
         this.addButton(width / 2, height * 0.88, 'BACK', CONFIG.THEME.SECONDARY, () =>
             this.showMenu()
@@ -259,6 +265,28 @@ export class OnlineLobbyScene extends Phaser.Scene {
             this.enteredCode += key;
         }
         this.codeText?.setText(this.formatCode(this.enteredCode));
+        this.updateOkKey();
+    }
+
+    /** OK apagado mientras faltan dígitos; encendido y latiendo con el código completo. */
+    updateOkKey() {
+        const ok = this.okKey;
+        if (!ok?.active) return;
+        const ready = this.enteredCode.length === ROOM_CODE_LENGTH;
+        if (ok.getData('ready') === ready) return;
+        ok.setData('ready', ready);
+        this.tweens.killTweensOf(ok);
+        ok.setScale(1).setAlpha(ready ? 1 : 0.4);
+        if (ready) {
+            this.tweens.add({
+                targets: ok,
+                scale: 1.08,
+                duration: 350,
+                yoyo: true,
+                repeat: -1,
+                ease: 'Sine.easeInOut',
+            });
+        }
     }
 
     onRivalJoined(rival) {
@@ -395,18 +423,24 @@ export class OnlineLobbyScene extends Phaser.Scene {
         );
     }
 
-    addKey(x, y, w, h, label, onPress) {
+    /**
+     * Tecla del teclado de código. Con `fill` es un botón relleno de ese color
+     * (la tecla OK, verde); sin él, una ventana oscura con borde del tema.
+     */
+    addKey(x, y, w, h, label, onPress, { fill = null } = {}) {
         const container = this.track(this.add.container(x, y));
-        const frame = addPixelFrame(this, PIXEL_SKIN.PANEL, 0, 0, w, h, CONFIG.THEME.primary, 3);
+        const frame = fill
+            ? addPixelFrame(this, PIXEL_SKIN.BUTTON, 0, 0, w, h, fill, 3)
+            : addPixelFrame(this, PIXEL_SKIN.PANEL, 0, 0, w, h, CONFIG.THEME.primary, 3);
         const bg = this.add.graphics();
         const draw = (alpha) => {
             if (frame) {
-                // 16 bits: al presionar, el panel se ilumina
+                // 16 bits: al presionar, se ilumina
                 frame.setAlpha(alpha > 0.6 ? 0.6 : 1);
                 return;
             }
             bg.clear();
-            bg.fillStyle(0x000000, alpha);
+            bg.fillStyle(fill ?? 0x000000, fill ? 1 : alpha);
             bg.fillRoundedRect(-w / 2, -h / 2, w, h, CONFIG.UI.BUTTON_RADIUS);
             bg.lineStyle(3, CONFIG.THEME.primary);
             bg.strokeRoundedRect(-w / 2, -h / 2, w, h, CONFIG.UI.BUTTON_RADIUS);
@@ -416,9 +450,10 @@ export class OnlineLobbyScene extends Phaser.Scene {
             .text(0, 0, label, {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: label === '⌫' ? '32px' : '24px',
-                color: CONFIG.THEME.primaryStr,
+                color: fill ? '#000000' : CONFIG.THEME.primaryStr,
             })
             .setOrigin(0.5);
+        if (fill && frame) text.setY(-2); // centrado sobre el relieve del botón
         container.add([frame, bg, text].filter(Boolean));
         container.setSize(w, h).setInteractive({ useHandCursor: true });
         container.on('pointerdown', () => {
@@ -427,6 +462,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         });
         container.on('pointerup', () => draw(0.6));
         container.on('pointerout', () => draw(0.6));
+        return container;
     }
 
     addButton(x, y, label, color, onClick) {
@@ -446,5 +482,6 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.viewObjects = [];
         this.waitingText = null;
         this.codeText = null;
+        this.okKey = null;
     }
 }
