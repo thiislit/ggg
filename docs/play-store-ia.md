@@ -23,7 +23,7 @@ creador (`Desktop/assets-generales` y `Desktop/generadores-pixel-art`), más lo 
 
 | Recursos (`www/assets/...`) | Origen | ¿IA? |
 |---|---|---|
-| `avatars/*`, `player_avatars/*` (aliens, navegantes, Zorg) | Generados con IA (indicado por el creador; `navegante-1` además lleva la marca *"Edited with Google AI"*) | **Sí** |
+| `avatars/*`, `player_avatars/*` (aliens, navegantes, Zorg) | Generados con IA (indicado por el creador; una copia del avatar navegante llevaba además la marca *"Edited with Google AI"*) | **Sí** |
 | `backgrounds/bg_new_1…6.png` | [Space Background Generator](https://deep-fold.itch.io/space-background-generator) de Deep-Fold | No (generador procedural) |
 | `backgrounds/campaign_blackhole.png` | Carpeta `generadores-pixel-art` (probablemente [Pixel Planet Generator](https://deep-fold.itch.io/pixel-planet-generator) de Deep-Fold) | No |
 | `backgrounds/background2-morado`, `background3-azul`, `bg_purple`, `bg_blue`, `bg_campaign_easy`, `bg_campaign_medium`, `campaign_galaxy_purple`, `campaign_star` | Carpetas `assets-generales/backgrounds` y `modohistoria-back-groundas`; el creador indica que los fondos salieron de generadores gratuitos | No (por confirmar) |
