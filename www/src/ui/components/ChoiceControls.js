@@ -143,7 +143,6 @@ export class ChoiceControls {
         const emojiText = this.scene.add
             .text(0, 0, emoji, { fontSize: CONFIG.FONTS.SIZES.EMOJI, padding: { x: 10, y: 10 } })
             .setOrigin(0.5);
-        const filter = this.scene.add.circle(0, 0, radius, 0x000000, 0.4);
         const label = this.scene.add
             .text(0, 50, name, {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -151,7 +150,7 @@ export class ChoiceControls {
                 fill: CONFIG.THEME.primaryStr,
             })
             .setOrigin(0.5);
-        container.add([ring, background, emojiText, filter, label].filter(Boolean));
+        container.add([ring, background, emojiText, label].filter(Boolean));
         // Acceso por nombre (el orden de la lista cambia si hay aro)
         Object.assign(container, { ring, bg: background, label });
         if (isPlayer) {
