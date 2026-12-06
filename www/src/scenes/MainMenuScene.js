@@ -19,6 +19,15 @@ export class MainMenuScene extends Phaser.Scene {
 
         this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
 
+        // Llegó con un link de invitación: directo a la sala del amigo (una sola vez)
+        const inviteRoom = this.registry.get('inviteRoom');
+        if (inviteRoom) {
+            this.registry.remove('inviteRoom');
+            CampaignManager.stopCampaign();
+            this.scene.start('OnlineLobbyScene', { joinCode: inviteRoom });
+            return;
+        }
+
         // Cargamos datos
         const playerName = DataManager.getName();
         const bestStreak = DataManager.getBestStreak();

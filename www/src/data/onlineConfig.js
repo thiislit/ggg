@@ -12,6 +12,11 @@
 export const ONLINE_CONFIG = {
     SUPABASE_URL: 'https://tqsbidpyjpwptyinywap.supabase.co',
     SUPABASE_ANON_KEY: 'sb_publishable_RjgoYecwk5upX8dTEfrriw_bU1PFv49',
+    /**
+     * Dirección pública del juego (Netlify). La usa la app nativa para el link de
+     * invitación (en la web se usa la propia página). Vacía = invitación sin link.
+     */
+    PUBLIC_GAME_URL: 'https://flourishing-conkies-0716c6.netlify.app',
 };
 
 export function isOnlineConfigured() {

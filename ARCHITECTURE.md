@@ -58,6 +58,8 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 | `managers/RematchHandshake.js` | Acuerdo de revancha en GAME OVER: empieza solo si ambos aceptan (reintentos + respuesta, como las rondas) |
 | `scenes/online/OnlineVersusController.js` | Todo lo online dentro de `GameScene`; Quick Play/Story nunca lo crean |
 
+**Invitación por link**: SHARE CODE envía `…/?room=12345` (`managers/ShareManager.js`). SplashScene guarda el código en el registry (`inviteRoom`) y MainMenuScene entra directo a `OnlineLobbyScene` uniéndose a esa sala. La tarjeta de vista previa (WhatsApp, iMessage) sale de las etiquetas `og:` de `index.html` y de `assets/icons/share-card.jpg`. La app nativa usa `ONLINE_CONFIG.PUBLIC_GAME_URL` para el link; si cambia el dominio de Netlify, hay que actualizar ese valor y las etiquetas `og:`.
+
 **Tolerancia a fallos de red**
 
 - Supabase reconecta solo; `SupabaseOnlineChannel` vuelve a anunciar la presencia (mismo `joinedAt`) y emite `connection`.

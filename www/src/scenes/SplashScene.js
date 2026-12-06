@@ -6,6 +6,7 @@ import { DataManager } from '../managers/DataManager.js';
 import { CampaignManager } from '../managers/CampaignManager.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { getSafeInsets } from '../managers/ScreenFit.js';
+import { readInviteCode } from '../managers/ShareManager.js';
 
 export class SplashScene extends Phaser.Scene {
     constructor() {
@@ -169,6 +170,20 @@ export class SplashScene extends Phaser.Scene {
 
         // --- AUTO-JUMP DEBUG LOGIC ---
         const urlParams = new URLSearchParams(window.location.search);
+
+        // Link de invitación (?room=12345): el menú principal entra directo a esa sala.
+        // Se quita de la barra de direcciones para que recargar no vuelva a unirse.
+        const inviteCode = readInviteCode(window.location.search);
+        if (inviteCode) {
+            this.registry.set('inviteRoom', inviteCode);
+            urlParams.delete('room');
+            const rest = urlParams.toString();
+            window.history.replaceState(
+                null,
+                '',
+                window.location.pathname + (rest ? '?' + rest : '') + window.location.hash
+            );
+        }
 
         // MODO RESET (Para desarrollo)
         if (urlParams.has('reset')) {

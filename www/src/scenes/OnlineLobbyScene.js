@@ -29,7 +29,8 @@ export class OnlineLobbyScene extends Phaser.Scene {
         super('OnlineLobbyScene');
     }
 
-    create() {
+    /** @param {{ joinCode?: string }} [data] joinCode: venía en un link de invitación */
+    create(data) {
         const { width, height } = this.scale;
         this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
 
@@ -62,7 +63,8 @@ export class OnlineLobbyScene extends Phaser.Scene {
 
         this.events.once('shutdown', () => this.cleanup());
         this.cameras.main.fadeIn(400, 0, 0, 0);
-        this.showMenu();
+        if (data?.joinCode && getSupabaseClient()) this.joinRoom(data.joinCode);
+        else this.showMenu();
     }
 
     // --- VISTAS ---
