@@ -117,3 +117,14 @@ export function labelStyleFor(color) {
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
     return luminance < 110 ? { fill: '#ffffff', shadow: true } : { fill: '#000000', shadow: false };
 }
+
+/**
+ * Encoge un texto si no cabe en `maxWidth` (p. ej. traducciones más largas que el inglés).
+ * @returns {any} el mismo texto (encadenable)
+ */
+export function fitText(text, maxWidth) {
+    if (!text?.setScale) return text;
+    text.setScale(1);
+    if (text.width > maxWidth) text.setScale(maxWidth / text.width);
+    return text;
+}

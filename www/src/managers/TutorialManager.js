@@ -1,5 +1,6 @@
 import { DataManager } from '../managers/DataManager.js';
 import { CONFIG } from '../data/config.js';
+import { t } from './I18n.js';
 
 export class TutorialManager {
     constructor(scene) {
@@ -28,7 +29,7 @@ export class TutorialManager {
             wordWrap: { width: width * 0.8 },
         };
         const text = this.scene.add
-            .text(width / 2, height * 0.4, 'CHOOSE YOUR WEAPON\nBEFORE TIME RUNS OUT!', style)
+            .text(width / 2, height * 0.4, t('TUTORIAL_CHOOSE'), style)
             .setOrigin(0.5);
         const btn = this.scene.add.container(width / 2, height * 0.6);
         const bRect = this.scene.add
@@ -36,7 +37,7 @@ export class TutorialManager {
             .setStrokeStyle(2, 0xffffff)
             .setInteractive({ useHandCursor: true });
         const bText = this.scene.add
-            .text(0, 0, 'GOT IT!', { fontFamily: CONFIG.FONTS.MAIN, fontSize: '16px' })
+            .text(0, 0, t('GOT_IT'), { fontFamily: CONFIG.FONTS.MAIN, fontSize: '16px' })
             .setOrigin(0.5);
         btn.add([bRect, bText]);
         bRect.on('pointerdown', async () => {

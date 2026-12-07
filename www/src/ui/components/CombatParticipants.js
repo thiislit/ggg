@@ -4,6 +4,7 @@ import { HeartBar } from './HeartBar.js';
 import { LAYOUT } from '../../data/Layout.js';
 import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { resolvePlayerAvatar } from '../../managers/CustomAvatar.js';
+import { t, tValue } from '../../managers/I18n.js';
 
 /** Planetas que puede elegir un jugador en su perfil. */
 export const PLAYER_PLANETS = {
@@ -86,7 +87,7 @@ export class CombatParticipants {
             .setOrigin(0.5);
         const species = isPlayer ? DataManager.getSpecies() : this.enemy?.species || '';
         const speciesText = this.scene.add
-            .text(0, speciesY, `SPECIES: ${species}`, {
+            .text(0, speciesY, t('SPECIES_LINE', { X: tValue('SPECIES', species) }), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '11px',
                 fill: CONFIG.THEME.primaryStr,
@@ -94,7 +95,7 @@ export class CombatParticipants {
             .setOrigin(0.5)
             .setAlpha(0.8);
         const planetText = this.scene.add
-            .text(0, planetTextY, `PLANET: ${planet}`, {
+            .text(0, planetTextY, t('PLANET_LINE', { X: tValue('PLANET', planet) }), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '11px',
                 fill: CONFIG.THEME.primaryStr,

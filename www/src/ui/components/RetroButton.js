@@ -1,7 +1,7 @@
 import Phaser from 'phaser'; // Import Phaser via importmap
 import { CONFIG } from '../../data/config.js';
 import { AudioManager } from '../../managers/AudioManager.js';
-import { PIXEL_SKIN, DEFAULT_PIXEL, addPixelFrame, labelStyleFor } from './PixelFrame.js';
+import { PIXEL_SKIN, DEFAULT_PIXEL, addPixelFrame, labelStyleFor, fitText } from './PixelFrame.js';
 
 const WIDTH = 304;
 const HEIGHT = 72;
@@ -43,6 +43,7 @@ export class RetroButton extends Phaser.GameObjects.Container {
             .setOrigin(0.5);
         this.labelY = this.label.y;
         this.applyLabelStyle(color);
+        fitText(this.label, WIDTH - 36); // textos largos (traducciones) se encogen para caber
 
         // --- 3. ÁREA INTERACTIVA ---
         // Rectángulo invisible para los clics (mismo tamaño en ambos estilos)
@@ -146,6 +147,7 @@ export class RetroButton extends Phaser.GameObjects.Container {
     // Método para cambiar el texto dinámicamente
     setText(newText) {
         this.label.setText(newText);
+        fitText(this.label, WIDTH - 36);
     }
 
     // Método para cambiar el color (útil para temas)

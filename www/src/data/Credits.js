@@ -11,7 +11,7 @@ export const CREDITS = {
     /** Formas de contacto que se muestran (etiqueta + valor). */
     CONTACT: [{ label: 'TIKTOK', value: '@thiislit_' }],
     /** Mensaje del creador sobre el proyecto (aparece casi al final). */
-    MESSAGE: 'LITTLE BY LITTLE,\nEVERYTHING WILL\nTAKE SHAPE.',
+    MESSAGE: 'CREDITS_MESSAGE', // clave de traducción (data/i18n)
     YEAR: 2026,
 
     /**
@@ -20,11 +20,11 @@ export const CREDITS = {
      * p. ej. { heading: 'ADDITIONAL ART', names: ['NOMBRE DEL PACK', 'BY AUTOR'] }.
      */
     SECTIONS: [
-        { heading: 'A GAME BY', names: ['AXEL'] },
-        { heading: 'GAME DESIGN\n& PROGRAMMING', names: ['AXEL'] },
-        { heading: 'BUILT WITH', names: ['PHASER 3', 'CAPACITOR', 'SUPABASE'] },
-        { heading: 'SPACE BACKGROUNDS', names: ['GENERATED WITH TOOLS', 'BY DEEP-FOLD'] },
-        { heading: 'FONT', names: ['PRESS START 2P', 'BY CODEMAN38'] },
-        { heading: 'SPECIAL THANKS', names: ['EVERY PLAYER WHO', 'MADE IT THIS FAR'] },
+        { heading: 'CR_A_GAME_BY', names: ['AXEL'] },
+        { heading: 'CR_DESIGN', names: ['AXEL'] },
+        { heading: 'CR_BUILT_WITH', names: ['PHASER 3', 'CAPACITOR', 'SUPABASE'] },
+        { heading: 'CR_BACKGROUNDS', names: ['CR_BACKGROUNDS_BY', 'BY DEEP-FOLD'] },
+        { heading: 'CR_FONT', names: ['PRESS START 2P', 'BY CODEMAN38'] },
+        { heading: 'CR_THANKS', names: ['CR_THANKS_1', 'CR_THANKS_2'] },
     ],
 };

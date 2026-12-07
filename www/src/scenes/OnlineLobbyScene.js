@@ -8,6 +8,7 @@ import { shareRoomCode } from '../managers/ShareManager.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { showTip } from '../ui/components/TipBubble.js';
 import { TIPS } from '../managers/Onboarding.js';
+import { t } from '../managers/I18n.js';
 import {
     SupabaseOnlineChannel,
     getSupabaseClient,
@@ -49,7 +50,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.matchTimer = null;
 
         this.add
-            .text(width / 2, height * 0.12, 'ONLINE VERSUS', {
+            .text(width / 2, height * 0.12, t('ONLINE_VERSUS'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '28px',
                 color: CONFIG.THEME.primaryStr,
@@ -81,27 +82,26 @@ export class OnlineLobbyScene extends Phaser.Scene {
         const isConfigured = Boolean(getSupabaseClient());
 
         this.setStatus(
-            message ||
-                (isConfigured
-                    ? 'PLAY WITH A FRIEND\nUSING A ROOM CODE'
-                    : 'ONLINE NOT CONFIGURED YET\nYOU CAN PRACTICE VS A SIMULATED RIVAL'),
+            message || (isConfigured ? t('LOBBY_INTRO') : t('LOBBY_NOT_CONFIGURED')),
             message ? CONFIG.COLORS.CPU_RED : null
         );
 
         let y = height * 0.4;
         const gap = height * 0.11;
         if (isConfigured) {
-            this.addButton(width / 2, y, 'CREATE ROOM', CONFIG.THEME.PRIMARY, () =>
+            this.addButton(width / 2, y, t('CREATE_ROOM'), CONFIG.THEME.PRIMARY, () =>
                 this.createRoom()
             );
             y += gap;
-            this.addButton(width / 2, y, 'JOIN ROOM', CONFIG.THEME.PRIMARY, () => this.showJoin());
+            this.addButton(width / 2, y, t('JOIN_ROOM'), CONFIG.THEME.PRIMARY, () =>
+                this.showJoin()
+            );
             y += gap;
         }
-        this.addButton(width / 2, y, 'PRACTICE', CONFIG.THEME.ACCENT || 0x00ff00, () =>
+        this.addButton(width / 2, y, t('PRACTICE'), CONFIG.THEME.ACCENT || 0x00ff00, () =>
             this.startGame({ channel: null, rival: null })
         );
-        this.addButton(width / 2, height * 0.88, 'BACK', CONFIG.THEME.SECONDARY, () =>
+        this.addButton(width / 2, height * 0.88, t('BACK'), CONFIG.THEME.SECONDARY, () =>
             this.scene.start('MainMenuScene')
         );
     }
@@ -109,11 +109,11 @@ export class OnlineLobbyScene extends Phaser.Scene {
     showWaiting(code) {
         this.clearView();
         const { width, height } = this.scale;
-        this.setStatus('SHARE THIS CODE\nWITH YOUR FRIEND');
+        this.setStatus(t('SHARE_THIS_CODE'));
         this.addCodeDisplay(code);
         this.waitingText = this.track(
             this.add
-                .text(width / 2, height * 0.52, 'WAITING FOR RIVAL...', {
+                .text(width / 2, height * 0.52, t('WAITING_RIVAL'), {
                     fontFamily: CONFIG.FONTS.MAIN,
                     fontSize: CONFIG.FONTS.SIZES.NORMAL,
                     color: CONFIG.THEME.primaryStr,
@@ -127,7 +127,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
             yoyo: true,
             repeat: -1,
         });
-        this.addButton(width / 2, height * 0.66, 'SHARE CODE', CONFIG.THEME.PRIMARY, () =>
+        this.addButton(width / 2, height * 0.66, t('SHARE_CODE'), CONFIG.THEME.PRIMARY, () =>
             this.shareCode(code)
         );
         const tip = showTip(this, {
@@ -135,10 +135,10 @@ export class OnlineLobbyScene extends Phaser.Scene {
             x: width / 2,
             y: height * 0.66 + 120,
             arrow: 'up',
-            text: 'SEND THE LINK: YOUR FRIEND\nJOINS YOUR ROOM WITH ONE TAP',
+            text: t('TIP_LOBBY_SHARE'),
         });
         if (tip) this.track(tip);
-        this.addButton(width / 2, height * 0.88, 'CANCEL', CONFIG.THEME.SECONDARY, () =>
+        this.addButton(width / 2, height * 0.88, t('CANCEL'), CONFIG.THEME.SECONDARY, () =>
             this.showMenu()
         );
     }
@@ -147,15 +147,15 @@ export class OnlineLobbyScene extends Phaser.Scene {
     async shareCode(code) {
         const result = await shareRoomCode(code);
         if (!this.waitingText) return; // la vista cambió mientras se compartía
-        if (result === 'copied') this.flashWaitingText('CODE COPIED!');
-        else if (result === 'unavailable') this.flashWaitingText('SHARE NOT AVAILABLE');
+        if (result === 'copied') this.flashWaitingText(t('CODE_COPIED'));
+        else if (result === 'unavailable') this.flashWaitingText(t('SHARE_UNAVAILABLE'));
     }
 
     flashWaitingText(text) {
         const label = this.waitingText;
         label.setText(text);
         this.time.delayedCall(1800, () => {
-            if (this.waitingText === label) label.setText('WAITING FOR RIVAL...');
+            if (this.waitingText === label) label.setText(t('WAITING_RIVAL'));
         });
     }
 
@@ -163,10 +163,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.resetFlow();
         const { width, height } = this.scale;
         this.enteredCode = '';
-        this.setStatus(
-            message || "ENTER YOUR FRIEND'S\nROOM CODE",
-            message ? CONFIG.COLORS.CPU_RED : null
-        );
+        this.setStatus(message || t('ENTER_CODE'), message ? CONFIG.COLORS.CPU_RED : null);
         this.codeText = this.addCodeDisplay(this.formatCode(''));
 
         const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'];
@@ -192,7 +189,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         });
         this.updateOkKey();
 
-        this.addButton(width / 2, height * 0.88, 'BACK', CONFIG.THEME.SECONDARY, () =>
+        this.addButton(width / 2, height * 0.88, t('BACK'), CONFIG.THEME.SECONDARY, () =>
             this.showMenu()
         );
     }
@@ -201,7 +198,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.clearView();
         this.setStatus(text);
         const { width, height } = this.scale;
-        this.addButton(width / 2, height * 0.88, 'CANCEL', CONFIG.THEME.SECONDARY, () =>
+        this.addButton(width / 2, height * 0.88, t('CANCEL'), CONFIG.THEME.SECONDARY, () =>
             this.showMenu()
         );
     }
@@ -210,7 +207,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
 
     async createRoom() {
         const flow = this.resetFlow();
-        this.showConnecting('CREATING ROOM...');
+        this.showConnecting(t('CREATING_ROOM'));
         try {
             for (let attempt = 0; attempt < MAX_CREATE_ATTEMPTS; attempt++) {
                 const code = generateRoomCode();
@@ -227,17 +224,17 @@ export class OnlineLobbyScene extends Phaser.Scene {
                 this.showWaiting(code);
                 return;
             }
-            this.showMenu('COULD NOT CREATE A ROOM.\nTRY AGAIN');
+            this.showMenu(t('CREATE_FAILED'));
         } catch (error) {
             if (flow !== this.flowId) return;
             console.warn('[Online] createRoom failed', error);
-            this.showMenu('CONNECTION ERROR.\nCHECK YOUR INTERNET');
+            this.showMenu(t('CONNECTION_ERROR'));
         }
     }
 
     async joinRoom(code) {
         const flow = this.resetFlow();
-        this.showConnecting(`JOINING ROOM ${code}...`);
+        this.showConnecting(t('JOINING_ROOM', { CODE: code }));
         try {
             const channel = this.newChannel(code);
             let others = await channel.connect();
@@ -249,18 +246,18 @@ export class OnlineLobbyScene extends Phaser.Scene {
             }
             if (others.length === 0) {
                 channel.close();
-                return this.showJoin('ROOM NOT FOUND');
+                return this.showJoin(t('ROOM_NOT_FOUND'));
             }
             if (others.length >= MAX_PLAYERS) {
                 channel.close();
-                return this.showJoin('ROOM IS FULL');
+                return this.showJoin(t('ROOM_FULL'));
             }
             this.useChannel(channel);
             await channel.enter();
         } catch (error) {
             if (flow !== this.flowId) return;
             console.warn('[Online] joinRoom failed', error);
-            this.showJoin('CONNECTION ERROR.\nCHECK YOUR INTERNET');
+            this.showJoin(t('CONNECTION_ERROR'));
         }
     }
 
@@ -301,7 +298,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
 
     onRivalJoined(rival) {
         this.clearView();
-        this.setStatus(`RIVAL FOUND!\n\n${rival.name}`);
+        this.setStatus(t('RIVAL_FOUND', { NAME: rival.name }));
         AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_REVEAL);
         this.matchTimer?.remove(false);
         this.matchTimer = this.time.delayedCall(MATCH_START_DELAY_MS, () => {
@@ -349,7 +346,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.channelListeners = [
             channel.on('rival-joined', (rival) => this.onRivalJoined(rival)),
             channel.on('rival-left', () => this.onRivalLeft()),
-            channel.on('room-full', () => this.showJoin('ROOM IS FULL')),
+            channel.on('room-full', () => this.showJoin(t('ROOM_FULL'))),
         ];
     }
 

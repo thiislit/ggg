@@ -10,6 +10,7 @@ import { loadCustomAvatarTexture } from '../managers/CustomAvatar.js';
 import { Onboarding } from '../managers/Onboarding.js';
 import { StatsManager } from '../managers/StatsManager.js';
 import { readInviteCode } from '../managers/ShareManager.js';
+import { t } from '../managers/I18n.js';
 
 export class SplashScene extends Phaser.Scene {
     constructor() {
@@ -367,9 +368,9 @@ export class SplashScene extends Phaser.Scene {
         const letterSpacingAngle = 17;
 
         const wordsData = [
-            { text: 'ROCK.', angle: -90 },
-            { text: 'PAPER.', angle: 10 },
-            { text: 'SCISSORS.', angle: 144 },
+            { text: t('SPLASH_ROCK'), angle: -90 },
+            { text: t('SPLASH_PAPER'), angle: 10 },
+            { text: t('SPLASH_SCISSORS'), angle: 144 },
         ];
 
         wordsData.forEach((item) => {
@@ -452,7 +453,7 @@ export class SplashScene extends Phaser.Scene {
             this,
             width / 2,
             height * 0.63,
-            'TAP TO START',
+            t('TAP_TO_START'),
             CONFIG.COLORS.P1_BLUE,
             () => {
                 // Transición de salida profesional más rápida (400ms)
@@ -479,5 +480,15 @@ export class SplashScene extends Phaser.Scene {
             repeat: -1,
             ease: 'Steps(1)', // Cambio brusco para estilo retro
         });
+
+        // Primera vez que se abre el juego: elegir idioma (se puede cambiar en OPTIONS).
+        // Al elegir, la pantalla de inicio se vuelve a dibujar ya en ese idioma.
+        if (!DataManager.hasChosenLanguage()) {
+            this.scene.launch('LanguageScene');
+            this.scene.bringToTop('LanguageScene');
+            this.scene
+                .get('LanguageScene')
+                .events.once('language-chosen', () => this.scene.restart());
+        }
     }
 }

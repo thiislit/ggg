@@ -6,6 +6,7 @@ import { DialogueBox } from '../ui/components/DialogueBox.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { CREDITS } from '../data/Credits.js';
+import { t } from '../managers/I18n.js';
 
 export class EpilogueScene extends Phaser.Scene {
     constructor() {
@@ -13,25 +14,25 @@ export class EpilogueScene extends Phaser.Scene {
         this.storySteps = [
             {
                 char: 'ZORG',
-                text: "This isn't over, terran! By the stars, I swear I will return!",
+                text: 'EPI_ZORG', // clave de traducción (data/i18n)
                 type: 'zorg-speak',
                 image: ASSET_KEYS.IMAGES.AVATAR_ZORG,
             },
             {
                 char: 'PRINCESS',
-                text: 'You did it, {PLAYER_NAME}! I knew you would save me! Thank you, thank you so much.',
+                text: 'EPI_PRINCESS_1',
                 type: 'princess-speak',
                 image: ASSET_KEYS.IMAGES.STORY_PRINCESS_1,
             },
             {
                 char: 'PRINCESS',
-                text: 'I knew you could do it. You took that creep down like it was nothing.',
+                text: 'EPI_PRINCESS_2',
                 type: 'princess-speak',
                 image: ASSET_KEYS.IMAGES.STORY_PRINCESS_2,
             },
             {
                 char: 'PRINCESS',
-                text: "My father's ship is almost here. Try not to get into too much trouble without me, okay?",
+                text: 'EPI_PRINCESS_3',
                 type: 'princess-speak',
                 image: ASSET_KEYS.IMAGES.STORY_PRINCESS_3,
             },
@@ -84,7 +85,7 @@ export class EpilogueScene extends Phaser.Scene {
 
         // 3. UI
         this.tapText = this.add
-            .text(width / 2, aboveSafeBottom(this, height - 50), 'TAP TO CONTINUE ►', {
+            .text(width / 2, aboveSafeBottom(this, height - 50), t('TAP_TO_CONTINUE'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: '#ffffff',
@@ -173,7 +174,10 @@ export class EpilogueScene extends Phaser.Scene {
         this.currentStepIndex++;
 
         if (step.text) {
-            let dialogueText = step.text.replace('{PLAYER_NAME}', DataManager.getName() || 'HERO');
+            let dialogueText = t(step.text).replace(
+                '{PLAYER_NAME}',
+                DataManager.getName() || t('HERO')
+            );
             this.isTyping = true;
             this.currentDialogueBox = new DialogueBox(
                 this,
@@ -243,19 +247,19 @@ export class EpilogueScene extends Phaser.Scene {
 
         // Secciones
         CREDITS.SECTIONS.forEach(({ heading, names }) => {
-            addLine(heading, '14px', CONFIG.THEME.secondaryStr, 22);
+            addLine(t(heading), '14px', CONFIG.THEME.secondaryStr, 22);
             names.forEach((name, i) =>
-                addLine(name, '20px', '#ffffff', i === names.length - 1 ? 80 : 14)
+                addLine(t(name), '20px', '#ffffff', i === names.length - 1 ? 80 : 14)
             );
         });
         addDivider();
 
         // Mensaje del creador
-        addLine(CREDITS.MESSAGE, '16px', CONFIG.THEME.accentStr, 24);
+        addLine(t(CREDITS.MESSAGE), '16px', CONFIG.THEME.accentStr, 24);
         addLine(`— ${CREDITS.AUTHOR}`, '12px', '#aaaaaa', 90);
 
         // Contacto
-        addLine('CONTACT', '14px', CONFIG.THEME.secondaryStr, 22);
+        addLine(t('CONTACT'), '14px', CONFIG.THEME.secondaryStr, 22);
         CREDITS.CONTACT.forEach(({ label, value }, i) => {
             addLine(label, '10px', '#888888', 10);
             addLine(value, '14px', '#ffffff', i === CREDITS.CONTACT.length - 1 ? 90 : 30);
@@ -279,7 +283,7 @@ export class EpilogueScene extends Phaser.Scene {
     showCreditsEnd() {
         const { width, height } = this.scale;
         const thanks = this.add
-            .text(width / 2, height * 0.4, 'THANK YOU\nFOR PLAYING!', {
+            .text(width / 2, height * 0.4, t('THANKS_FOR_PLAYING'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '28px',
                 color: CONFIG.THEME.primaryStr,
@@ -296,7 +300,7 @@ export class EpilogueScene extends Phaser.Scene {
                 this,
                 width / 2,
                 height * 0.62,
-                'MAIN MENU',
+                t('MAIN_MENU'),
                 CONFIG.THEME.primary,
                 () => this.scene.start('MainMenuScene')
             ).setDepth(7000);

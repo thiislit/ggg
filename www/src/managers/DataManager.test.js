@@ -42,6 +42,7 @@ describe('DataManager', () => {
         micGain: 1,
         voiceVolume: 1,
         photoSharing: false, // fotos online apagadas por defecto
+        language: null, // la primera vez se pregunta
         isPlayerRight: false,
     };
     const defaultSession = {

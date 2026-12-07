@@ -6,7 +6,6 @@ export const WHATS_NEW = [
     {
         version: '1.2.0',
         items: [
-            'NEW 16-BIT LOOK: BUTTONS, FRAMES AND PIXEL TRANSITIONS',
             'VOICE MESSAGES IN ONLINE MATCHES: TAP THE MIC ON YOUR AVATAR',
             'YOUR OWN PHOTO AS A PIXEL-ART AVATAR (PROFILE > ADD PHOTO)',
             'SHARE YOUR PIXEL PHOTO WITH RIVALS (OPTIONS > ONLINE)',

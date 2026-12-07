@@ -6,6 +6,7 @@ import { Switch } from '../ui/components/Switch.js';
 import { Slider } from '../ui/components/Slider.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
+import { t } from '../managers/I18n.js';
 import {
     VoiceRecorder,
     canRecordVoice,
@@ -57,11 +58,11 @@ export class VoiceSettingsScene extends Phaser.Scene {
             .setInteractive()
             .on('pointerdown', (p, x, y, event) => event?.stopPropagation());
 
-        text(width / 2, height * 0.1, 'ONLINE', '28px');
+        text(width / 2, height * 0.1, t('ONLINE'), '28px');
 
         // 1. Encendido / apagado
         this.add
-            .text(width / 2 - 140, height * 0.2, 'VOICE CHAT', {
+            .text(width / 2 - 140, height * 0.2, t('VOICE_CHAT'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
@@ -72,7 +73,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
         ).setX(width / 2 + 30);
 
         // 2. Nivel del micrófono
-        text(width / 2, height * 0.29, 'MIC LEVEL', '12px');
+        text(width / 2, height * 0.29, t('MIC_LEVEL'), '12px');
         this.micValue = text(width / 2, height * 0.375, '', '12px', '#ffffff');
         this.showLevel(this.micValue, DataManager.getMicGain());
         new Slider(
@@ -89,14 +90,14 @@ export class VoiceSettingsScene extends Phaser.Scene {
         );
 
         // 3. Prueba con medidor
-        new RetroButton(this, width / 2, height * 0.47, 'TEST MIC', colors.PRIMARY, () =>
+        new RetroButton(this, width / 2, height * 0.47, t('TEST_MIC'), colors.PRIMARY, () =>
             this.testMic()
         );
         this.createMeter(width / 2, height * 0.555);
-        this.status = text(width / 2, height * 0.61, 'AIM FOR THE YELLOW', '12px', '#aaaaaa');
+        this.status = text(width / 2, height * 0.61, t('AIM_YELLOW'), '12px', '#aaaaaa');
 
         // 4. Volumen del rival
-        text(width / 2, height * 0.69, 'RIVAL VOLUME', '12px');
+        text(width / 2, height * 0.69, t('RIVAL_VOLUME'), '12px');
         this.volumeValue = text(width / 2, height * 0.775, '', '12px', '#ffffff');
         this.showLevel(this.volumeValue, DataManager.getVoiceVolume());
         new Slider(
@@ -114,7 +115,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
 
         // 5. Fotos pixel art con el rival (mutuo, apagado por defecto)
         this.add
-            .text(width / 2 - 140, height * 0.83, 'PHOTO SHARING', {
+            .text(width / 2 - 140, height * 0.83, t('PHOTO_SHARING'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
@@ -123,16 +124,10 @@ export class VoiceSettingsScene extends Phaser.Scene {
         new Switch(this, width / 2, height * 0.83, DataManager.isPhotoSharingOn(), (on) =>
             DataManager.setPhotoSharing(on)
         ).setX(width / 2 + 30);
-        text(
-            width / 2,
-            height * 0.865,
-            'SEE RIVAL PIXEL PHOTOS (BOTH MUST TURN IT ON)',
-            '9px',
-            '#888888'
-        );
+        text(width / 2, height * 0.865, t('PHOTO_SHARING_HINT'), '9px', '#888888');
 
         // 6. Volver
-        text(width / 2, height * 0.92, 'BACK', '18px')
+        text(width / 2, height * 0.92, t('BACK'), '18px')
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', (p, x, y, event) => {
                 event?.stopPropagation();
@@ -145,7 +140,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
     }
 
     showLevel(label, level) {
-        label.setText(level <= 0 ? 'OFF' : `x${level.toFixed(1)}`);
+        label.setText(level <= 0 ? t('OFF') : `x${level.toFixed(1)}`);
     }
 
     /** Medidor de 10 bloques: tema (bien), amarillo (ideal/fuerte), rojo (saturado). */
@@ -177,9 +172,9 @@ export class VoiceSettingsScene extends Phaser.Scene {
     /** Graba 3 s mostrando el nivel y lo reproduce tal como lo oiría el rival. */
     async testMic() {
         if (this.testing) return;
-        if (!canRecordVoice()) return this.status.setText('NO MICROPHONE');
+        if (!canRecordVoice()) return this.status.setText(t('NO_MIC'));
         const context = getAudioContext(this);
-        if (!context) return this.status.setText('NO MICROPHONE');
+        if (!context) return this.status.setText(t('NO_MIC'));
 
         this.testing = true;
         this.recorder = new VoiceRecorder(context, {
@@ -187,24 +182,23 @@ export class VoiceSettingsScene extends Phaser.Scene {
             onLevel: (peak) => this.setMeter(peak),
         });
         AudioManager.duckMusic(true);
-        this.status.setText('TALK NOW...').setColor('#ffffff');
+        this.status.setText(t('TALK_NOW')).setColor('#ffffff');
         try {
             const clip = await this.recorder.record(TEST_MS);
             if (!this.sys.isActive()) return;
             this.setMeter(0);
-            this.status.setText('PLAYING BACK...');
+            this.status.setText(t('PLAYING_BACK'));
             this.playback = playVoiceClip(context, clip, DataManager.getVoiceVolume());
             if (!this.playback) throw new Error('empty clip');
             this.playback.onended = () => {
                 this.playback = null;
-                if (this.sys.isActive())
-                    this.status.setText('AIM FOR THE YELLOW').setColor('#aaaaaa');
+                if (this.sys.isActive()) this.status.setText(t('AIM_YELLOW')).setColor('#aaaaaa');
                 this.endTest();
             };
             return;
         } catch (error) {
             console.warn('[Voice] mic test failed', error);
-            if (this.sys.isActive()) this.status.setText('MICROPHONE BLOCKED').setColor('#ff5555');
+            if (this.sys.isActive()) this.status.setText(t('MIC_BLOCKED')).setColor('#ff5555');
         }
         this.endTest();
     }

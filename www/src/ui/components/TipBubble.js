@@ -1,6 +1,7 @@
 import { CONFIG } from '../../data/config.js';
 import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { Onboarding } from '../../managers/Onboarding.js';
+import { t } from '../../managers/I18n.js';
 
 /** Por encima de todo (botones = 10–2000, avisos de voz = 2600). */
 const TIP_DEPTH = 2800;
@@ -30,7 +31,7 @@ export function showTip(scene, { id, x, y, text, arrow = null }) {
         })
         .setOrigin(0.5);
     const close = scene.add
-        .text(0, label.height / 2 + 10, 'TAP TO CLOSE', {
+        .text(0, label.height / 2 + 10, t('TAP_TO_CLOSE'), {
             fontFamily: CONFIG.FONTS.MAIN,
             fontSize: '9px',
             color: '#aaaaaa',

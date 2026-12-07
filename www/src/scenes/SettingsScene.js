@@ -7,6 +7,7 @@ import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { Switch } from '../ui/components/Switch.js';
 import { Slider } from '../ui/components/Slider.js';
 import { PIXEL_SKIN, addPixelFrame, labelStyleFor } from '../ui/components/PixelFrame.js';
+import { t, tValue, getLanguage, LANGUAGES } from '../managers/I18n.js';
 
 export class SettingsScene extends Phaser.Scene {
     constructor() {
@@ -32,7 +33,7 @@ export class SettingsScene extends Phaser.Scene {
 
         // 2. Título
         this.title = this.add
-            .text(width / 2, height * 0.1, 'OPTIONS', {
+            .text(width / 2, height * 0.1, t('OPTIONS'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '28px',
                 color: colors.PRIMARY_STR,
@@ -45,7 +46,7 @@ export class SettingsScene extends Phaser.Scene {
 
         // Música
         this.musicLabel = this.add
-            .text(sliderX, height * 0.2, 'MUSIC VOLUME', {
+            .text(sliderX, height * 0.2, t('MUSIC_VOLUME'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '12px',
                 color: colors.PRIMARY_STR,
@@ -65,7 +66,7 @@ export class SettingsScene extends Phaser.Scene {
 
         // SFX
         this.sfxLabel = this.add
-            .text(sliderX, height * 0.32, 'SFX VOLUME', {
+            .text(sliderX, height * 0.32, t('SFX_VOLUME'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '12px',
                 color: colors.PRIMARY_STR,
@@ -85,7 +86,7 @@ export class SettingsScene extends Phaser.Scene {
 
         // --- FILAS DE CONFIGURACIÓN ---
         const startY = height * 0.45;
-        const rowStep = height * 0.075;
+        const rowStep = height * 0.064; // 7 filas: sonido, vibración, fondo, tema, dificultad, online, idioma
         const labelX = -140;
         const valueX = 60;
 
@@ -98,7 +99,7 @@ export class SettingsScene extends Phaser.Scene {
         });
         this.muteSwitch.setX(width / 2 + 30);
         this.muteLabel = this.add
-            .text(width / 2 - 140, startY, 'MUTE GAME', {
+            .text(width / 2 - 140, startY, t('MUTE_GAME'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
@@ -118,7 +119,7 @@ export class SettingsScene extends Phaser.Scene {
         );
         this.vibrateSwitch.setX(width / 2 + 30);
         this.vibrateLabel = this.add
-            .text(width / 2 - 140, startY + rowStep, 'VIBRATION', {
+            .text(width / 2 - 140, startY + rowStep, t('VIBRATION'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
@@ -141,7 +142,7 @@ export class SettingsScene extends Phaser.Scene {
         );
         this.bgDimSwitch.setX(width / 2 + 30);
         this.bgDimLabel = this.add
-            .text(width / 2 - 140, startY + rowStep * 2, 'BG DIM', {
+            .text(width / 2 - 140, startY + rowStep * 2, t('BG_DIM'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
@@ -150,16 +151,16 @@ export class SettingsScene extends Phaser.Scene {
 
         // 7. BG Theme
         const bgThemes = [
-            { id: ASSET_KEYS.IMAGES.BG_GREEN, name: 'GREEN' },
-            { id: ASSET_KEYS.IMAGES.BG_PURPLE, name: 'PURPLE' },
-            { id: ASSET_KEYS.IMAGES.BG_BLUE, name: 'BLUE' },
+            { id: ASSET_KEYS.IMAGES.BG_GREEN, name: t('THEME_GREEN') },
+            { id: ASSET_KEYS.IMAGES.BG_PURPLE, name: t('THEME_PURPLE') },
+            { id: ASSET_KEYS.IMAGES.BG_BLUE, name: t('THEME_BLUE') },
         ];
         let bgIdx = bgThemes.findIndex((t) => t.id === currentBgId);
         if (bgIdx === -1) bgIdx = 1;
 
         const themeRow = this.add.container(width / 2, startY + rowStep * 3);
         this.themeLabel = this.add
-            .text(labelX, 0, 'BG THEME', {
+            .text(labelX, 0, t('BG_THEME'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
@@ -226,14 +227,14 @@ export class SettingsScene extends Phaser.Scene {
 
         const diffRow = this.add.container(width / 2, startY + rowStep * 4);
         this.diffLabel = this.add
-            .text(labelX, 0, 'DIFFICULTY', {
+            .text(labelX, 0, t('DIFFICULTY'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0, 0.5);
         this.diffValue = this.add
-            .text(valueX + 40, 0, this.difficulties[this.diffIdx], {
+            .text(valueX + 40, 0, tValue('DIFF', this.difficulties[this.diffIdx]), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: this.getDiffColor(this.difficulties[this.diffIdx]),
@@ -262,7 +263,7 @@ export class SettingsScene extends Phaser.Scene {
                 (this.diffIdx + dir + this.difficulties.length) % this.difficulties.length;
             const d = this.difficulties[this.diffIdx];
             DataManager.setDifficulty(d);
-            this.diffValue.setText(d).setFill(this.getDiffColor(d));
+            this.diffValue.setText(tValue('DIFF', d)).setFill(this.getDiffColor(d));
             this.tweens.add({
                 targets: this.diffValue,
                 scale: { from: 1.2, to: 1 },
@@ -282,7 +283,7 @@ export class SettingsScene extends Phaser.Scene {
         // 8b. ONLINE: abre el panel de voz (encendido, micrófono, prueba, volumen) y fotos
         const voiceY = startY + rowStep * 5;
         this.voiceLabel = this.add
-            .text(width / 2 - 140, voiceY, 'ONLINE', {
+            .text(width / 2 - 140, voiceY, t('ONLINE'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
@@ -323,7 +324,7 @@ export class SettingsScene extends Phaser.Scene {
             if (!this.voiceValue?.active) return;
             // Abre el panel ONLINE: voz (micrófono, volumen) y fotos
             const color = CONFIG.THEME.PRIMARY;
-            this.voiceValue.setText('SETUP ⚙').setColor(labelStyleFor(color).fill);
+            this.voiceValue.setText(t('SETUP')).setColor(labelStyleFor(color).fill);
             voiceFrame?.setTint(color);
             if (voiceFlat) {
                 voiceFlat.clear().fillStyle(color, 1);
@@ -348,9 +349,51 @@ export class SettingsScene extends Phaser.Scene {
         voiceBtn.on('pointerdown', openVoice);
         this.voiceLabel.setInteractive({ useHandCursor: true }).on('pointerdown', openVoice);
 
+        // 8c. Idioma: ‹ ENGLISH ›. Al cambiar, OPTIONS se redibuja ya en el idioma nuevo
+        const langRow = this.add.container(width / 2, startY + rowStep * 6);
+        let langIdx = Math.max(
+            0,
+            LANGUAGES.findIndex((l) => l.code === getLanguage())
+        );
+        const langLabel = this.add
+            .text(labelX, 0, t('LANGUAGE'), {
+                fontFamily: '"Press Start 2P"',
+                fontSize: '14px',
+                color: colors.PRIMARY_STR,
+            })
+            .setOrigin(0, 0.5);
+        const langValue = this.add
+            .text(valueX + 40, 0, LANGUAGES[langIdx].name, {
+                fontFamily: '"Press Start 2P"',
+                fontSize: '12px',
+                color: colors.PRIMARY_STR,
+            })
+            .setOrigin(0.5);
+        const langArrow = (x, char, dir) =>
+            this.add
+                .text(x, 0, char, {
+                    fontFamily: '"Press Start 2P"',
+                    fontSize: '20px',
+                    color: colors.ACCENT_STR,
+                })
+                .setOrigin(0.5)
+                .setInteractive({ useHandCursor: true })
+                .on('pointerdown', async (pointer, localX, localY, event) => {
+                    event?.stopPropagation?.();
+                    AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                    langIdx = (langIdx + dir + LANGUAGES.length) % LANGUAGES.length;
+                    await DataManager.setLanguage(LANGUAGES[langIdx].code);
+                    this.scene.restart();
+                });
+        const lL = langArrow(valueX - 10, '<', -1);
+        const lR = langArrow(valueX + 90, '>', 1);
+        this.arrows.push(lL, lR);
+        this.langLabel = langLabel;
+        langRow.add([langLabel, lL, langValue, lR]);
+
         // 9. Botón BACK
         this.closeBtn = this.add
-            .text(width / 2, height * 0.88, 'BACK', {
+            .text(width / 2, height * 0.91, t('BACK'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '18px',
                 color: colors.PRIMARY_STR,
@@ -367,7 +410,7 @@ export class SettingsScene extends Phaser.Scene {
 
         // 10. Footer
         this.add
-            .text(60, aboveSafeBottom(this, height - 30), 'PRIVACY', {
+            .text(60, aboveSafeBottom(this, height - 30), t('PRIVACY'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '12px',
                 color: '#666',
@@ -377,7 +420,7 @@ export class SettingsScene extends Phaser.Scene {
             .on('pointerdown', () => window.open('privacy.html', '_self'));
 
         this.add
-            .text(width - 60, aboveSafeBottom(this, height - 30), 'CREDITS', {
+            .text(width - 60, aboveSafeBottom(this, height - 30), t('CREDITS'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '12px',
                 color: '#666',
@@ -397,7 +440,7 @@ export class SettingsScene extends Phaser.Scene {
                         [
                             `${CREDITS.TITLE} ${CREDITS.VERSION}`,
                             '',
-                            `A GAME BY ${CREDITS.AUTHOR}`,
+                            t('CREDITS_BY', { AUTHOR: CREDITS.AUTHOR }),
                             '',
                             ...CREDITS.CONTACT.map((c) => c.value),
                         ].join('\n'),
@@ -430,6 +473,7 @@ export class SettingsScene extends Phaser.Scene {
         if (this.vibrateLabel) this.vibrateLabel.setFill(c.PRIMARY_STR);
         if (this.bgDimLabel) this.bgDimLabel.setFill(c.PRIMARY_STR);
         if (this.voiceLabel) this.voiceLabel.setFill(c.PRIMARY_STR);
+        if (this.langLabel) this.langLabel.setFill(c.PRIMARY_STR);
 
         // Llamar a refreshColors en los nuevos componentes
         this.musicSlider.refreshColors();

@@ -2,6 +2,7 @@ import { CONFIG } from '../data/config.js';
 import { flushAchievementToasts } from '../ui/components/AchievementToast.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { RematchHandshake } from '../managers/RematchHandshake.js';
+import { t } from '../managers/I18n.js';
 
 export class GameOverScene extends Phaser.Scene {
     constructor() {
@@ -22,7 +23,7 @@ export class GameOverScene extends Phaser.Scene {
         this.time.delayedCall(700, () => flushAchievementToasts(this));
 
         // --- LÓGICA DE TEXTO Y COLOR ---
-        let titleText = 'WINNER:';
+        let titleText = t('WINNER');
         let mainText = winner;
         let color = CONFIG.THEME.primaryStr;
         let isWin =
@@ -33,33 +34,33 @@ export class GameOverScene extends Phaser.Scene {
 
         if (isCampaign) {
             if (status === 'LEVEL_UP') {
-                titleText = 'SECTOR SECURED';
-                mainText = 'READY FOR WARP';
+                titleText = t('SECTOR_SECURED');
+                mainText = t('READY_FOR_WARP');
                 color = CONFIG.THEME.primaryStr;
                 isWin = true;
             } else if (status === 'CAMPAIGN_COMPLETE') {
-                titleText = 'MISSION STATUS';
-                mainText = 'DAUGHTER SAVED!';
+                titleText = t('MISSION_STATUS');
+                mainText = t('DAUGHTER_SAVED');
                 color = '#ffd700'; // Oro
                 isWin = true;
             } else {
                 // RETRY_LEVEL
-                titleText = 'MISSION FAILED';
-                mainText = 'SIGNAL LOST';
+                titleText = t('MISSION_FAILED');
+                mainText = t('SIGNAL_LOST');
                 color = '#ff0000';
                 isWin = false;
             }
         } else if (isOnline && typeof data.isWin === 'boolean') {
             // Online: resultado directo, sin depender del nombre del ganador
             isWin = data.isWin;
-            titleText = data.opponentName ? `VS ${data.opponentName}` : 'MATCH OVER';
-            mainText = isWin ? 'YOU WIN!' : 'YOU LOSE';
+            titleText = data.opponentName ? t('VS', { NAME: data.opponentName }) : t('MATCH_OVER');
+            mainText = isWin ? t('RESULT_WIN') : t('RESULT_LOSE');
             color = isWin ? '#33ff66' : '#ff3333';
         } else {
             // Modo Rápido (Lógica anterior)
             const isZorgWinner = winner === 'ZORG';
             color = isZorgWinner ? '#ff0000' : CONFIG.THEME.primaryStr;
-            titleText = isZorgWinner ? 'YOU WERE DEFEATED BY:' : 'WINNER:';
+            titleText = isZorgWinner ? t('DEFEATED_BY') : t('WINNER');
             isWin = !isZorgWinner;
         }
 
@@ -96,9 +97,9 @@ export class GameOverScene extends Phaser.Scene {
         const infoY = height * 0.5;
         if (isCampaign) {
             // Mostrar nivel o mensaje de ánimo
-            let subMsg = 'PREPARE FOR NEXT BATTLE';
-            if (status === 'RETRY_LEVEL') subMsg = "DON'T GIVE UP, PILOT";
-            if (status === 'CAMPAIGN_COMPLETE') subMsg = 'THE GALAXY IS SAFE';
+            let subMsg = t('PREPARE_NEXT');
+            if (status === 'RETRY_LEVEL') subMsg = t('DONT_GIVE_UP');
+            if (status === 'CAMPAIGN_COMPLETE') subMsg = t('GALAXY_SAFE');
 
             this.add
                 .text(width / 2, infoY, subMsg, {
@@ -110,7 +111,7 @@ export class GameOverScene extends Phaser.Scene {
         } else if (streak > 0 || isNewRecord) {
             if (isNewRecord) {
                 const recText = this.add
-                    .text(width / 2, infoY, 'NEW RECORD!', {
+                    .text(width / 2, infoY, t('NEW_RECORD'), {
                         fontFamily: CONFIG.FONTS.MAIN,
                         fontSize: '22px',
                         color: CONFIG.THEME.accentStr,
@@ -124,7 +125,7 @@ export class GameOverScene extends Phaser.Scene {
                     repeat: -1,
                 });
                 this.add
-                    .text(width / 2, infoY + 40, `${streak} WINS IN A ROW`, {
+                    .text(width / 2, infoY + 40, t('WINS_IN_ROW', { N: streak }), {
                         fontFamily: CONFIG.FONTS.MAIN,
                         fontSize: CONFIG.FONTS.SIZES.NORMAL,
                         color: CONFIG.THEME.primaryStr,
@@ -132,7 +133,7 @@ export class GameOverScene extends Phaser.Scene {
                     .setOrigin(0.5);
             } else {
                 this.add
-                    .text(width / 2, infoY, `CURRENT STREAK: ${streak}`, {
+                    .text(width / 2, infoY, t('CURRENT_STREAK', { N: streak }), {
                         fontFamily: CONFIG.FONTS.MAIN,
                         fontSize: '16px',
                         color: CONFIG.THEME.secondaryStr,
@@ -149,7 +150,7 @@ export class GameOverScene extends Phaser.Scene {
             return;
         }
 
-        let btnText = 'RESTART';
+        let btnText = t('RESTART');
         /** @type {() => void} */
         let btnAction = () => {
             this.scene.start('GameScene');
@@ -157,15 +158,15 @@ export class GameOverScene extends Phaser.Scene {
 
         if (isOnline) {
             // Volver a la sala para crear otra o unirse (no empezar una partida contra la CPU)
-            btnText = 'PLAY AGAIN';
+            btnText = t('PLAY_AGAIN');
             btnAction = () => this.scene.start('OnlineLobbyScene');
         } else if (isCampaign) {
             if (status === 'LEVEL_UP') {
-                btnText = 'NEXT SECTOR'; // Seguir jugando (GameScene cargará el siguiente nivel)
+                btnText = t('NEXT_SECTOR'); // Seguir jugando (GameScene cargará el siguiente nivel)
             } else if (status === 'RETRY_LEVEL') {
-                btnText = 'RETRY SECTOR'; // Reintentar mismo nivel
+                btnText = t('RETRY_SECTOR'); // Reintentar mismo nivel
             } else if (status === 'CAMPAIGN_COMPLETE') {
-                btnText = 'PLAY AGAIN'; // Volver a empezar campaña o ir a menú
+                btnText = t('PLAY_AGAIN'); // Volver a empezar campaña o ir a menú
                 btnAction = () => {
                     this.scene.start('MainMenuScene'); // Por ahora al menú
                 };
@@ -176,9 +177,16 @@ export class GameOverScene extends Phaser.Scene {
         new RetroButton(this, width / 2, height * 0.7, btnText, CONFIG.THEME.primary, btnAction);
 
         // Botón Salir
-        new RetroButton(this, width / 2, height * 0.82, 'MAIN MENU', CONFIG.THEME.secondary, () => {
-            this.scene.start('MainMenuScene');
-        });
+        new RetroButton(
+            this,
+            width / 2,
+            height * 0.82,
+            t('MAIN_MENU'),
+            CONFIG.THEME.secondary,
+            () => {
+                this.scene.start('MainMenuScene');
+            }
+        );
 
         this.fadeIn();
     }
@@ -205,7 +213,7 @@ export class GameOverScene extends Phaser.Scene {
 
         // Marcador de la serie en esta sala (se acumula con cada revancha)
         this.add
-            .text(width / 2, height * 0.43, 'SERIES', {
+            .text(width / 2, height * 0.43, t('SERIES'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
                 color: '#888888',
@@ -213,11 +221,16 @@ export class GameOverScene extends Phaser.Scene {
             .setOrigin(0.5);
         const rivalName = String(rival?.name || 'RIVAL').slice(0, 12);
         this.add
-            .text(width / 2, height * 0.465, `YOU  ${series.me} - ${series.rival}  ${rivalName}`, {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '18px',
-                color: '#ffffff',
-            })
+            .text(
+                width / 2,
+                height * 0.465,
+                t('SERIES_LINE', { ME: series.me, RIVAL: series.rival, NAME: rivalName }),
+                {
+                    fontFamily: CONFIG.FONTS.MAIN,
+                    fontSize: '18px',
+                    color: '#ffffff',
+                }
+            )
             .setOrigin(0.5);
 
         const status = this.add
@@ -247,35 +260,34 @@ export class GameOverScene extends Phaser.Scene {
             this,
             width / 2,
             height * 0.66,
-            'REMATCH',
+            t('REMATCH'),
             CONFIG.THEME.primary,
             () => {
                 if (handshake.meWants || !handshake.rivalPresent) return;
                 handshake.request();
                 if (!starting) {
                     rematchBtn.setAlpha(0.5);
-                    setStatus('WAITING FOR RIVAL...', CONFIG.THEME.primaryStr, true);
+                    setStatus(t('WAITING_RIVAL'), CONFIG.THEME.primaryStr, true);
                 }
             }
         );
 
         const handshake = new RematchHandshake(channel, {
-            onRivalWants: () => setStatus('RIVAL WANTS\nA REMATCH!', CONFIG.THEME.accentStr, true),
+            onRivalWants: () => setStatus(t('RIVAL_WANTS_REMATCH'), CONFIG.THEME.accentStr, true),
             onRivalLeft: () => {
                 rematchBtn.setAlpha(0.3);
-                setStatus('RIVAL LEFT THE ROOM', '#ff4444');
+                setStatus(t('RIVAL_LEFT'), '#ff4444');
             },
             onRivalBack: () => {
                 rematchBtn.setAlpha(handshake.meWants ? 0.5 : 1);
-                if (handshake.meWants)
-                    setStatus('WAITING FOR RIVAL...', CONFIG.THEME.primaryStr, true);
+                if (handshake.meWants) setStatus(t('WAITING_RIVAL'), CONFIG.THEME.primaryStr, true);
                 else if (handshake.rivalWants)
-                    setStatus('RIVAL WANTS\nA REMATCH!', CONFIG.THEME.accentStr, true);
+                    setStatus(t('RIVAL_WANTS_REMATCH'), CONFIG.THEME.accentStr, true);
                 else setStatus('');
             },
             onStart: () => {
                 starting = true;
-                setStatus('REMATCH!', CONFIG.THEME.primaryStr);
+                setStatus(t('REMATCH_GO'), CONFIG.THEME.primaryStr);
                 this.cameras.main.fadeOut(400, 0, 0, 0);
                 this.cameras.main.once('camerafadeoutcomplete', () => {
                     this.scene.start('GameScene', {
@@ -288,11 +300,16 @@ export class GameOverScene extends Phaser.Scene {
             },
         });
 
-        new RetroButton(this, width / 2, height * 0.77, 'NEW ROOM', CONFIG.THEME.secondary, () =>
+        new RetroButton(this, width / 2, height * 0.77, t('NEW_ROOM'), CONFIG.THEME.secondary, () =>
             this.scene.start('OnlineLobbyScene')
         );
-        new RetroButton(this, width / 2, height * 0.88, 'MAIN MENU', CONFIG.THEME.secondary, () =>
-            this.scene.start('MainMenuScene')
+        new RetroButton(
+            this,
+            width / 2,
+            height * 0.88,
+            t('MAIN_MENU'),
+            CONFIG.THEME.secondary,
+            () => this.scene.start('MainMenuScene')
         );
 
         // Al salir sin revancha se cierra la sala (el rival lo ve como "RIVAL LEFT THE ROOM").

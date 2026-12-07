@@ -18,6 +18,7 @@ import {
     resolvePortraitSettings,
 } from '../managers/PixelPortrait.js';
 import { CUSTOM_AVATAR_KEY, setTextureFromDataUrl } from '../managers/CustomAvatar.js';
+import { t } from '../managers/I18n.js';
 
 const PREVIEW_KEY = 'player_custom_photo_preview';
 const PREVIEW_SIZE = 320;
@@ -31,10 +32,10 @@ const PREVIEW_DELAY_MS = 70;
 
 /** Controles finos (ADJUST FILTER). */
 const SLIDERS = [
-    { key: 'detail', label: 'DETAIL', format: (v) => `${v} PX` },
-    { key: 'colors', label: 'COLORS', format: (v) => String(v) },
-    { key: 'saturation', label: 'SATURATION', format: (v) => `${Math.round(v * 100)}%` },
-    { key: 'contrast', label: 'CONTRAST', format: (v) => `${Math.round(v * 100)}%` },
+    { key: 'detail', label: 'PH_DETAIL', format: (v) => t('PH_PX', { N: v }) },
+    { key: 'colors', label: 'PH_COLORS', format: (v) => String(v) },
+    { key: 'saturation', label: 'PH_SATURATION', format: (v) => `${Math.round(v * 100)}%` },
+    { key: 'contrast', label: 'PH_CONTRAST', format: (v) => `${Math.round(v * 100)}%` },
 ];
 
 /** Slider 0–1 ↔ valor real del control (con su paso). */
@@ -84,7 +85,7 @@ export class PhotoScene extends Phaser.Scene {
         }
 
         this.add.rectangle(0, 0, width, height, colors.BG, 0.98).setOrigin(0).setInteractive();
-        this.label(width / 2, height * 0.08, 'YOUR PHOTO', '26px');
+        this.label(width / 2, height * 0.08, t('PH_TITLE'), '26px');
 
         // Vista previa: textura de canvas que se redibuja al instante
         const previewY = height * 0.27;
@@ -103,13 +104,7 @@ export class PhotoScene extends Phaser.Scene {
             .image(width / 2, previewY, PREVIEW_KEY)
             .setDisplaySize(PREVIEW_SIZE, PREVIEW_SIZE)
             .setVisible(false);
-        this.placeholder = this.label(
-            width / 2,
-            previewY,
-            'NO PHOTO YET\n\nTAKE A SELFIE\nOR PICK ONE',
-            '14px',
-            '#aaaaaa'
-        );
+        this.placeholder = this.label(width / 2, previewY, t('PH_EMPTY'), '14px', '#aaaaaa');
         this.status = this.label(
             width / 2,
             previewY + PREVIEW_SIZE / 2 + 40,
@@ -149,7 +144,7 @@ export class PhotoScene extends Phaser.Scene {
                 this,
                 width / 2 - 168,
                 height * 0.46,
-                'CAMERA',
+                t('PH_CAMERA'),
                 colors.PRIMARY,
                 () => this.pick('camera'),
                 0.72
@@ -158,14 +153,14 @@ export class PhotoScene extends Phaser.Scene {
                 this,
                 width / 2 + 168,
                 height * 0.46,
-                'GALLERY',
+                t('PH_GALLERY'),
                 colors.PRIMARY,
                 () => this.pick('gallery'),
                 0.72
             )
         );
 
-        items.push(this.label(width / 2, height * 0.53, 'STYLE', '12px', '#888888'));
+        items.push(this.label(width / 2, height * 0.53, t('PH_STYLE'), '12px', '#888888'));
         this.styleText = this.label(width / 2, height * 0.565, '', '20px', '#ffffff');
         const arrow = (x, dir, text) =>
             this.label(x, height * 0.565, text, '26px', colors.ACCENT_STR)
@@ -179,7 +174,7 @@ export class PhotoScene extends Phaser.Scene {
             this,
             width / 2,
             height * 0.655,
-            'ADJUST FILTER ⚙',
+            t('PH_ADJUST'),
             colors.SECONDARY,
             () => this.openAdjust(),
             0.8
@@ -188,7 +183,7 @@ export class PhotoScene extends Phaser.Scene {
 
         // Compartir con el rival online (mutuo, apagado por defecto)
         const shareLabel = this.add
-            .text(width / 2 - 150, height * 0.705, 'SHARE ONLINE', {
+            .text(width / 2 - 150, height * 0.705, t('PH_SHARE'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
                 color: colors.PRIMARY_STR,
@@ -203,28 +198,20 @@ export class PhotoScene extends Phaser.Scene {
         ).setX(width / 2 + 30);
         items.push(shareLabel, shareSwitch);
 
-        items.push(
-            this.label(
-                width / 2,
-                height * 0.745,
-                'TIP: FACE CENTERED, PLAIN BACKGROUND\nRIVALS SEE IT ONLY IF BOTH SHARE',
-                '10px',
-                '#777777'
-            )
-        );
+        items.push(this.label(width / 2, height * 0.745, t('PH_TIP'), '10px', '#777777'));
 
         this.confirmBtn = new RetroButton(
             this,
             width / 2,
             height * 0.79,
-            'USE THIS PHOTO',
+            t('PH_USE'),
             CONFIRM_COLOR,
             () => this.confirm()
         );
-        this.deleteText = this.label(width * 0.25, height * 0.89, 'DELETE PHOTO', '12px', '#ff5555')
+        this.deleteText = this.label(width * 0.25, height * 0.89, t('PH_DELETE'), '12px', '#ff5555')
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => this.deletePhoto());
-        const cancel = this.label(width * 0.75, height * 0.89, 'CANCEL', '14px')
+        const cancel = this.label(width * 0.75, height * 0.89, t('CANCEL'), '14px')
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => this.close());
         items.push(this.confirmBtn, this.deleteText, cancel);
@@ -235,7 +222,7 @@ export class PhotoScene extends Phaser.Scene {
 
     openAdjust() {
         if (!this.hasPortrait) {
-            this.status.setText('TAKE OR PICK A PHOTO FIRST');
+            this.status.setText(t('PH_NEED_PHOTO'));
             return;
         }
         const { width, height } = this.scale;
@@ -244,13 +231,13 @@ export class PhotoScene extends Phaser.Scene {
             this.adjustItems.push(item);
             return item;
         };
-        add(this.label(width / 2, height * 0.45, 'ADJUST FILTER', '16px'));
+        add(this.label(width / 2, height * 0.45, t('PH_ADJUST_TITLE'), '16px'));
 
         SLIDERS.forEach(({ key, label, format }, i) => {
             const y = height * (0.49 + i * 0.075);
             add(
                 this.add
-                    .text(width / 2 - 150, y, label, {
+                    .text(width / 2 - 150, y, t(label), {
                         fontFamily: CONFIG.FONTS.MAIN,
                         fontSize: '12px',
                         color: CONFIG.THEME.PRIMARY_STR,
@@ -285,12 +272,12 @@ export class PhotoScene extends Phaser.Scene {
         });
 
         [
-            { key: 'dither', label: 'DITHERING', y: 0.8 },
-            { key: 'outline', label: 'DARK OUTLINE', y: 0.85 },
+            { key: 'dither', label: 'PH_DITHER', y: 0.8 },
+            { key: 'outline', label: 'PH_OUTLINE', y: 0.85 },
         ].forEach(({ key, label, y }) => {
             add(
                 this.add
-                    .text(width / 2 - 150, height * y, label, {
+                    .text(width / 2 - 150, height * y, t(label), {
                         fontFamily: CONFIG.FONTS.MAIN,
                         fontSize: '12px',
                         color: CONFIG.THEME.PRIMARY_STR,
@@ -310,7 +297,7 @@ export class PhotoScene extends Phaser.Scene {
                 this,
                 width / 2,
                 height * 0.92,
-                'DONE',
+                t('DONE'),
                 CONFIRM_COLOR,
                 () => this.closeAdjust(),
                 0.8
@@ -358,14 +345,14 @@ export class PhotoScene extends Phaser.Scene {
     async pick(source) {
         if (this.busy) return;
         this.busy = true;
-        this.status.setText('OPENING...');
+        this.status.setText(t('PH_OPENING'));
         try {
             const src = await pickPhoto(source);
             if (!src) {
                 this.status.setText('');
                 return;
             }
-            this.status.setText('PIXELATING...');
+            this.status.setText(t('PH_PIXELATING'));
             const img = await loadImage(src);
             if (src.startsWith('blob:')) URL.revokeObjectURL(src);
             this.square = this.toSourceCanvas(img);
@@ -373,7 +360,7 @@ export class PhotoScene extends Phaser.Scene {
             this.status.setText('');
         } catch (error) {
             console.warn('[Photo] pick failed', error);
-            if (this.sys.isActive()) this.status.setText('COULD NOT OPEN THE PHOTO');
+            if (this.sys.isActive()) this.status.setText(t('PH_ERROR'));
         } finally {
             this.busy = false;
             if (this.sys.isActive()) this.refreshButtons();
@@ -424,9 +411,9 @@ export class PhotoScene extends Phaser.Scene {
     showStyle() {
         const s = this.settings;
         this.styleText.setText(
-            this.styleKey === CUSTOM ? 'CUSTOM' : PORTRAIT_STYLES[this.styleKey].label
+            this.styleKey === CUSTOM ? t('PH_CUSTOM') : PORTRAIT_STYLES[this.styleKey].label
         );
-        this.styleHint.setText(`${s.detail} PX · ${s.colors} COLORS`);
+        this.styleHint.setText(t('PH_SUMMARY', { DETAIL: s.detail, COLORS: s.colors }));
     }
 
     refreshButtons() {

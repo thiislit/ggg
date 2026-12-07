@@ -28,6 +28,7 @@ import { showTip } from '../../ui/components/TipBubble.js';
 import { TIPS } from '../../managers/Onboarding.js';
 import { StatsManager } from '../../managers/StatsManager.js';
 import { checkAchievements } from '../../ui/components/AchievementToast.js';
+import { t } from '../../managers/I18n.js';
 
 const RETURN_TO_LOBBY_MS = 3000;
 /** Tiempo que se espera a un rival desconectado antes de dar la partida por terminada. */
@@ -168,7 +169,7 @@ export class OnlineVersusController {
             scene.nextRondaBtn.destroy();
             scene.nextRondaBtn = null;
         }
-        this.showStatus('WAITING FOR RIVAL...');
+        this.showStatus(t('WAITING_RIVAL'));
         this.match.markReady(); // Si el rival ya estaba listo, la ronda empieza aquí mismo
     }
 
@@ -184,7 +185,7 @@ export class OnlineVersusController {
         scene.setState(GAME_STATE.LOCKED);
         scene.ui.stopTimer();
         this.match.lock(choice);
-        if (!this.match.resolved) this.showStatus('WAITING FOR RIVAL...');
+        if (!this.match.resolved) this.showStatus(t('WAITING_RIVAL'));
     }
 
     /** Vuelta a IDLE tras una ronda: el indicador vuelve a rojo hasta que el rival pulse NEXT. */
@@ -219,9 +220,9 @@ export class OnlineVersusController {
             rivalAvatar: p2Avatar,
             onMyTap: () => this.onMicTap(),
             onRivalTap: () => {
-                if (!this.voice?.rivalEnabled) return this.voiceButtons?.hint('RIVAL VOICE IS OFF');
+                if (!this.voice?.rivalEnabled) return this.voiceButtons?.hint(t('RIVAL_VOICE_OFF'));
                 const muted = this.voice.toggleRivalMute();
-                this.voiceButtons?.hint(muted ? 'RIVAL MUTED' : 'RIVAL UNMUTED');
+                this.voiceButtons?.hint(muted ? t('RIVAL_MUTED') : t('RIVAL_UNMUTED'));
             },
         });
         this.voice = new VoiceChat(this.channel, {
@@ -239,7 +240,7 @@ export class OnlineVersusController {
                 x: p1Avatar.x,
                 y: p1Avatar.y + 175,
                 arrow: 'up',
-                text: 'TAP THE MIC ON YOUR AVATAR\nTO SEND 5-SECOND VOICE\nMESSAGES TO YOUR RIVAL',
+                text: t('TIP_MATCH_VOICE'),
             });
         });
 
@@ -257,19 +258,19 @@ export class OnlineVersusController {
         if (!voice || !buttons) return;
 
         if (!voice.enabled) {
-            if (!canRecordVoice()) return buttons.hint('NO MICROPHONE');
+            if (!canRecordVoice()) return buttons.hint(t('NO_MIC'));
             await DataManager.setVoiceChat(true);
             voice.setEnabled(true);
-            return buttons.hint('VOICE ON\nTURN OFF IN OPTIONS');
+            return buttons.hint(t('VOICE_ON_HINT'));
         }
         if (voice.recording) return this.recorder?.stop(); // tocar otra vez: enviar ya
-        if (!voice.rivalEnabled) return buttons.hint('RIVAL VOICE IS OFF');
+        if (!voice.rivalEnabled) return buttons.hint(t('RIVAL_VOICE_OFF'));
         if (!voice.beginRecording()) return; // en pausa entre mensajes
 
         const context = getAudioContext(this.scene);
         if (!context) {
             voice.cancelRecording();
-            return buttons.hint('NO MICROPHONE');
+            return buttons.hint(t('NO_MIC'));
         }
         this.recorder = new VoiceRecorder(context, { gain: DataManager.getMicGain() });
         AudioManager.duckMusic(true);
@@ -282,7 +283,7 @@ export class OnlineVersusController {
                 buttons.speak('mine', clip.ms);
                 StatsManager.recordVoiceSent();
                 checkAchievements(this.scene);
-            } else buttons.hint('NOT SENT');
+            } else buttons.hint(t('NOT_SENT'));
             // Al acabar la pausa el botón vuelve a estar listo
             this.scene.time.delayedCall(VOICE_COOLDOWN_MS + 50, () =>
                 this.voiceButtons?.render(this.voice.state)
@@ -292,7 +293,7 @@ export class OnlineVersusController {
             if (this.destroyed) return;
             buttons.stopCountdown();
             voice.cancelRecording();
-            buttons.hint('MICROPHONE BLOCKED');
+            buttons.hint(t('MIC_BLOCKED'));
         } finally {
             AudioManager.duckMusic(false);
             this.recorder = null;
@@ -377,7 +378,7 @@ export class OnlineVersusController {
             event?.stopPropagation?.();
             AudioManager.playSFX(scene, ASSET_KEYS.AUDIO.SFX_BUTTON);
             const hidden = this.photoShare?.toggleHidden();
-            this.voiceButtons?.hint(hidden ? 'RIVAL PHOTO HIDDEN' : 'RIVAL PHOTO SHOWN');
+            this.voiceButtons?.hint(hidden ? t('RIVAL_PHOTO_HIDDEN') : t('RIVAL_PHOTO_SHOWN'));
         });
         container.add(button);
         this.hidePhotoButton = button;
@@ -457,7 +458,7 @@ export class OnlineVersusController {
         this.seriesBadge = scene.add
             .container(width / 2, y, [
                 box,
-                label('SERIES', -14, '10px', '#888888'),
+                label(t('SERIES'), -14, '10px', '#888888'),
                 this.seriesScoreText,
             ])
             .setDepth(1500); // por encima de la cuadrícula
@@ -469,8 +470,8 @@ export class OnlineVersusController {
 
     /** Muestra el aviso más importante que siga vigente (o ninguno). */
     refreshAlert() {
-        if (this.connectionLost) this.showAlert('CONNECTION LOST\nRECONNECTING...');
-        else if (this.rivalGraceTimer) this.showAlert('RIVAL DISCONNECTED\nWAITING FOR THEM...');
+        if (this.connectionLost) this.showAlert(t('CONNECTION_LOST'));
+        else if (this.rivalGraceTimer) this.showAlert(t('RIVAL_DISCONNECTED'));
         else this.hideAlert();
     }
 
@@ -520,7 +521,7 @@ export class OnlineVersusController {
             scene,
             width / 2,
             height / 2,
-            'YOUR RIVAL LEFT THE ROOM',
+            t('RIVAL_LEFT_ROOM'),
             CONFIG.COLORS.CPU_RED
         );
         if (!scene.activeBubbles) scene.activeBubbles = [];

@@ -1,0 +1,69 @@
+const { t, tList, tValue, setLanguage, detectDeviceLanguage, LANGUAGES } = require('./I18n.js');
+const { EN } = require('../data/i18n/en.js');
+const { ES } = require('../data/i18n/es.js');
+
+afterEach(() => setLanguage('EN'));
+
+describe('I18n', () => {
+    it('translates and fills {PARAMS}', () => {
+        setLanguage('ES');
+        expect(t('STORY_MODE')).toBe('MODO HISTORIA');
+        expect(t('HELLO', { NAME: 'AXEL' })).toBe('HOLA, AXEL');
+        setLanguage('EN');
+        expect(t('HELLO', { NAME: 'AXEL' })).toBe('HELLO, AXEL');
+    });
+
+    it('falls back to English, then to the key itself', () => {
+        setLanguage('ES');
+        expect(t('__ONLY_KEY__')).toBe('__ONLY_KEY__');
+        expect(setLanguage('FR')).toBe('EN'); // idioma desconocido
+    });
+
+    it('translates internal values for display only', () => {
+        setLanguage('ES');
+        expect(tValue('SPECIES', 'HUMAN')).toBe('HUMANO');
+        expect(tValue('PLANET', 'PLUTO')).toBe('PLUTO'); // sin traducción: igual
+    });
+
+    it('returns translated lists (story, taunts, news)', () => {
+        setLanguage('ES');
+        expect(tList('STORY_STEPS')[0]).toMatch(/TRANSMISION/);
+        expect(tList('NOPE')).toEqual([]);
+    });
+
+    it('writes accented capitals without accent for the pixel font (keeps Ñ and lowercase)', () => {
+        setLanguage('ES');
+        expect(t('VIBRATION')).toBe('VIBRACION');
+        expect(t('STATS_TITLE')).toBe('ESTADISTICAS');
+        expect(t('LANG_TITLE')).toContain('IDIOMA');
+        expect(t('ROOM_FULL')).toBe('LA SALA ESTA LLENA');
+        expect(tList('STORY_STEPS')[0]).toBe(
+            'TRANSMISION ENTRANTE...\n¿Hay alguien ahí? ¿Me copias?'
+        );
+    });
+
+    it('suggests Spanish only when the phone is in Spanish', () => {
+        expect(detectDeviceLanguage({ language: 'es-MX' })).toBe('ES');
+        expect(detectDeviceLanguage({ languages: ['en-US', 'es'] })).toBe('ES');
+        expect(detectDeviceLanguage({ language: 'pt-BR' })).toBe('EN');
+    });
+
+    it('every language has exactly the same keys and list lengths as English', () => {
+        expect(LANGUAGES.map((l) => l.code)).toEqual(['EN', 'ES']);
+        expect(Object.keys(ES).sort()).toEqual(Object.keys(EN).sort());
+        Object.keys(EN).forEach((key) => {
+            if (Array.isArray(EN[key]))
+                expect([key, ES[key].length]).toEqual([key, EN[key].length]);
+            else expect([key, typeof ES[key]]).toEqual([key, 'string']);
+        });
+    });
+
+    it('keeps the same {PARAMS} in every translation', () => {
+        const params = (text) => (String(text).match(/\{[A-Z_]+\}/g) || []).sort();
+        Object.keys(EN).forEach((key) => {
+            if (typeof EN[key] === 'string') {
+                expect([key, params(ES[key])]).toEqual([key, params(EN[key])]);
+            }
+        });
+    });
+});

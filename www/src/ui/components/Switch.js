@@ -2,6 +2,7 @@ import { CONFIG } from '../../data/config.js';
 import { ASSET_KEYS } from '../../constants/AssetKeys.js';
 import { AudioManager } from '../../managers/AudioManager.js';
 import { PIXEL_SKIN, addPixelFrame, addPixelImage, paintPiece } from './PixelFrame.js';
+import { t } from '../../managers/I18n.js';
 
 export class Switch extends Phaser.GameObjects.Container {
     /**
@@ -45,14 +46,16 @@ export class Switch extends Phaser.GameObjects.Container {
 
     setupText() {
         this.offText = this.scene.add
-            .text(this.valueX + 15, 0, 'OFF', {
+            .text(this.valueX + 65, 0, t('OFF'), {
+                // visible cuando la manija está a la izquierda (apagado)
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '10px',
                 color: this.colors.ACCENT_STR,
             })
             .setOrigin(0.5);
         this.onText = this.scene.add
-            .text(this.valueX + 65, 0, 'ON', {
+            .text(this.valueX + 15, 0, t('ON'), {
+                // visible cuando la manija está a la derecha (encendido)
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '10px',
                 color: this.colors.ACCENT_STR,

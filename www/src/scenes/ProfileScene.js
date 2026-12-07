@@ -16,6 +16,7 @@ import { CUSTOM_AVATAR_KEY } from '../managers/CustomAvatar.js';
 import { showTip } from '../ui/components/TipBubble.js';
 import { TIPS } from '../managers/Onboarding.js';
 import { checkAchievements } from '../ui/components/AchievementToast.js';
+import { t, tValue } from '../managers/I18n.js';
 
 export class ProfileScene extends Phaser.Scene {
     constructor() {
@@ -34,7 +35,7 @@ export class ProfileScene extends Phaser.Scene {
         this.add.rectangle(0, 0, width, height, colors.BG, 1).setOrigin(0);
 
         // 2. Título Superior
-        const titleText = this.fromStory ? 'IDENTIFY YOURSELF' : 'PLAYER PROFILE';
+        const titleText = this.fromStory ? t('PROFILE_TITLE_NEW') : t('PROFILE_TITLE');
         this.add
             .text(width / 2, belowSafeTop(this, height * 0.07), titleText, {
                 fontFamily: '"Press Start 2P"',
@@ -53,11 +54,16 @@ export class ProfileScene extends Phaser.Scene {
         this.planetIdx = Math.max(0, this.planets.indexOf(savedPlanet));
 
         this.planetNameTxt = this.add
-            .text(centerX, currentY - 90, `HOME: ${this.planets[this.planetIdx]}`, {
-                fontFamily: '"Press Start 2P"',
-                fontSize: '12px',
-                color: colors.PRIMARY_STR,
-            })
+            .text(
+                centerX,
+                currentY - 90,
+                t('HOME', { PLANET: tValue('PLANET', this.planets[this.planetIdx]) }),
+                {
+                    fontFamily: '"Press Start 2P"',
+                    fontSize: '12px',
+                    color: colors.PRIMARY_STR,
+                }
+            )
             .setOrigin(0.5);
 
         // Usando el nuevo componente reutilizable
@@ -112,7 +118,7 @@ export class ProfileScene extends Phaser.Scene {
 
         // Etiqueta arriba
         this.add
-            .text(centerX, currentY - 50, 'CODENAME', {
+            .text(centerX, currentY - 50, t('CODENAME'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '12px',
                 color: '#888',
@@ -270,7 +276,7 @@ export class ProfileScene extends Phaser.Scene {
             this.avatars[this.avatarIdx]
         );
         this.add
-            .text(centerX, currentY - 130, 'UNIT APPEARANCE', {
+            .text(centerX, currentY - 130, t('UNIT_APPEARANCE'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '12px',
                 color: colors.PRIMARY_STR,
@@ -300,7 +306,7 @@ export class ProfileScene extends Phaser.Scene {
                 .text(0, -36, '📷', { fontSize: '48px', padding: { x: 6, y: 6 } })
                 .setOrigin(0.5),
             this.add
-                .text(0, 40, 'ADD\nPHOTO', {
+                .text(0, 40, t('ADD_PHOTO'), {
                     fontFamily: '"Press Start 2P"',
                     fontSize: '16px',
                     color: colors.PRIMARY_STR,
@@ -336,7 +342,7 @@ export class ProfileScene extends Phaser.Scene {
                     x: centerX,
                     y: currentY + 175,
                     arrow: 'up',
-                    text: 'TAP > UNTIL "ADD PHOTO"\nTO USE YOUR OWN PHOTO\nAS A PIXEL-ART AVATAR',
+                    text: t('TIP_PROFILE_PHOTO'),
                 })
             );
         }
@@ -349,7 +355,7 @@ export class ProfileScene extends Phaser.Scene {
         this.speciesIdx = Math.max(0, this.speciesList.indexOf(savedSpecies));
 
         this.add
-            .text(centerX, currentY - 45, 'BIOLOGICAL TYPE', {
+            .text(centerX, currentY - 45, t('BIOLOGICAL_TYPE'), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '12px',
                 color: '#888',
@@ -357,7 +363,7 @@ export class ProfileScene extends Phaser.Scene {
             .setOrigin(0.5);
 
         this.speciesTxt = this.add
-            .text(centerX, currentY, this.speciesList[this.speciesIdx], {
+            .text(centerX, currentY, tValue('SPECIES', this.speciesList[this.speciesIdx]), {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '20px',
                 color: colors.PRIMARY_STR,
@@ -369,7 +375,7 @@ export class ProfileScene extends Phaser.Scene {
         );
 
         // --- BOTÓN FINAL (Usando Componente Reutilizable) ---
-        const btnText = this.fromStory ? 'CONFIRM IDENTITY' : 'CONFIRM PROFILE';
+        const btnText = this.fromStory ? t('CONFIRM_IDENTITY') : t('CONFIRM_PROFILE');
         const btnAction = () => {
             const finalName = this.nameTxt.text.trim() || 'PLAYER 1';
             DataManager.setName(finalName);
@@ -450,7 +456,7 @@ export class ProfileScene extends Phaser.Scene {
     updatePlanet(dir) {
         this.planetIdx = (this.planetIdx + dir + this.planets.length) % this.planets.length;
         const p = this.planets[this.planetIdx];
-        this.planetNameTxt.setText(`HOME: ${p}`);
+        this.planetNameTxt.setText(t('HOME', { PLANET: tValue('PLANET', p) }));
         DataManager.setPlanet(p);
 
         const P = GAME_DATA.PLANETS;
@@ -552,7 +558,7 @@ export class ProfileScene extends Phaser.Scene {
         this.speciesIdx =
             (this.speciesIdx + dir + this.speciesList.length) % this.speciesList.length;
         const s = this.speciesList[this.speciesIdx];
-        this.speciesTxt.setText(s);
+        this.speciesTxt.setText(tValue('SPECIES', s));
         DataManager.setSpecies(s);
         this.tweens.add({ targets: this.speciesTxt, scale: 1.2, duration: 100, yoyo: true });
     }

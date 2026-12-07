@@ -1,4 +1,5 @@
 import { ONLINE_CONFIG } from '../data/onlineConfig.js';
+import { t } from './I18n.js';
 
 /**
  * Compartir el código de una sala online.
@@ -45,8 +46,8 @@ export function buildInviteLink(code, env) {
 /** Texto que recibe el amigo invitado. */
 export function buildInviteText(code, env) {
     const link = buildInviteLink(code, env);
-    const lines = ['⚔️ I challenge you to a RPS Retro duel!', `🔑 Room code: ${code}`];
-    if (link) lines.push(`👉 Tap to join: ${link}`);
+    const lines = [t('INVITE_CHALLENGE'), t('INVITE_CODE', { CODE: code })];
+    if (link) lines.push(t('INVITE_JOIN', { LINK: link }));
     return lines.join('\n');
 }
 
@@ -76,11 +77,11 @@ export async function shareRoomCode(
     } = {}
 ) {
     const text = buildInviteText(code, { capacitor, location });
-    const title = 'RPS Retro: Duel Invite';
+    const title = t('INVITE_TITLE');
     try {
         const nativeShare = capacitor?.isNativePlatform?.() && capacitor?.Plugins?.Share;
         if (nativeShare) {
-            await nativeShare.share({ title, text, dialogTitle: 'Invite a friend' });
+            await nativeShare.share({ title, text, dialogTitle: t('INVITE_DIALOG') });
             return 'shared';
         }
         if (nav?.share) {

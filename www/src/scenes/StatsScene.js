@@ -10,6 +10,7 @@ import {
 } from '../managers/StatsManager.js';
 import { achievementContext } from '../ui/components/AchievementToast.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
+import { t } from '../managers/I18n.js';
 
 const GOLD_STR = '#ffd700';
 
@@ -18,14 +19,14 @@ export function statRows(stats, bestStreak) {
     const winRate = stats.matches ? Math.round((stats.wins / stats.matches) * 100) : 0;
     const fav = favoriteChoice(stats);
     return [
-        ['MATCHES', stats.matches],
-        ['WINS', stats.wins],
-        ['WIN RATE', `${winRate}%`],
-        ['BEST STREAK', bestStreak],
-        ['ONLINE WINS', stats.onlineWins],
-        ['ROUNDS WON', stats.roundWins],
-        ['FAVORITE MOVE', fav === -1 ? '-' : CHOICE_NAMES[fav]],
-        ['FLAWLESS WINS', stats.flawless],
+        [t('ST_MATCHES'), stats.matches],
+        [t('ST_WINS'), stats.wins],
+        [t('ST_WIN_RATE'), `${winRate}%`],
+        [t('ST_BEST_STREAK'), bestStreak],
+        [t('ST_ONLINE_WINS'), stats.onlineWins],
+        [t('ST_ROUNDS_WON'), stats.roundWins],
+        [t('ST_FAVORITE'), fav === -1 ? '-' : t(`CHOICE_${CHOICE_NAMES[fav]}`)],
+        [t('ST_FLAWLESS'), stats.flawless],
     ];
 }
 
@@ -49,7 +50,7 @@ export class StatsScene extends Phaser.Scene {
 
         this.add.rectangle(0, 0, width, height, colors.BG, 0.98).setOrigin(0).setInteractive();
         this.add
-            .text(width / 2, height * 0.07, 'STATS', font('28px', colors.PRIMARY_STR))
+            .text(width / 2, height * 0.07, t('STATS_TITLE'), font('28px', colors.PRIMARY_STR))
             .setOrigin(0.5);
 
         // --- Números: 2 columnas x 4 filas dentro de una ventana ---
@@ -80,7 +81,10 @@ export class StatsScene extends Phaser.Scene {
             .text(
                 width / 2,
                 height * 0.4,
-                `ACHIEVEMENTS ${StatsManager.unlockedCount()}/${ACHIEVEMENTS.length}`,
+                t('ACHIEVEMENTS_COUNT', {
+                    N: StatsManager.unlockedCount(),
+                    TOTAL: ACHIEVEMENTS.length,
+                }),
                 font('14px', GOLD_STR)
             )
             .setOrigin(0.5);
@@ -96,21 +100,28 @@ export class StatsScene extends Phaser.Scene {
                 .setOrigin(0.5)
                 .setAlpha(done ? 1 : 0.5);
             this.add
-                .text(84, y - 9, achievement.title, font('12px', done ? GOLD_STR : '#bbbbbb'))
+                .text(
+                    84,
+                    y - 9,
+                    t(`ACH_${achievement.id}_T`),
+                    font('12px', done ? GOLD_STR : '#bbbbbb')
+                )
                 .setOrigin(0, 0.5);
-            this.add.text(84, y + 10, achievement.desc, font('9px', '#888888')).setOrigin(0, 0.5);
+            this.add
+                .text(84, y + 10, t(`ACH_${achievement.id}_D`), font('9px', '#888888'))
+                .setOrigin(0, 0.5);
             this.add
                 .text(
                     width - 40,
                     y,
-                    done ? 'DONE' : `${Math.min(current, target)}/${target}`,
+                    done ? t('DONE') : `${Math.min(current, target)}/${target}`,
                     font('11px', done ? '#33ff66' : '#aaaaaa')
                 )
                 .setOrigin(1, 0.5);
         });
 
         this.add
-            .text(width / 2, height * 0.935, 'BACK', font('18px', colors.PRIMARY_STR))
+            .text(width / 2, height * 0.935, t('BACK'), font('18px', colors.PRIMARY_STR))
             .setOrigin(0.5)
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => {

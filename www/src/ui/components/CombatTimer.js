@@ -1,6 +1,7 @@
 import { CONFIG } from '../../data/config.js';
 import { LAYOUT } from '../../data/Layout.js';
 import { PIXEL_SKIN, addPixelFrame, canUsePixelFrames } from './PixelFrame.js';
+import { t } from '../../managers/I18n.js';
 
 /** Barra 16 bits: bloques por lado, del botón PLAY hacia fuera. */
 const SEGMENTS = 10;
@@ -127,11 +128,11 @@ export class CombatTimer {
             fill: CONFIG.THEME.primaryStr,
         };
         this.elements.timeText1 = this.scene.add
-            .text(LAYOUT.getColumnX(width, false), barY - 20, 'READY', style)
+            .text(LAYOUT.getColumnX(width, false), barY - 20, t('READY'), style)
             .setOrigin(0.5)
             .setDepth(102);
         this.elements.timeText2 = this.scene.add
-            .text(LAYOUT.getColumnX(width, true), barY - 20, 'READY', style)
+            .text(LAYOUT.getColumnX(width, true), barY - 20, t('READY'), style)
             .setOrigin(0.5)
             .setDepth(102);
     }
@@ -161,11 +162,11 @@ export class CombatTimer {
             fill: CONFIG.THEME.primaryStr,
         };
         this.elements.timeText1 = this.scene.add
-            .text(LAYOUT.getColumnX(width, false), barY - 30, 'READY', style)
+            .text(LAYOUT.getColumnX(width, false), barY - 30, t('READY'), style)
             .setOrigin(0.5)
             .setDepth(102);
         this.elements.timeText2 = this.scene.add
-            .text(LAYOUT.getColumnX(width, true), barY - 30, 'READY', style)
+            .text(LAYOUT.getColumnX(width, true), barY - 30, t('READY'), style)
             .setOrigin(0.5)
             .setDepth(102);
         this.progress = { value: 0 };

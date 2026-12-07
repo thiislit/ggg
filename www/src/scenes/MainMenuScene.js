@@ -4,11 +4,12 @@ import { CONFIG } from '../data/config.js';
 import { CampaignManager } from '../managers/CampaignManager.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { APP_VERSION } from '../constants/version.js';
-import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
+import { PIXEL_SKIN, addPixelFrame, fitText } from '../ui/components/PixelFrame.js';
 import { Onboarding } from '../managers/Onboarding.js';
 import { checkAchievements } from '../ui/components/AchievementToast.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
+import { t, getLanguage } from '../managers/I18n.js';
 
 export class MainMenuScene extends Phaser.Scene {
     constructor() {
@@ -39,7 +40,7 @@ export class MainMenuScene extends Phaser.Scene {
 
         // Título pequeño arriba
         this.playerText = this.add
-            .text(width / 2, height * 0.12, `HELLO, ${playerName}`, {
+            .text(width / 2, height * 0.12, t('HELLO', { NAME: playerName }), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: CONFIG.FONTS.SIZES.LARGE,
                 color: CONFIG.COLORS.TEXT_MAIN,
@@ -55,7 +56,7 @@ export class MainMenuScene extends Phaser.Scene {
         const gap = height * 0.095;
 
         // 1. STORY MODE (Gold)
-        const storyBtn = new RetroButton(this, width / 2, startY, 'STORY MODE', 0xffd700, () => {
+        const storyBtn = new RetroButton(this, width / 2, startY, t('STORY_MODE'), 0xffd700, () => {
             CampaignManager.startCampaign();
             this.goToGame();
         });
@@ -66,7 +67,7 @@ export class MainMenuScene extends Phaser.Scene {
             this,
             width / 2,
             startY + gap,
-            'ONLINE VERSUS',
+            t('ONLINE_VERSUS'),
             0xff00ff,
             () => {
                 CampaignManager.stopCampaign();
@@ -80,7 +81,7 @@ export class MainMenuScene extends Phaser.Scene {
             this,
             width / 2,
             startY + gap * 2,
-            'QUICK PLAY',
+            t('QUICK_PLAY'),
             CONFIG.THEME.PRIMARY,
             () => {
                 CampaignManager.stopCampaign();
@@ -94,7 +95,7 @@ export class MainMenuScene extends Phaser.Scene {
             this,
             width / 2,
             startY + gap * 3,
-            'EDIT PROFILE',
+            t('EDIT_PROFILE'),
             CONFIG.THEME.ACCENT || 0x00ff00,
             () => {
                 this.scene.start('ProfileScene');
@@ -107,7 +108,7 @@ export class MainMenuScene extends Phaser.Scene {
             this,
             width / 2,
             startY + gap * 4,
-            'OPTIONS',
+            t('OPTIONS'),
             CONFIG.THEME.SECONDARY,
             () => {
                 this.scene.launch('SettingsScene');
@@ -117,14 +118,20 @@ export class MainMenuScene extends Phaser.Scene {
 
         // --- ESCUCHAR CIERRE DE OPCIONES ---
         const settingsScene = this.scene.get('SettingsScene');
+        const shownLanguage = getLanguage();
         const onSettingsClosed = () => {
             if (!this.scene.isActive()) return;
+            // Cambió el idioma en OPTIONS: redibujar el menú con los textos nuevos
+            if (getLanguage() !== shownLanguage) {
+                this.scene.restart();
+                return;
+            }
 
             const newName = DataManager.getName();
             const c = CONFIG.THEME;
 
             if (this.playerText && this.playerText.active) {
-                this.playerText.setText(`HELLO, ${newName}`).setFill(c.PRIMARY_STR);
+                this.playerText.setText(t('HELLO', { NAME: newName })).setFill(c.PRIMARY_STR);
             }
 
             // Actualizar colores
@@ -165,7 +172,7 @@ export class MainMenuScene extends Phaser.Scene {
 
         // --- MOSTRAR MEJOR RACHA ---
         this.recordText = this.add
-            .text(0, 0, `RECORD: ${bestStreak} WINS`, {
+            .text(0, 0, t('RECORD', { N: bestStreak }), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '16px',
                 color: CONFIG.THEME.PRIMARY_STR,
@@ -207,6 +214,7 @@ export class MainMenuScene extends Phaser.Scene {
             .setOrigin(0.5);
         recordContainer.add([trophy, statsArrow]);
         this.recordText.setX(14);
+        fitText(this.recordText, 260); // que no choque con el trofeo en ningún idioma
         this.tweens.add({ targets: statsArrow, x: '+=8', duration: 450, yoyo: true, repeat: -1 });
         recordContainer
             .setSize(380, 70)

@@ -3,6 +3,7 @@ import { AudioManager } from '../managers/AudioManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
+import { t, tList } from '../managers/I18n.js';
 
 /**
  * WHAT'S NEW: ventana con las novedades de la versión, encima del menú principal.
@@ -37,23 +38,33 @@ export class WhatsNewScene extends Phaser.Scene {
                 .setStrokeStyle(4, colors.PRIMARY);
 
         this.add
-            .text(width / 2, top + 60, "WHAT'S NEW", {
+            .text(width / 2, top + 60, t('WN_TITLE'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '26px',
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0.5);
         this.add
-            .text(width / 2, top + 100, entries.length ? `VERSION ${entries[0].version}` : '', {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '12px',
-                color: '#aaaaaa',
-            })
+            .text(
+                width / 2,
+                top + 100,
+                entries.length ? t('WN_VERSION', { V: entries[0].version }) : '',
+                {
+                    fontFamily: CONFIG.FONTS.MAIN,
+                    fontSize: '12px',
+                    color: '#aaaaaa',
+                }
+            )
             .setOrigin(0.5);
 
         // Lista de novedades con viñeta ►
         let y = top + 150;
-        const items = entries.flatMap((entry) => entry.items).slice(0, 8);
+        // Textos en el idioma del jugador (WN_1.2.0...), o los de data/WhatsNew.js
+        const items = entries
+            .flatMap((entry) =>
+                tList(`WN_${entry.version}`).length ? tList(`WN_${entry.version}`) : entry.items
+            )
+            .slice(0, 8);
         items.forEach((item) => {
             this.add
                 .text(70, y, '►', {
@@ -72,7 +83,7 @@ export class WhatsNewScene extends Phaser.Scene {
             y += line.height + 26;
         });
 
-        new RetroButton(this, width / 2, top + panelH - 70, 'GOT IT!', 0x22dd44, () => {
+        new RetroButton(this, width / 2, top + panelH - 70, t('GOT_IT'), 0x22dd44, () => {
             AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
             this.scene.stop();
         });

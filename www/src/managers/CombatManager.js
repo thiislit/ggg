@@ -1,5 +1,6 @@
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { CONFIG } from '../data/config.js';
+import { t } from './I18n.js';
 
 export const CombatManager = {
     /**
@@ -13,7 +14,7 @@ export const CombatManager = {
         if (playerChoice === -1 && cpuChoice === -1) {
             return {
                 result: 'DRAW',
-                text: 'BOTH TIMED OUT!',
+                text: t('BOTH_TIMED_OUT'),
                 color: CONFIG.THEME.primaryStr,
                 sound: ASSET_KEYS.AUDIO.SFX_TIE,
                 playerHealthChange: 0,
@@ -36,7 +37,7 @@ export const CombatManager = {
         if (cpuChoice === -1) {
             return {
                 result: 'WIN',
-                text: 'RIVAL TIMED OUT!',
+                text: t('RIVAL_TIMED_OUT'),
                 color: CONFIG.THEME.primaryStr,
                 sound: ASSET_KEYS.AUDIO.SFX_WIN,
                 playerHealthChange: 0,
@@ -47,7 +48,7 @@ export const CombatManager = {
         if (playerChoice === cpuChoice) {
             return {
                 result: 'DRAW',
-                text: 'DRAW!',
+                text: t('RESULT_DRAW'),
                 color: CONFIG.THEME.primaryStr,
                 sound: ASSET_KEYS.AUDIO.SFX_TIE,
                 playerHealthChange: 0,
@@ -62,7 +63,7 @@ export const CombatManager = {
         ) {
             return {
                 result: 'WIN',
-                text: 'YOU WIN!',
+                text: t('RESULT_WIN'),
                 color: CONFIG.THEME.primaryStr,
                 sound: ASSET_KEYS.AUDIO.SFX_WIN,
                 playerHealthChange: 0,
@@ -72,7 +73,7 @@ export const CombatManager = {
 
         return {
             result: 'LOSE',
-            text: 'YOU LOSE!',
+            text: t('RESULT_LOSE'),
             color: CONFIG.THEME.secondaryStr,
             sound: ASSET_KEYS.AUDIO.SFX_LOSE,
             playerHealthChange: -1,

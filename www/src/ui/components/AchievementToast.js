@@ -6,6 +6,7 @@ import { StatsManager } from '../../managers/StatsManager.js';
 import { CUSTOM_AVATAR_KEY } from '../../managers/CustomAvatar.js';
 import { belowSafeTop } from '../../managers/ScreenFit.js';
 import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
+import { t } from '../../managers/I18n.js';
 
 const GOLD = 0xffd700;
 const TOAST_DEPTH = 3000;
@@ -50,14 +51,14 @@ function showToast(scene, achievement) {
         .text(-w / 2 + 50, 0, '🏆', { fontSize: '40px', padding: { x: 6, y: 6 } })
         .setOrigin(0.5);
     const header = scene.add
-        .text(-w / 2 + 92, -16, 'ACHIEVEMENT UNLOCKED', {
+        .text(-w / 2 + 92, -16, t('ACHIEVEMENT_UNLOCKED'), {
             fontFamily: CONFIG.FONTS.MAIN,
             fontSize: '11px',
             color: '#ffd700',
         })
         .setOrigin(0, 0.5);
     const title = scene.add
-        .text(-w / 2 + 92, 16, achievement.title, {
+        .text(-w / 2 + 92, 16, t(`ACH_${achievement.id}_T`), {
             fontFamily: CONFIG.FONTS.MAIN,
             fontSize: '16px',
             color: '#ffffff',

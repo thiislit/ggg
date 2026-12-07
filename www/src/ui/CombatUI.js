@@ -6,6 +6,7 @@ import { LAYOUT } from '../data/Layout.js';
 import { CombatParticipants } from './components/CombatParticipants.js';
 import { CombatTimer } from './components/CombatTimer.js';
 import { PIXEL_SKIN, BORDER_SLICE, addPixelFrame, addPixelImage } from './components/PixelFrame.js';
+import { t } from '../managers/I18n.js';
 
 /** Tamaño de píxel del marco de pantalla 16 bits (borde de 4 píxeles = 12 px). */
 const BORDER_PIXEL = 3;
@@ -208,7 +209,7 @@ export class CombatUI {
     }
 
     createQuitButton(x, y) {
-        return new RetroButton(this.scene, x, y, 'QUIT GAME', CONFIG.COLORS.CPU_RED, () => {
+        return new RetroButton(this.scene, x, y, t('QUIT_GAME'), CONFIG.COLORS.CPU_RED, () => {
             this.scene.tweens.add({
                 targets: this.scene.cameras.main,
                 alpha: 0,
@@ -452,7 +453,7 @@ export class CombatUI {
                 ease: 'Bounce.easeOut',
             });
         } else if (p1Result === 'DRAW') {
-            this.elements.p2NameTxt.setText('DRAW!').setFill(color).setScale(0);
+            this.elements.p2NameTxt.setText(t('RESULT_DRAW')).setFill(color).setScale(0);
             this.scene.tweens.add({
                 targets: this.elements.p2NameTxt,
                 scale: 1.2,

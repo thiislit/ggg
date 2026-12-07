@@ -19,6 +19,7 @@ import { achievementContext } from '../ui/components/AchievementToast.js';
 import { GAME_STATE } from '../constants/game.js';
 import { GameStateManager } from '../managers/GameStateManager.js';
 import { OnlineVersusController } from './online/OnlineVersusController.js';
+import { t, tList } from '../managers/I18n.js';
 
 export class GameScene extends Phaser.Scene {
     constructor() {
@@ -201,7 +202,7 @@ export class GameScene extends Phaser.Scene {
         this.cameras.main.fadeIn(500, 0, 0, 0);
 
         // Botón inicial de "PLAY"
-        this.nextRondaBtn = this.ui.createNextRondaBtn('PLAY', this.barY);
+        this.nextRondaBtn = this.ui.createNextRondaBtn(t('PLAY'), this.barY);
         this.setupNextRoundBtnListeners();
 
         this.tutorialManager = new TutorialManager(this); // Instantiate TutorialManager
@@ -462,7 +463,7 @@ export class GameScene extends Phaser.Scene {
                     this.nextRoundTimer = this.time.delayedCall(800, () => {
                         this.setState(GAME_STATE.IDLE); // Volvemos a IDLE
                         this.online?.onBackToIdle(); // Online: indicador rojo hasta que el rival pulse NEXT
-                        this.nextRondaBtn = this.ui.createNextRondaBtn('NEXT', this.barY);
+                        this.nextRondaBtn = this.ui.createNextRondaBtn(t('NEXT'), this.barY);
                         this.setupNextRoundBtnListeners();
                     });
                 }
@@ -685,13 +686,18 @@ export class GameScene extends Phaser.Scene {
             const enemy = this.currentOpponent;
             const typeKey = type.toLowerCase();
             if (enemy.dialogues && enemy.dialogues[typeKey]) {
-                return enemy.dialogues[typeKey];
+                // Frase propia del rival, traducida si existe (OPP_ZORG_INTRO...)
+                const key = `OPP_${enemy.name}_${type}`;
+                const translated = t(key);
+                return translated === key ? enemy.dialogues[typeKey] : translated;
             }
         }
 
         if (!this.dialogueDecks[speaker][type] || this.dialogueDecks[speaker][type].length === 0) {
             this.dialogueDecks[speaker][type] = Phaser.Utils.Array.Shuffle([
-                ...DIALOGUES[speaker][type],
+                ...(tList(`${speaker}_${type}`).length
+                    ? tList(`${speaker}_${type}`)
+                    : DIALOGUES[speaker][type]),
             ]);
         }
         return this.dialogueDecks[speaker][type].pop();
@@ -761,14 +767,14 @@ export class GameScene extends Phaser.Scene {
             .setOrigin(0)
             .setInteractive();
         const txt = this.add
-            .text(width / 2, height / 2, 'PAUSED', {
+            .text(width / 2, height / 2, t('PAUSED'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: CONFIG.FONTS.SIZES.TITLE,
                 color: CONFIG.COLORS.TEXT_MAIN,
             })
             .setOrigin(0.5);
         const subTxt = this.add
-            .text(width / 2, height / 2 + 60, 'TAP TO RESUME', {
+            .text(width / 2, height / 2 + 60, t('TAP_TO_RESUME'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: CONFIG.FONTS.SIZES.NORMAL,
                 color: CONFIG.THEME.primaryStr, // Phaser necesita un color en texto (#rrggbb), no un número

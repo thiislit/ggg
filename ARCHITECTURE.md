@@ -59,6 +59,15 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 - **PHOTO SHARING** (`managers/PhotoShare.js`, con tests): intercambio **mutuo** del retrato pixel art en partidas online. Se activa en YOUR PHOTO (SHARE ONLINE) o en OPTIONS → ONLINE ⚙ (apagado por defecto). Solo se envía el retrato (~13 KB, nunca la foto original) y solo si es tu avatar; al recibir se valida (PNG ≤ 60 KB). La foto del rival es una textura temporal (`rival_photo`) que se borra al acabar la partida; 🙈/👁️ en la esquina superior izquierda del avatar del rival la oculta o la vuelve a mostrar (la foto se conserva mientras está oculta). Mensajes: `photo-status` { enabled, reply } y `photo` { data }.
 - Permisos iOS: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`. Android no necesita permisos (Photo Picker y cámara del sistema).
 
+## Idiomas (inglés / español)
+
+- Todos los textos pasan por `t('CLAVE')` (`managers/I18n.js`). Diccionarios: `data/i18n/en.js` (base) y `data/i18n/es.js`. Un test exige que ambos tengan **las mismas claves** y los mismos `{PARÁMETROS}`.
+- Valores internos (especie, planeta, dificultad) se guardan en inglés y se traducen solo al mostrarlos (`tValue('SPECIES', 'HUMAN')`).
+- La primera vez se elige idioma (`scenes/LanguageScene.js`, el del teléfono aparece primero); después se cambia en OPTIONS → LANGUAGE. Se guarda en `DataManager` (`language`).
+- La fuente pixel dibuja mal Á É Í Ó Ú: al mostrar se escriben sin tilde (`forPixelFont`); Ñ, ¡ ¿ y minúsculas con tilde se mantienen.
+- Textos largos se encogen solos para caber (`fitText` en botones y récord).
+- **Añadir un texto nuevo:** crear la clave en `en.js` y en `es.js` y usar `t('CLAVE')`. **Añadir un idioma:** copiar `en.js`, traducirlo y registrarlo en `I18n.js` (`DICTIONARIES` y `LANGUAGES`).
+
 ## Estadísticas, logros y ayudas
 
 - `managers/StatsManager.js` (con tests): partidas, victorias por modo, rondas, jugadas por tipo, victorias perfectas, voces enviadas; 11 logros con progreso. Se guarda en el teléfono (`stats`, `achievements`). GameScene registra rondas (`showResults`) y partidas (`finishGame`).

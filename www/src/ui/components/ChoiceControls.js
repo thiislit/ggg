@@ -2,6 +2,7 @@ import { CONFIG } from '../../data/config.js';
 import { LAYOUT } from '../../data/Layout.js';
 import { createEmojiDisplay, paintDisplayBorder } from './EmojiReactions.js';
 import { PIXEL_SKIN, addPixelImage } from './PixelFrame.js';
+import { t } from '../../managers/I18n.js';
 
 /** Aro 16 bits de los botones: 24 px x 3 = 72; el hueco interior mide ~52. */
 const RING_PIXEL = 3;
@@ -144,7 +145,7 @@ export class ChoiceControls {
             .text(0, 0, emoji, { fontSize: CONFIG.FONTS.SIZES.EMOJI, padding: { x: 10, y: 10 } })
             .setOrigin(0.5);
         const label = this.scene.add
-            .text(0, 50, name, {
+            .text(0, 50, t(`CHOICE_${name}`), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: CONFIG.FONTS.SIZES.SMALL,
                 fill: CONFIG.THEME.primaryStr,

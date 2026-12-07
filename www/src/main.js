@@ -12,6 +12,7 @@ import { VoiceSettingsScene } from './scenes/VoiceSettingsScene.js';
 import { PhotoScene } from './scenes/PhotoScene.js';
 import { WhatsNewScene } from './scenes/WhatsNewScene.js';
 import { StatsScene } from './scenes/StatsScene.js';
+import { LanguageScene } from './scenes/LanguageScene.js';
 import { MobileManager } from './managers/MobileManager.js'; // Import MobileManager
 import { GAME_WIDTH } from './constants/game.js';
 import { computeGameHeight } from './managers/ScreenFit.js';
@@ -43,6 +44,7 @@ const config = {
         PhotoScene,
         WhatsNewScene,
         StatsScene,
+        LanguageScene,
         EpilogueScene,
     ],
 };

@@ -4,6 +4,7 @@ import { AudioManager } from '../managers/AudioManager.js';
 import { DataManager } from '../managers/DataManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
+import { t, tList } from '../managers/I18n.js';
 
 export class StoryScene extends Phaser.Scene {
     constructor() {
@@ -151,7 +152,7 @@ export class StoryScene extends Phaser.Scene {
         this.textBox.setAlpha(0);
 
         this.tapText = this.add
-            .text(width / 2, aboveSafeBottom(this, height - 30), 'TAP TO CONTINUE ►', {
+            .text(width / 2, aboveSafeBottom(this, height - 30), t('TAP_TO_CONTINUE'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
                 color: '#ffffff',
@@ -260,7 +261,7 @@ export class StoryScene extends Phaser.Scene {
         }
 
         // PREPARAR TEXTO
-        let finalText = step.text;
+        let finalText = tList('STORY_STEPS')[this.currentStep] ?? step.text;
         if (finalText.includes('{PLAYER_NAME}')) {
             const realName = DataManager.getName();
             finalText = finalText.replace('{PLAYER_NAME}', realName);
@@ -346,7 +347,7 @@ export class StoryScene extends Phaser.Scene {
 
         const step = this.storySteps[this.currentStep];
 
-        let finalText = step.text;
+        let finalText = tList('STORY_STEPS')[this.currentStep] ?? step.text;
         if (finalText.includes('{PLAYER_NAME}')) {
             const realName = DataManager.getName();
             finalText = finalText.replace('{PLAYER_NAME}', realName);
