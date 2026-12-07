@@ -301,7 +301,7 @@ export class OnlineVersusController {
         this.photoShare = new PhotoShare(this.channel, {
             enabled: DataManager.isPhotoSharingOn(),
             getPortrait: () => DataManager.getShareablePortrait(),
-            onRivalPhoto: (data) => this.showRivalPhoto(data),
+            onRivalPhoto: (data, info) => this.showRivalPhoto(data, info),
         });
         const settings = scene.scene.get('SettingsScene');
         const sync = () => this.photoShare?.setEnabled(DataManager.isPhotoSharingOn());
@@ -309,26 +309,38 @@ export class OnlineVersusController {
         this.unsubscribers.push(() => settings?.events?.off('settings-closed', sync));
     }
 
-    /** Pone la foto del rival en su marco (o vuelve a su avatar del juego con null). */
-    async showRivalPhoto(data) {
+    /**
+     * Pone la foto del rival en su marco, o su avatar del juego si `data` es null.
+     * El botón 🙈/👁️ se queda mientras haya foto (`info.available`), aunque esté oculta.
+     */
+    async showRivalPhoto(data, { available = Boolean(data), hidden = false } = {}) {
         const scene = this.scene;
         const container = scene.ui?.elements?.p2Avatar;
         const participants = scene.ui?.participants;
         if (!container || !participants) return;
         // Volver primero a la imagen original: así se puede reemplazar la textura
         participants.setAvatarTexture(container);
+        if (available) this.updatePhotoToggle(container, hidden);
+        else this.hidePhotoButton?.setVisible(false);
         if (!data) {
-            this.hidePhotoButton?.setVisible(false);
-            if (scene.textures.exists(RIVAL_PHOTO_KEY)) scene.textures.remove(RIVAL_PHOTO_KEY);
+            if (!available && scene.textures.exists(RIVAL_PHOTO_KEY)) {
+                scene.textures.remove(RIVAL_PHOTO_KEY);
+            }
             return;
         }
         const ok = await setTextureFromDataUrl(scene, RIVAL_PHOTO_KEY, data);
-        if (!ok || this.destroyed || this.photoShare?.rivalPhoto !== data) return;
+        if (!ok || this.destroyed || this.photoShare?.visiblePhoto !== data) return;
         participants.setAvatarTexture(container, RIVAL_PHOTO_KEY);
-        this.getHidePhotoButton(container).setVisible(true);
     }
 
-    /** 🙈 en la esquina superior izquierda del avatar del rival: ocultar su foto. */
+    /** Botón visible, con 🙈 (foto a la vista: tocar para ocultar) o 👁️ (oculta: tocar para ver). */
+    updatePhotoToggle(container, hidden) {
+        const button = this.getHidePhotoButton(container);
+        button.setVisible(true);
+        button.icon.setText(hidden ? '👁️' : '🙈');
+    }
+
+    /** 🙈/👁️ en la esquina superior izquierda del avatar del rival: ocultar o volver a ver su foto. */
     getHidePhotoButton(container) {
         if (this.hidePhotoButton) return this.hidePhotoButton;
         const scene = this.scene;
@@ -336,18 +348,17 @@ export class OnlineVersusController {
         const bg =
             addPixelImage(scene, PIXEL_SKIN.ROUND, 0, 0, 3, 0x666666) ||
             scene.add.circle(0, 0, 36, 0x666666);
-        button.add([
-            bg,
-            scene.add
-                .text(0, -1, '🙈', { fontSize: '30px', padding: { x: 4, y: 4 } })
-                .setOrigin(0.5),
-        ]);
+        const icon = scene.add
+            .text(0, -1, '🙈', { fontSize: '30px', padding: { x: 4, y: 4 } })
+            .setOrigin(0.5);
+        button.add([bg, icon]);
+        button.icon = icon;
         button.setSize(88, 88).setInteractive({ useHandCursor: true });
         button.on('pointerdown', (pointer, x, y, event) => {
             event?.stopPropagation?.();
             AudioManager.playSFX(scene, ASSET_KEYS.AUDIO.SFX_BUTTON);
-            this.photoShare?.hideRivalPhoto();
-            this.voiceButtons?.hint('RIVAL PHOTO HIDDEN');
+            const hidden = this.photoShare?.toggleHidden();
+            this.voiceButtons?.hint(hidden ? 'RIVAL PHOTO HIDDEN' : 'RIVAL PHOTO SHOWN');
         });
         container.add(button);
         this.hidePhotoButton = button;

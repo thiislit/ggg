@@ -34,8 +34,10 @@ export class PhotoShare {
      * @param {{
      *   enabled?: boolean,
      *   getPortrait?: () => string | null,
-     *   onRivalPhoto?: (data: string | null) => void,
+     *   onRivalPhoto?: (data: string | null, info: { available: boolean, hidden: boolean }) => void,
      * }} [options]
+     *   onRivalPhoto: "data" es la foto a MOSTRAR (null si no hay o está oculta);
+     *   "info.available" indica si hay foto del rival (para enseñar el botón 🙈/👁️).
      */
     constructor(
         channel,
@@ -85,10 +87,11 @@ export class PhotoShare {
     }
 
     onPhoto(data) {
-        if (!this.mutual || this.hidden || !isValidPortrait(data?.data)) return false;
+        if (!this.mutual || !isValidPortrait(data?.data)) return false;
         if (data.data === this.rivalPhoto) return true; // ya la teníamos (reenvío)
+        // Se guarda aunque esté oculta: así se puede volver a mostrar
         this.rivalPhoto = data.data;
-        this.onRivalPhoto(this.rivalPhoto);
+        this.notify();
         return true;
     }
 
@@ -102,14 +105,37 @@ export class PhotoShare {
 
     /** 🙈 Ocultar la foto del rival durante el resto de la partida. */
     hideRivalPhoto() {
-        this.hidden = true;
-        this.clearRivalPhoto();
+        this.setHidden(true);
+    }
+
+    /** 🙈 ocultar / 👁️ mostrar la foto del rival (no se pierde al ocultarla). */
+    setHidden(hidden) {
+        this.hidden = Boolean(hidden);
+        this.notify();
+    }
+
+    /** @returns {boolean} true si queda oculta */
+    toggleHidden() {
+        this.setHidden(!this.hidden);
+        return this.hidden;
+    }
+
+    /** Foto que debe verse ahora (null si no hay o está oculta). */
+    get visiblePhoto() {
+        return this.hidden ? null : this.rivalPhoto;
+    }
+
+    notify() {
+        this.onRivalPhoto(this.visiblePhoto, {
+            available: Boolean(this.rivalPhoto),
+            hidden: this.hidden,
+        });
     }
 
     clearRivalPhoto() {
         if (!this.rivalPhoto) return;
         this.rivalPhoto = null;
-        this.onRivalPhoto(null);
+        this.notify();
     }
 
     destroy() {

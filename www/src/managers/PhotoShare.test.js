@@ -106,13 +106,42 @@ describe('PhotoShare protections', () => {
         expect(shown.at(-1)).toBe(null);
     });
 
-    it('hiding the rival photo keeps it hidden for the rest of the match', () => {
+    it('hiding the rival photo keeps it hidden (also when it is re-sent)', () => {
         const { share, channel, shown } = setup();
         channel.receive('photo-status', { enabled: true, reply: true });
         channel.receive('photo', { data: PORTRAIT });
         share.hideRivalPhoto();
         channel.receive('photo', { data: PORTRAIT });
         expect(shown).toEqual([PORTRAIT, null]);
+    });
+
+    it('a hidden photo can be shown again (🙈 / 👁️ toggle)', () => {
+        const channel = fakeChannel();
+        const calls = [];
+        const share = new PhotoShare(channel, {
+            enabled: true,
+            getPortrait: () => PORTRAIT,
+            onRivalPhoto: (data, info) => calls.push({ data, ...info }),
+        });
+        channel.receive('photo-status', { enabled: true, reply: true });
+        channel.receive('photo', { data: PORTRAIT });
+        expect(share.toggleHidden()).toBe(true);
+        expect(calls.at(-1)).toEqual({ data: null, available: true, hidden: true });
+        expect(share.toggleHidden()).toBe(false);
+        expect(calls.at(-1)).toEqual({ data: PORTRAIT, available: true, hidden: false });
+    });
+
+    it('a photo that arrives while hidden stays hidden but available', () => {
+        const channel = fakeChannel();
+        const calls = [];
+        const share = new PhotoShare(channel, {
+            enabled: true,
+            onRivalPhoto: (data, info) => calls.push({ data, ...info }),
+        });
+        share.hideRivalPhoto();
+        channel.receive('photo-status', { enabled: true, reply: true });
+        channel.receive('photo', { data: PORTRAIT });
+        expect(calls.at(-1)).toEqual({ data: null, available: true, hidden: true });
     });
 
     it('re-sends the photo when the rival reconnects', () => {
