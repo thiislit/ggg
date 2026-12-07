@@ -87,6 +87,28 @@ export const CONFIG = {
         };
     },
 
+    /**
+     * Colores fijos con nombre (no cambian con el tema verde/morado/azul).
+     * Número (0x...) para formas y marcos; *_STR ('#...') para textos.
+     */
+    PALETTE: {
+        GOLD: 0xffd700, // modo historia, logros
+        GOLD_STR: '#ffd700',
+        CONFIRM: 0x22dd44, // botones de confirmar (OK, USAR FOTO, ENTENDIDO)
+        WIN_STR: '#33ff66', // victoria, logro completado
+        LOSE_STR: '#ff0000', // derrota en combate
+        DANGER_STR: '#ff5555', // errores, borrar, rival se fue
+        MUTED_STR: '#888888', // texto secundario
+        SUBTLE_STR: '#aaaaaa', // pistas y texto terciario
+        DIM_STR: '#666666', // enlaces discretos (PRIVACY, CREDITS)
+        OFF: 0x888888, // controles apagados
+        OFF_DARK: 0x666666, // botones redondos apagados
+        REC: 0xff2222, // grabando / silenciado
+        DIFF_EASY_STR: '#2ecc71',
+        DIFF_MEDIUM_STR: '#f1c40f',
+        DIFF_HARD_STR: '#e74c3c',
+    },
+
     // Estilos de Fuente
     FONTS: {
         MAIN: '"Press Start 2P"', // Fuente Pixel Art

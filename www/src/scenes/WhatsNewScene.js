@@ -52,7 +52,7 @@ export class WhatsNewScene extends Phaser.Scene {
                 {
                     fontFamily: CONFIG.FONTS.MAIN,
                     fontSize: '12px',
-                    color: '#aaaaaa',
+                    color: CONFIG.PALETTE.SUBTLE_STR,
                 }
             )
             .setOrigin(0.5);
@@ -83,10 +83,17 @@ export class WhatsNewScene extends Phaser.Scene {
             y += line.height + 26;
         });
 
-        new RetroButton(this, width / 2, top + panelH - 70, t('GOT_IT'), 0x22dd44, () => {
-            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
-            this.scene.stop();
-        });
+        new RetroButton(
+            this,
+            width / 2,
+            top + panelH - 70,
+            t('GOT_IT'),
+            CONFIG.PALETTE.CONFIRM,
+            () => {
+                AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                this.scene.stop();
+            }
+        );
 
         this.cameras.main.fadeIn(250, 0, 0, 0);
     }

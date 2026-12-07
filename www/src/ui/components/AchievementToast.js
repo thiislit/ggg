@@ -8,7 +8,7 @@ import { belowSafeTop } from '../../managers/ScreenFit.js';
 import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { t } from '../../managers/I18n.js';
 
-const GOLD = 0xffd700;
+const GOLD = CONFIG.PALETTE.GOLD;
 const TOAST_DEPTH = 3000;
 const HOLD_MS = 2300;
 
@@ -54,7 +54,7 @@ function showToast(scene, achievement) {
         .text(-w / 2 + 92, -16, t('ACHIEVEMENT_UNLOCKED'), {
             fontFamily: CONFIG.FONTS.MAIN,
             fontSize: '11px',
-            color: '#ffd700',
+            color: CONFIG.PALETTE.GOLD_STR,
         })
         .setOrigin(0, 0.5);
     const title = scene.add

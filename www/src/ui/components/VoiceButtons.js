@@ -6,8 +6,8 @@ const CORNER = { x: 104, y: -104 };
 /** Botón redondo 16 bits: 24 px x 3 = 72 (cómodo para el dedo en un teléfono). */
 const BUTTON_PIXEL = 3;
 const FLAT_RADIUS = 36;
-const OFF_COLOR = 0x666666;
-const REC_COLOR = 0xff2222;
+const OFF_COLOR = CONFIG.PALETTE.OFF_DARK;
+const REC_COLOR = CONFIG.PALETTE.REC;
 /** Avisos por encima de todo el combate (botones de elección = 500, PLAY = 2000). */
 const HINT_DEPTH = 2600;
 

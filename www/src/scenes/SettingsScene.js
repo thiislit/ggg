@@ -34,7 +34,7 @@ export class SettingsScene extends Phaser.Scene {
         // 2. Título
         this.title = this.add
             .text(width / 2, height * 0.1, t('OPTIONS'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '28px',
                 color: colors.PRIMARY_STR,
             })
@@ -47,7 +47,7 @@ export class SettingsScene extends Phaser.Scene {
         // Música
         this.musicLabel = this.add
             .text(sliderX, height * 0.2, t('MUSIC_VOLUME'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
                 color: colors.PRIMARY_STR,
             })
@@ -67,7 +67,7 @@ export class SettingsScene extends Phaser.Scene {
         // SFX
         this.sfxLabel = this.add
             .text(sliderX, height * 0.32, t('SFX_VOLUME'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
                 color: colors.PRIMARY_STR,
             })
@@ -100,7 +100,7 @@ export class SettingsScene extends Phaser.Scene {
         this.muteSwitch.setX(width / 2 + 30);
         this.muteLabel = this.add
             .text(width / 2 - 140, startY, t('MUTE_GAME'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
@@ -120,7 +120,7 @@ export class SettingsScene extends Phaser.Scene {
         this.vibrateSwitch.setX(width / 2 + 30);
         this.vibrateLabel = this.add
             .text(width / 2 - 140, startY + rowStep, t('VIBRATION'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
@@ -143,7 +143,7 @@ export class SettingsScene extends Phaser.Scene {
         this.bgDimSwitch.setX(width / 2 + 30);
         this.bgDimLabel = this.add
             .text(width / 2 - 140, startY + rowStep * 2, t('BG_DIM'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
@@ -161,21 +161,21 @@ export class SettingsScene extends Phaser.Scene {
         const themeRow = this.add.container(width / 2, startY + rowStep * 3);
         this.themeLabel = this.add
             .text(labelX, 0, t('BG_THEME'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0, 0.5);
         this.themeValue = this.add
             .text(valueX + 40, 0, bgThemes[bgIdx].name, {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0.5);
         const tL = this.add
             .text(valueX - 10, 0, '<', {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '20px',
                 color: colors.ACCENT_STR,
             })
@@ -183,7 +183,7 @@ export class SettingsScene extends Phaser.Scene {
             .setInteractive({ useHandCursor: true });
         const tR = this.add
             .text(valueX + 90, 0, '>', {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '20px',
                 color: colors.ACCENT_STR,
             })
@@ -228,21 +228,21 @@ export class SettingsScene extends Phaser.Scene {
         const diffRow = this.add.container(width / 2, startY + rowStep * 4);
         this.diffLabel = this.add
             .text(labelX, 0, t('DIFFICULTY'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0, 0.5);
         this.diffValue = this.add
             .text(valueX + 40, 0, tValue('DIFF', this.difficulties[this.diffIdx]), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: this.getDiffColor(this.difficulties[this.diffIdx]),
             })
             .setOrigin(0.5);
         const dL = this.add
             .text(valueX - 10, 0, '<', {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '20px',
                 color: colors.ACCENT_STR,
             })
@@ -250,7 +250,7 @@ export class SettingsScene extends Phaser.Scene {
             .setInteractive({ useHandCursor: true });
         const dR = this.add
             .text(valueX + 90, 0, '>', {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '20px',
                 color: colors.ACCENT_STR,
             })
@@ -284,7 +284,7 @@ export class SettingsScene extends Phaser.Scene {
         const voiceY = startY + rowStep * 5;
         this.voiceLabel = this.add
             .text(width / 2 - 140, voiceY, t('ONLINE'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
@@ -299,16 +299,16 @@ export class SettingsScene extends Phaser.Scene {
             0,
             VOICE_BTN.w,
             VOICE_BTN.h,
-            0x888888,
+            CONFIG.PALETTE.OFF,
             2
         );
         const voiceFlat = voiceFrame ? null : this.add.graphics();
         this.voiceValue = this.add
-            .text(0, -1, '', { fontFamily: '"Press Start 2P"', fontSize: '13px' })
+            .text(0, -1, '', { fontFamily: CONFIG.FONTS.MAIN, fontSize: '13px' })
             .setOrigin(0.5);
         const voiceArrow = this.add
             .text(VOICE_BTN.w / 2 + 16, 0, '►', {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
@@ -357,14 +357,14 @@ export class SettingsScene extends Phaser.Scene {
         );
         const langLabel = this.add
             .text(labelX, 0, t('LANGUAGE'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0, 0.5);
         const langValue = this.add
             .text(valueX + 40, 0, LANGUAGES[langIdx].name, {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
                 color: colors.PRIMARY_STR,
             })
@@ -372,7 +372,7 @@ export class SettingsScene extends Phaser.Scene {
         const langArrow = (x, char, dir) =>
             this.add
                 .text(x, 0, char, {
-                    fontFamily: '"Press Start 2P"',
+                    fontFamily: CONFIG.FONTS.MAIN,
                     fontSize: '20px',
                     color: colors.ACCENT_STR,
                 })
@@ -394,7 +394,7 @@ export class SettingsScene extends Phaser.Scene {
         // 9. Botón BACK
         this.closeBtn = this.add
             .text(width / 2, height * 0.91, t('BACK'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '18px',
                 color: colors.PRIMARY_STR,
             })
@@ -411,9 +411,9 @@ export class SettingsScene extends Phaser.Scene {
         // 10. Footer
         this.add
             .text(60, aboveSafeBottom(this, height - 30), t('PRIVACY'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
-                color: '#666',
+                color: CONFIG.PALETTE.DIM_STR,
             })
             .setOrigin(0, 1)
             .setInteractive({ useHandCursor: true })
@@ -421,9 +421,9 @@ export class SettingsScene extends Phaser.Scene {
 
         this.add
             .text(width - 60, aboveSafeBottom(this, height - 30), t('CREDITS'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
-                color: '#666',
+                color: CONFIG.PALETTE.DIM_STR,
             })
             .setOrigin(1, 1)
             .setInteractive({ useHandCursor: true })
@@ -445,7 +445,7 @@ export class SettingsScene extends Phaser.Scene {
                             ...CREDITS.CONTACT.map((c) => c.value),
                         ].join('\n'),
                         {
-                            fontFamily: '"Press Start 2P"',
+                            fontFamily: CONFIG.FONTS.MAIN,
                             fontSize: '12px',
                             color: colors.ACCENT_STR,
                             align: 'center',
@@ -492,11 +492,11 @@ export class SettingsScene extends Phaser.Scene {
     getDiffColor(diff) {
         switch (diff) {
             case 'EASY':
-                return '#2ecc71';
+                return CONFIG.PALETTE.DIFF_EASY_STR;
             case 'MEDIUM':
-                return '#f1c40f';
+                return CONFIG.PALETTE.DIFF_MEDIUM_STR;
             case 'HARD':
-                return '#e74c3c';
+                return CONFIG.PALETTE.DIFF_HARD_STR;
             default:
                 return '#ffffff';
         }

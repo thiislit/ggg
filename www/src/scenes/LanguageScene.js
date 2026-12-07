@@ -5,6 +5,7 @@ import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { LANGUAGES, detectDeviceLanguage } from '../managers/I18n.js';
+import { pixelText } from '../ui/components/PixelText.js';
 
 /**
  * Primera vez que se abre el juego: elegir idioma (ENGLISH / ESPAÑOL).
@@ -21,15 +22,7 @@ export class LanguageScene extends Phaser.Scene {
         const { width, height } = this.scale;
         const colors = CONFIG.THEME;
         const text = (y, value, size, color = '#ffffff') =>
-            this.add
-                .text(width / 2, y, value, {
-                    fontFamily: CONFIG.FONTS.MAIN,
-                    fontSize: size,
-                    color,
-                    align: 'center',
-                    lineSpacing: 10,
-                })
-                .setOrigin(0.5);
+            pixelText(this, width / 2, y, value, { size, color, lineSpacing: 10 });
 
         this.add.rectangle(0, 0, width, height, 0x000000, 0.85).setOrigin(0).setInteractive();
         const panelH = 560;
@@ -45,7 +38,7 @@ export class LanguageScene extends Phaser.Scene {
         const top = height / 2 - panelH / 2;
 
         text(top + 70, 'LANGUAGE\nIDIOMA', '24px', colors.PRIMARY_STR);
-        text(top + 150, 'CHOOSE YOUR LANGUAGE\nELIGE TU IDIOMA', '11px', '#aaaaaa');
+        text(top + 150, 'CHOOSE YOUR LANGUAGE\nELIGE TU IDIOMA', '11px', CONFIG.PALETTE.SUBTLE_STR);
 
         // El idioma del teléfono, primero y resaltado
         const suggested = detectDeviceLanguage();
@@ -78,7 +71,7 @@ export class LanguageScene extends Phaser.Scene {
             top + panelH - 60,
             'YOU CAN CHANGE IT LATER IN OPTIONS\nPUEDES CAMBIARLO LUEGO EN OPCIONES',
             '9px',
-            '#888888'
+            CONFIG.PALETTE.MUTED_STR
         );
         this.cameras.main.fadeIn(300, 0, 0, 0);
     }

@@ -150,7 +150,7 @@ export class CombatParticipants {
         } else {
             console.warn(`AssetKey missing for avatar: ${key}. Using placeholder.`);
             avatar = this.scene.add
-                .text(0, 0, '?', { fontSize: '60px', fill: '#FF0000' })
+                .text(0, 0, '?', { fontSize: '60px', fill: CONFIG.PALETTE.LOSE_STR })
                 .setOrigin(0.5);
         }
         container.add([background, avatar]);

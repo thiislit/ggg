@@ -19,6 +19,7 @@ import {
 } from '../managers/PixelPortrait.js';
 import { CUSTOM_AVATAR_KEY, setTextureFromDataUrl } from '../managers/CustomAvatar.js';
 import { t } from '../managers/I18n.js';
+import { pixelText } from '../ui/components/PixelText.js';
 
 const PREVIEW_KEY = 'player_custom_photo_preview';
 const PREVIEW_SIZE = 320;
@@ -26,7 +27,7 @@ const PREVIEW_SIZE = 320;
 const SOURCE_SIZE = 256;
 const STYLE_KEYS = Object.keys(PORTRAIT_STYLES);
 const CUSTOM = 'CUSTOM';
-const CONFIRM_COLOR = 0x22dd44;
+const CONFIRM_COLOR = CONFIG.PALETTE.CONFIRM;
 /** Espera tras mover un control antes de volver a pixelar (evita trabajo de más). */
 const PREVIEW_DELAY_MS = 70;
 
@@ -104,7 +105,13 @@ export class PhotoScene extends Phaser.Scene {
             .image(width / 2, previewY, PREVIEW_KEY)
             .setDisplaySize(PREVIEW_SIZE, PREVIEW_SIZE)
             .setVisible(false);
-        this.placeholder = this.label(width / 2, previewY, t('PH_EMPTY'), '14px', '#aaaaaa');
+        this.placeholder = this.label(
+            width / 2,
+            previewY,
+            t('PH_EMPTY'),
+            '14px',
+            CONFIG.PALETTE.SUBTLE_STR
+        );
         this.status = this.label(
             width / 2,
             previewY + PREVIEW_SIZE / 2 + 40,
@@ -121,16 +128,8 @@ export class PhotoScene extends Phaser.Scene {
         this.events.once('shutdown', () => clearTimeout(this.previewTimer));
     }
 
-    label(x, y, value, size = '14px', color = CONFIG.THEME.PRIMARY_STR) {
-        return this.add
-            .text(x, y, value, {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: size,
-                color,
-                align: 'center',
-                lineSpacing: 8,
-            })
-            .setOrigin(0.5);
+    label(x, y, value, size = 'BODY', color = CONFIG.THEME.PRIMARY_STR) {
+        return pixelText(this, x, y, value, { size, color });
     }
 
     // --- VISTA BÁSICA: foto, estilo rápido, confirmar ---
@@ -160,14 +159,16 @@ export class PhotoScene extends Phaser.Scene {
             )
         );
 
-        items.push(this.label(width / 2, height * 0.53, t('PH_STYLE'), '12px', '#888888'));
+        items.push(
+            this.label(width / 2, height * 0.53, t('PH_STYLE'), '12px', CONFIG.PALETTE.MUTED_STR)
+        );
         this.styleText = this.label(width / 2, height * 0.565, '', '20px', '#ffffff');
         const arrow = (x, dir, text) =>
             this.label(x, height * 0.565, text, '26px', colors.ACCENT_STR)
                 .setInteractive({ useHandCursor: true })
                 .on('pointerdown', () => this.changeStyle(dir));
         items.push(this.styleText, arrow(width / 2 - 150, -1, '<'), arrow(width / 2 + 150, 1, '>'));
-        this.styleHint = this.label(width / 2, height * 0.6, '', '10px', '#888888');
+        this.styleHint = this.label(width / 2, height * 0.6, '', '10px', CONFIG.PALETTE.MUTED_STR);
         items.push(this.styleHint);
 
         this.adjustBtn = new RetroButton(
@@ -198,7 +199,9 @@ export class PhotoScene extends Phaser.Scene {
         ).setX(width / 2 + 30);
         items.push(shareLabel, shareSwitch);
 
-        items.push(this.label(width / 2, height * 0.745, t('PH_TIP'), '10px', '#777777'));
+        items.push(
+            this.label(width / 2, height * 0.745, t('PH_TIP'), '10px', CONFIG.PALETTE.MUTED_STR)
+        );
 
         this.confirmBtn = new RetroButton(
             this,
@@ -208,7 +211,13 @@ export class PhotoScene extends Phaser.Scene {
             CONFIRM_COLOR,
             () => this.confirm()
         );
-        this.deleteText = this.label(width * 0.25, height * 0.89, t('PH_DELETE'), '12px', '#ff5555')
+        this.deleteText = this.label(
+            width * 0.25,
+            height * 0.89,
+            t('PH_DELETE'),
+            '12px',
+            CONFIG.PALETTE.DANGER_STR
+        )
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => this.deletePhoto());
         const cancel = this.label(width * 0.75, height * 0.89, t('CANCEL'), '14px')

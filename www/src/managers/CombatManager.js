@@ -25,8 +25,8 @@ export const CombatManager = {
         if (playerChoice === -1) {
             return {
                 result: 'LOSE',
-                text: "TIME'S UP!",
-                color: '#ff0000',
+                text: t('TIMES_UP'),
+                color: CONFIG.PALETTE.LOSE_STR,
                 sound: ASSET_KEYS.AUDIO.SFX_LOSE,
                 playerHealthChange: -1,
                 cpuHealthChange: 0,

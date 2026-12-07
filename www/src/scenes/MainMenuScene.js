@@ -56,10 +56,17 @@ export class MainMenuScene extends Phaser.Scene {
         const gap = height * 0.095;
 
         // 1. STORY MODE (Gold)
-        const storyBtn = new RetroButton(this, width / 2, startY, t('STORY_MODE'), 0xffd700, () => {
-            CampaignManager.startCampaign();
-            this.goToGame();
-        });
+        const storyBtn = new RetroButton(
+            this,
+            width / 2,
+            startY,
+            t('STORY_MODE'),
+            CONFIG.PALETTE.GOLD,
+            () => {
+                CampaignManager.startCampaign();
+                this.goToGame();
+            }
+        );
         this.menuButtons.push({ instance: storyBtn, type: 'GOLD' });
 
         // 2. ONLINE VERSUS
@@ -140,7 +147,7 @@ export class MainMenuScene extends Phaser.Scene {
                     let color;
                     if (btnObj.type === 'PRIMARY') color = c.PRIMARY;
                     else if (btnObj.type === 'SECONDARY') color = c.SECONDARY;
-                    else if (btnObj.type === 'GOLD') color = 0xffd700;
+                    else if (btnObj.type === 'GOLD') color = CONFIG.PALETTE.GOLD;
 
                     if (color) btnObj.instance.setColor(color);
                 }
@@ -252,7 +259,8 @@ export class MainMenuScene extends Phaser.Scene {
             this.time.delayedCall(800, () => checkAchievements(this));
         }
 
-        // --- DEV CHEATS (ATAJOS DE TECLADO) ---
+        // --- ATAJOS DE DESARROLLO: solo con ?dev en la dirección (nunca para jugadores) ---
+        if (!new URLSearchParams(window.location.search).has('dev')) return;
         this.input.keyboard.on('keydown-ONE', () => this.startDevCampaign(1));
         this.input.keyboard.on('keydown-TWO', () => this.startDevCampaign(2));
         this.input.keyboard.on('keydown-THREE', () => this.startDevCampaign(3));

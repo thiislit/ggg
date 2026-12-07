@@ -34,7 +34,7 @@ export function showTip(scene, { id, x, y, text, arrow = null }) {
         .text(0, label.height / 2 + 10, t('TAP_TO_CLOSE'), {
             fontFamily: CONFIG.FONTS.MAIN,
             fontSize: '9px',
-            color: '#aaaaaa',
+            color: CONFIG.PALETTE.SUBTLE_STR,
         })
         .setOrigin(0.5);
     const w = Math.min(width - 32, label.width + PADDING * 2);

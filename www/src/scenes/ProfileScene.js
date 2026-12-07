@@ -38,7 +38,7 @@ export class ProfileScene extends Phaser.Scene {
         const titleText = this.fromStory ? t('PROFILE_TITLE_NEW') : t('PROFILE_TITLE');
         this.add
             .text(width / 2, belowSafeTop(this, height * 0.07), titleText, {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '26px',
                 color: colors.PRIMARY_STR,
             })
@@ -59,7 +59,7 @@ export class ProfileScene extends Phaser.Scene {
                 currentY - 90,
                 t('HOME', { PLANET: tValue('PLANET', this.planets[this.planetIdx]) }),
                 {
-                    fontFamily: '"Press Start 2P"',
+                    fontFamily: CONFIG.FONTS.MAIN,
                     fontSize: '12px',
                     color: colors.PRIMARY_STR,
                 }
@@ -119,9 +119,9 @@ export class ProfileScene extends Phaser.Scene {
         // Etiqueta arriba
         this.add
             .text(centerX, currentY - 50, t('CODENAME'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
-                color: '#888',
+                color: CONFIG.PALETTE.MUTED_STR,
             })
             .setOrigin(0.5);
 
@@ -152,7 +152,7 @@ export class ProfileScene extends Phaser.Scene {
         // Texto del nombre (dentro del fondo)
         this.nameTxt = this.add
             .text(inputFrame ? -124 : -130, 0, name, {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '18px',
                 color: colors.ACCENT_STR,
             })
@@ -171,7 +171,7 @@ export class ProfileScene extends Phaser.Scene {
 
         const okTxt = this.add
             .text(0, 0, 'OK', {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '14px',
                 color: '#000',
             })
@@ -189,7 +189,7 @@ export class ProfileScene extends Phaser.Scene {
         // --- CURSOR PARPADEANTE ---
         this.cursor = this.add
             .text(0, 0, '_', {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '18px',
                 color: colors.ACCENT_STR,
             })
@@ -231,8 +231,6 @@ export class ProfileScene extends Phaser.Scene {
         // --- SECCIÓN C: AVATAR (CAMPO CUADRADO) ---
         currentY += 180;
         const A = ASSET_KEYS.IMAGES; // Usar ASSET_KEYS.IMAGES directamente
-
-        console.warn('DataManager.hasCompletedStory():', DataManager.hasCompletedStory());
         let allPlayerAvatars = [
             A.PLAYER_AVATAR_ALIEN_2,
             A.PLAYER_AVATAR_ALIEN_3,
@@ -251,9 +249,7 @@ export class ProfileScene extends Phaser.Scene {
         // Al final: tu propia foto en pixel art (📷 ADD PHOTO si aún no hay)
         allPlayerAvatars.push(CUSTOM_AVATAR_KEY);
         this.avatars = allPlayerAvatars;
-        console.warn('Available avatars in ProfileScene:', this.avatars);
         let savedAvatar = DataManager.getAvatar();
-        console.warn('Saved avatar:', savedAvatar);
 
         // Asegurarse de que el avatar guardado sea válido para la selección actual
         // Foto elegida pero borrada: volver al último avatar del juego
@@ -269,15 +265,9 @@ export class ProfileScene extends Phaser.Scene {
             DataManager.setAvatar(this.avatars[initialAvatarIndex]);
         }
         this.avatarIdx = initialAvatarIndex;
-        console.warn(
-            'Initial avatar index:',
-            this.avatarIdx,
-            'Avatar selected:',
-            this.avatars[this.avatarIdx]
-        );
         this.add
             .text(centerX, currentY - 130, t('UNIT_APPEARANCE'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
                 color: colors.PRIMARY_STR,
             })
@@ -307,7 +297,7 @@ export class ProfileScene extends Phaser.Scene {
                 .setOrigin(0.5),
             this.add
                 .text(0, 40, t('ADD_PHOTO'), {
-                    fontFamily: '"Press Start 2P"',
+                    fontFamily: CONFIG.FONTS.MAIN,
                     fontSize: '16px',
                     color: colors.PRIMARY_STR,
                     align: 'center',
@@ -356,15 +346,15 @@ export class ProfileScene extends Phaser.Scene {
 
         this.add
             .text(centerX, currentY - 45, t('BIOLOGICAL_TYPE'), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
-                color: '#888',
+                color: CONFIG.PALETTE.MUTED_STR,
             })
             .setOrigin(0.5);
 
         this.speciesTxt = this.add
             .text(centerX, currentY, tValue('SPECIES', this.speciesList[this.speciesIdx]), {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '20px',
                 color: colors.PRIMARY_STR,
             })

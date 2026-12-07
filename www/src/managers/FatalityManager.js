@@ -1,3 +1,4 @@
+import { CONFIG } from '../data/config.js';
 import { AudioManager } from './AudioManager.js';
 
 export class FatalityManager {
@@ -38,7 +39,7 @@ export class FatalityManager {
     playPaperFatality(target, attacker, isPlayerWin, onComplete) {
         // --- WRAP DE PAPEL ---
         AudioManager.playSFX(this.scene, 'fatality_paper');
-        target.setTint(0x888888);
+        target.setTint(CONFIG.PALETTE.OFF);
 
         this.scene.tweens.add({
             targets: target,

@@ -389,7 +389,7 @@ export class SplashScene extends Phaser.Scene {
                 const char = word[i];
                 const letter = this.add
                     .text(tx, ty, char, {
-                        fontFamily: '"Press Start 2P"',
+                        fontFamily: CONFIG.FONTS.MAIN,
                         fontSize: fontSize,
                         color: color,
                     })

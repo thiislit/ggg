@@ -15,6 +15,7 @@ jest.mock('../data/config.js', () => ({
             primaryStr: '#00ff41',
             secondaryStr: '#008f11',
         },
+        PALETTE: { LOSE_STR: '#ff0000' },
     },
 }));
 

@@ -21,7 +21,7 @@ import {
 const MAX_CREATE_ATTEMPTS = 3;
 const MATCH_START_DELAY_MS = 1200;
 /** Tecla OK: verde, para que se encuentre de un vistazo. */
-const OK_KEY_COLOR = 0x22dd44;
+const OK_KEY_COLOR = CONFIG.PALETTE.CONFIRM;
 
 /** Margen extra al unirse antes de decir "ROOM NOT FOUND" (sala recién creada). */
 const JOIN_WAIT_MS = 4000;

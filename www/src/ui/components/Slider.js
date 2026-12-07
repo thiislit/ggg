@@ -39,7 +39,7 @@ export class Slider extends Phaser.GameObjects.Container {
                 0,
                 this.sliderWidth + 16,
                 16,
-                0x888888,
+                CONFIG.PALETTE.OFF,
                 2
             ) || this.scene.add.rectangle(0, 0, this.sliderWidth, 10, 0x444444).setOrigin(0.5);
         this.add(this.track);

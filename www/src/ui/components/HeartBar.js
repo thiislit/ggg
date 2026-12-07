@@ -1,3 +1,4 @@
+import { CONFIG } from '../../data/config.js';
 /**
  * Componente de Barra de Vida (Corazones) - Versión Optimizada
  */
@@ -85,12 +86,12 @@ export class HeartBar extends Phaser.GameObjects.Container {
                         yoyo: true,
                         onComplete: () => {
                             gfx.setAlpha(0.3);
-                            this.drawHeartShape(gfx, this.HEART_EMPTY, 0x666666);
+                            this.drawHeartShape(gfx, this.HEART_EMPTY, CONFIG.PALETTE.OFF_DARK);
                         },
                     });
                 } else {
                     gfx.setAlpha(0.3);
-                    this.drawHeartShape(gfx, this.HEART_EMPTY, 0x666666);
+                    this.drawHeartShape(gfx, this.HEART_EMPTY, CONFIG.PALETTE.OFF_DARK);
                 }
             }
         });

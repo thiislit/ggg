@@ -366,8 +366,8 @@ export class OnlineVersusController {
         const scene = this.scene;
         const button = scene.add.container(-104, -104);
         const bg =
-            addPixelImage(scene, PIXEL_SKIN.ROUND, 0, 0, 3, 0x666666) ||
-            scene.add.circle(0, 0, 36, 0x666666);
+            addPixelImage(scene, PIXEL_SKIN.ROUND, 0, 0, 3, CONFIG.PALETTE.OFF_DARK) ||
+            scene.add.circle(0, 0, 36, CONFIG.PALETTE.OFF_DARK);
         const icon = scene.add
             .text(0, -1, '🙈', { fontSize: '30px', padding: { x: 4, y: 4 } })
             .setOrigin(0.5);
@@ -458,7 +458,7 @@ export class OnlineVersusController {
         this.seriesBadge = scene.add
             .container(width / 2, y, [
                 box,
-                label(t('SERIES'), -14, '10px', '#888888'),
+                label(t('SERIES'), -14, '10px', CONFIG.PALETTE.MUTED_STR),
                 this.seriesScoreText,
             ])
             .setDepth(1500); // por encima de la cuadrícula

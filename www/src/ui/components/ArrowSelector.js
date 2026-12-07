@@ -66,7 +66,7 @@ export class ArrowSelector extends Phaser.GameObjects.Container {
     createArrow(offsetX, char, fontSize) {
         const arrow = this.scene.add
             .text(offsetX, 0, char, {
-                fontFamily: '"Press Start 2P"',
+                fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: fontSize,
                 fill: CONFIG.THEME.ACCENT_STR,
             })

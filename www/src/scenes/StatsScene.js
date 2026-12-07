@@ -12,7 +12,7 @@ import { achievementContext } from '../ui/components/AchievementToast.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
 
-const GOLD_STR = '#ffd700';
+const GOLD_STR = CONFIG.PALETTE.GOLD_STR;
 
 /** Números de la parte de arriba (etiqueta, valor). */
 export function statRows(stats, bestStreak) {
@@ -70,7 +70,7 @@ export class StatsScene extends Phaser.Scene {
         rows.forEach(([label, value], i) => {
             const x = i % 2 === 0 ? width * 0.27 : width * 0.73;
             const y = gridTop + Math.floor(i / 2) * rowH;
-            this.add.text(x, y, label, font('9px', '#999999')).setOrigin(0.5);
+            this.add.text(x, y, label, font('9px', CONFIG.PALETTE.MUTED_STR)).setOrigin(0.5);
             this.add.text(x, y + 20, String(value), font('16px')).setOrigin(0.5);
         });
 
@@ -104,18 +104,23 @@ export class StatsScene extends Phaser.Scene {
                     84,
                     y - 9,
                     t(`ACH_${achievement.id}_T`),
-                    font('12px', done ? GOLD_STR : '#bbbbbb')
+                    font('12px', done ? GOLD_STR : CONFIG.PALETTE.SUBTLE_STR)
                 )
                 .setOrigin(0, 0.5);
             this.add
-                .text(84, y + 10, t(`ACH_${achievement.id}_D`), font('9px', '#888888'))
+                .text(
+                    84,
+                    y + 10,
+                    t(`ACH_${achievement.id}_D`),
+                    font('9px', CONFIG.PALETTE.MUTED_STR)
+                )
                 .setOrigin(0, 0.5);
             this.add
                 .text(
                     width - 40,
                     y,
                     done ? t('DONE') : `${Math.min(current, target)}/${target}`,
-                    font('11px', done ? '#33ff66' : '#aaaaaa')
+                    font('11px', done ? CONFIG.PALETTE.WIN_STR : CONFIG.PALETTE.SUBTLE_STR)
                 )
                 .setOrigin(1, 0.5);
         });

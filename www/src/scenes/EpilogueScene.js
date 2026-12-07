@@ -242,7 +242,7 @@ export class EpilogueScene extends Phaser.Scene {
 
         // Título
         addLine(CREDITS.TITLE, '40px', CONFIG.THEME.primaryStr, 16);
-        addLine(CREDITS.VERSION, '12px', '#888888', 60);
+        addLine(CREDITS.VERSION, '12px', CONFIG.PALETTE.MUTED_STR, 60);
         addDivider();
 
         // Secciones
@@ -256,15 +256,15 @@ export class EpilogueScene extends Phaser.Scene {
 
         // Mensaje del creador
         addLine(t(CREDITS.MESSAGE), '16px', CONFIG.THEME.accentStr, 24);
-        addLine(`— ${CREDITS.AUTHOR}`, '12px', '#aaaaaa', 90);
+        addLine(`— ${CREDITS.AUTHOR}`, '12px', CONFIG.PALETTE.SUBTLE_STR, 90);
 
         // Contacto
         addLine(t('CONTACT'), '14px', CONFIG.THEME.secondaryStr, 22);
         CREDITS.CONTACT.forEach(({ label, value }, i) => {
-            addLine(label, '10px', '#888888', 10);
+            addLine(label, '10px', CONFIG.PALETTE.MUTED_STR, 10);
             addLine(value, '14px', '#ffffff', i === CREDITS.CONTACT.length - 1 ? 90 : 30);
         });
-        addLine(`© ${CREDITS.YEAR} ${CREDITS.AUTHOR}`, '10px', '#666666', 0);
+        addLine(`© ${CREDITS.YEAR} ${CREDITS.AUTHOR}`, '10px', CONFIG.PALETTE.DIM_STR, 0);
 
         // Velocidad constante de lectura; mantener pulsado acelera
         const distance = height + 60 + y;

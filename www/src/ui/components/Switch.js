@@ -38,7 +38,7 @@ export class Switch extends Phaser.GameObjects.Container {
         const cx = this.valueX + 40;
         this.frameOn = addPixelFrame(this.scene, PIXEL_SKIN.BUTTON, cx, 0, 88, 34, 0xffffff, 2);
         this.frameOff = this.frameOn
-            ? addPixelFrame(this.scene, PIXEL_SKIN.PANEL, cx, 0, 88, 34, 0x888888, 2)
+            ? addPixelFrame(this.scene, PIXEL_SKIN.PANEL, cx, 0, 88, 34, CONFIG.PALETTE.OFF, 2)
             : null;
         this.switchBg = this.scene.add.graphics();
         this.add([this.frameOn, this.frameOff, this.switchBg].filter(Boolean));

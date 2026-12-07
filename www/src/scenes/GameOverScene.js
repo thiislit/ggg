@@ -41,13 +41,13 @@ export class GameOverScene extends Phaser.Scene {
             } else if (status === 'CAMPAIGN_COMPLETE') {
                 titleText = t('MISSION_STATUS');
                 mainText = t('DAUGHTER_SAVED');
-                color = '#ffd700'; // Oro
+                color = CONFIG.PALETTE.GOLD_STR; // Oro
                 isWin = true;
             } else {
                 // RETRY_LEVEL
                 titleText = t('MISSION_FAILED');
                 mainText = t('SIGNAL_LOST');
-                color = '#ff0000';
+                color = CONFIG.PALETTE.LOSE_STR;
                 isWin = false;
             }
         } else if (isOnline && typeof data.isWin === 'boolean') {
@@ -55,11 +55,11 @@ export class GameOverScene extends Phaser.Scene {
             isWin = data.isWin;
             titleText = data.opponentName ? t('VS', { NAME: data.opponentName }) : t('MATCH_OVER');
             mainText = isWin ? t('RESULT_WIN') : t('RESULT_LOSE');
-            color = isWin ? '#33ff66' : '#ff3333';
+            color = isWin ? CONFIG.PALETTE.WIN_STR : CONFIG.PALETTE.DANGER_STR;
         } else {
             // Modo Rápido (Lógica anterior)
             const isZorgWinner = winner === 'ZORG';
-            color = isZorgWinner ? '#ff0000' : CONFIG.THEME.primaryStr;
+            color = isZorgWinner ? CONFIG.PALETTE.LOSE_STR : CONFIG.THEME.primaryStr;
             titleText = isZorgWinner ? t('DEFEATED_BY') : t('WINNER');
             isWin = !isZorgWinner;
         }
@@ -216,7 +216,7 @@ export class GameOverScene extends Phaser.Scene {
             .text(width / 2, height * 0.43, t('SERIES'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '12px',
-                color: '#888888',
+                color: CONFIG.PALETTE.MUTED_STR,
             })
             .setOrigin(0.5);
         const rivalName = String(rival?.name || 'RIVAL').slice(0, 12);
@@ -276,7 +276,7 @@ export class GameOverScene extends Phaser.Scene {
             onRivalWants: () => setStatus(t('RIVAL_WANTS_REMATCH'), CONFIG.THEME.accentStr, true),
             onRivalLeft: () => {
                 rematchBtn.setAlpha(0.3);
-                setStatus(t('RIVAL_LEFT'), '#ff4444');
+                setStatus(t('RIVAL_LEFT'), CONFIG.PALETTE.DANGER_STR);
             },
             onRivalBack: () => {
                 rematchBtn.setAlpha(handshake.meWants ? 0.5 : 1);

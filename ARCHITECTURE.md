@@ -23,6 +23,12 @@ assets/ y source_design/    Iconos, splash y fuentes de diseño originales
 __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 ```
 
+## Estilo visual (colores y textos)
+
+- Colores fijos con nombre en `CONFIG.PALETTE` (`data/config.js`): `GOLD`, `CONFIRM`, `WIN_STR`, `LOSE_STR`, `DANGER_STR`, `MUTED_STR`, `SUBTLE_STR`, `DIM_STR`, `OFF`, `OFF_DARK`, `REC`, colores de dificultad. Los del tema (verde/morado/azul) siguen en `CONFIG.THEME`. **No escribir colores a mano** (salvo blanco/negro).
+- Fuente: siempre `CONFIG.FONTS.MAIN`. Para textos nuevos, `pixelText(scene, x, y, texto, { size: 'BODY' })` (`ui/components/PixelText.js`, tamaños TITLE · HEADING · BODY · LABEL · SMALL · TINY).
+- Atajos de desarrollo del menú (teclas 1/2/3 = niveles de campaña, E = epílogo): solo con `?dev` en la dirección.
+
 ## Reglas de trabajo
 
 1. No se debe acceder a una ruta de recurso directamente desde una escena cuando exista una clave en `AssetManifest.js` o `AssetKeys.js`.
