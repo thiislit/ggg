@@ -44,7 +44,7 @@ export function sparkBurst(scene, x, y, color, amount = 36) {
  * Choque de las dos manos al revelar la ronda:
  * embestida al centro → impacto (chispas, micropausa) → el ganador empuja y el perdedor sale despedido.
  * @param {Phaser.Scene} scene
- * @param {{ p1: Phaser.GameObjects.Text, p2: Phaser.GameObjects.Text, result: 'WIN'|'LOSE'|'DRAW',
+ * @param {{ p1: Phaser.GameObjects.Text, p2: Phaser.GameObjects.Text, result: string,
  *   color: string|number, p1Idle?: boolean, p2Idle?: boolean, onHit?: () => void }} options
  *   p1Idle/p2Idle: no eligió (se acabó el tiempo), esa mano no embiste.
  */

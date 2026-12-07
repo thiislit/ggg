@@ -10,6 +10,7 @@ import { checkAchievements } from '../ui/components/AchievementToast.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { t, getLanguage } from '../managers/I18n.js';
+import { RoundStreak } from '../managers/RoundStreak.js';
 
 export class MainMenuScene extends Phaser.Scene {
     constructor() {
@@ -17,6 +18,7 @@ export class MainMenuScene extends Phaser.Scene {
     }
 
     async create() {
+        RoundStreak.reset(); // la racha de rondas es por sesión de juego
         const { width, height } = this.scale;
 
         // Lanzar fondo (Estático)

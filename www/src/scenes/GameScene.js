@@ -15,6 +15,9 @@ import { TutorialManager } from '../managers/TutorialManager.js'; // Import Tuto
 import { ChoiceControls } from '../ui/components/ChoiceControls.js';
 import { resolvePlayerAvatar } from '../managers/CustomAvatar.js';
 import { StatsManager } from '../managers/StatsManager.js';
+import { RoundStreak } from '../managers/RoundStreak.js';
+import { StreakBadge } from '../ui/components/StreakBadge.js';
+import { CLASH_HIT_MS } from '../ui/components/ClashEffect.js';
 import { achievementContext } from '../ui/components/AchievementToast.js';
 import { GAME_STATE } from '../constants/game.js';
 import { GameStateManager } from '../managers/GameStateManager.js';
@@ -272,6 +275,7 @@ export class GameScene extends Phaser.Scene {
         // Referencias para animaciones (Legacy support para FatalityManager si las usa directo)
         // Idealmente FatalityManager debería usar la UI, pero por ahora mantenemos referencias
         this.p1Emoji = this.ui.elements.p1Emoji;
+        this.streakBadge = new StreakBadge(this);
         this.p2Emoji = this.ui.elements.p2Emoji;
         this.p1Status = this.ui.elements.p1NameTxt;
         this.p2Status = this.ui.elements.p2NameTxt;
@@ -309,6 +313,7 @@ export class GameScene extends Phaser.Scene {
 
         this.ui.stopTimer();
         this.ui.hideResultText();
+        this.streakBadge.hide();
         this.resetButtonColors();
         this.ui.resetAIIndicator(); // Reiniciar el indicador de la IA a rojo
 
@@ -405,6 +410,14 @@ export class GameScene extends Phaser.Scene {
         const outcome = CombatManager.getRoundResult(p1, p2);
         StatsManager.recordRound(p1, outcome.result); // estadísticas: jugada y resultado
 
+        // Racha de rondas ganadas: insignia en el centro tras el choque
+        this.streakBadge.show(
+            this.scale.width / 2,
+            this.p1Emoji.y,
+            RoundStreak.record(outcome.result),
+            CLASH_HIT_MS + 380
+        );
+
         this.p1Health += outcome.playerHealthChange;
         this.p2Health += outcome.cpuHealthChange;
 
@@ -471,6 +484,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     triggerFatality(choiceIndex, target, attacker, isPlayerWin) {
+        this.streakBadge.hide();
         this.setState(GAME_STATE.FATALITY);
 
         // Vibrate for fatality impact
