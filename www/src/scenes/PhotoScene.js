@@ -20,6 +20,7 @@ import {
 import { CUSTOM_AVATAR_KEY, setTextureFromDataUrl } from '../managers/CustomAvatar.js';
 import { t } from '../managers/I18n.js';
 import { pixelText } from '../ui/components/PixelText.js';
+import { createStarField } from '../ui/components/StarField.js';
 
 const PREVIEW_KEY = 'player_custom_photo_preview';
 const PREVIEW_SIZE = 320;
@@ -85,7 +86,12 @@ export class PhotoScene extends Phaser.Scene {
             this.settings = resolvePortraitSettings(this.styleKey);
         }
 
-        this.add.rectangle(0, 0, width, height, colors.BG, 0.98).setOrigin(0).setInteractive();
+        this.add
+            .rectangle(0, 0, width, height, colors.BG, 0.98)
+            .setOrigin(0)
+            .setDepth(-100)
+            .setInteractive();
+        createStarField(this);
         this.label(width / 2, height * 0.08, t('PH_TITLE'), '26px');
 
         // Vista previa: textura de canvas que se redibuja al instante

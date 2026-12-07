@@ -17,6 +17,7 @@ import { showTip } from '../ui/components/TipBubble.js';
 import { TIPS } from '../managers/Onboarding.js';
 import { checkAchievements } from '../ui/components/AchievementToast.js';
 import { t, tValue } from '../managers/I18n.js';
+import { createStarField } from '../ui/components/StarField.js';
 
 export class ProfileScene extends Phaser.Scene {
     constructor() {
@@ -32,7 +33,8 @@ export class ProfileScene extends Phaser.Scene {
         const colors = CONFIG.THEME;
 
         // 1. Fondo sólido
-        this.add.rectangle(0, 0, width, height, colors.BG, 1).setOrigin(0);
+        this.add.rectangle(0, 0, width, height, colors.BG, 1).setOrigin(0).setDepth(-100);
+        createStarField(this); // estrellas encima del fondo, debajo de todo lo demás
 
         // 2. Título Superior
         const titleText = this.fromStory ? t('PROFILE_TITLE_NEW') : t('PROFILE_TITLE');

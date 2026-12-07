@@ -11,6 +11,7 @@ import { AudioManager } from '../managers/AudioManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { t, getLanguage } from '../managers/I18n.js';
 import { RoundStreak } from '../managers/RoundStreak.js';
+import { createMenuLogo } from '../ui/components/MenuLogo.js';
 
 export class MainMenuScene extends Phaser.Scene {
     constructor() {
@@ -40,90 +41,83 @@ export class MainMenuScene extends Phaser.Scene {
         const playerName = DataManager.getName();
         const bestStreak = DataManager.getBestStreak();
 
-        // Título pequeño arriba
+        // Logo animado (las estrellas las pone BackgroundScene, en todo el juego)
+        this.menuLogo = createMenuLogo(this, width / 2, height * 0.185);
+
+        // Saludo, debajo del logo
         this.playerText = this.add
-            .text(width / 2, height * 0.12, t('HELLO', { NAME: playerName }), {
+            .text(width / 2, height * 0.325, t('HELLO', { NAME: playerName }), {
                 fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: CONFIG.FONTS.SIZES.LARGE,
+                fontSize: '16px',
                 color: CONFIG.COLORS.TEXT_MAIN,
+                stroke: '#000000',
+                strokeThickness: 6,
                 align: 'center',
                 wordWrap: { width: width * 0.9 },
             })
             .setOrigin(0.5);
 
-        // --- BOTONES ---
+        // --- BOTONES: HISTORIA destacado; ONLINE y RÁPIDO lado a lado; PERFIL más pequeño ---
         this.menuButtons = [];
+        const sideX = 165; // dos botones de 304 caben lado a lado en 720
 
-        const startY = height * 0.32;
-        const gap = height * 0.095;
-
-        // 1. STORY MODE (Gold)
-        const storyBtn = new RetroButton(
-            this,
+        // 1. STORY MODE (dorado, más grande y latiendo)
+        const storyBtn = this.addMenuButton(
             width / 2,
-            startY,
+            height * 0.42,
             t('STORY_MODE'),
-            CONFIG.PALETTE.GOLD,
+            'GOLD',
+            1.15,
             () => {
                 CampaignManager.startCampaign();
                 this.goToGame();
             }
         );
-        this.menuButtons.push({ instance: storyBtn, type: 'GOLD' });
+        this.tweens.add({
+            targets: storyBtn,
+            scale: 1.2,
+            duration: 700,
+            delay: 1400,
+            yoyo: true,
+            repeat: -1,
+            ease: 'Sine.easeInOut',
+        });
 
-        // 2. ONLINE VERSUS
-        const onlineBtn = new RetroButton(
-            this,
-            width / 2,
-            startY + gap,
+        // 2. ONLINE VERSUS y 3. QUICK PLAY
+        this.addMenuButton(
+            width / 2 - sideX,
+            height * 0.535,
             t('ONLINE_VERSUS'),
-            0xff00ff,
+            'PRIMARY',
+            1,
             () => {
                 CampaignManager.stopCampaign();
                 this.scene.start('OnlineLobbyScene');
             }
         );
-        this.menuButtons.push({ instance: onlineBtn, type: 'PRIMARY' });
-
-        // 3. QUICK PLAY
-        const quickBtn = new RetroButton(
-            this,
-            width / 2,
-            startY + gap * 2,
-            t('QUICK_PLAY'),
-            CONFIG.THEME.PRIMARY,
-            () => {
-                CampaignManager.stopCampaign();
-                this.goToGame();
-            }
-        );
-        this.menuButtons.push({ instance: quickBtn, type: 'PRIMARY' });
+        this.addMenuButton(width / 2 + sideX, height * 0.535, t('QUICK_PLAY'), 'PRIMARY', 1, () => {
+            CampaignManager.stopCampaign();
+            this.goToGame();
+        });
 
         // 4. EDITAR PERFIL
-        const profileBtn = new RetroButton(
-            this,
-            width / 2,
-            startY + gap * 3,
-            t('EDIT_PROFILE'),
-            CONFIG.THEME.ACCENT || 0x00ff00,
-            () => {
-                this.scene.start('ProfileScene');
-            }
+        this.addMenuButton(width / 2, height * 0.64, t('EDIT_PROFILE'), 'SECONDARY', 0.9, () =>
+            this.scene.start('ProfileScene')
         );
-        this.menuButtons.push({ instance: profileBtn, type: 'SECONDARY' });
 
-        // 5. OPCIONES
-        const optBtn = new RetroButton(
-            this,
-            width / 2,
-            startY + gap * 4,
-            t('OPTIONS'),
-            CONFIG.THEME.SECONDARY,
-            () => {
+        // 5. OPCIONES: engranaje abajo a la izquierda (como en el combate)
+        const gear = this.add
+            .text(24, aboveSafeBottom(this, height - 12), '⚙️', {
+                fontSize: '40px',
+                padding: { x: 10, y: 10 },
+            })
+            .setOrigin(0, 1)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => {
+                AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                this.tweens.add({ targets: gear, angle: gear.angle + 90, duration: 250 });
                 this.scene.launch('SettingsScene');
-            }
-        );
-        this.menuButtons.push({ instance: optBtn, type: 'SECONDARY' });
+            });
 
         // --- ESCUCHAR CIERRE DE OPCIONES ---
         const settingsScene = this.scene.get('SettingsScene');
@@ -138,6 +132,7 @@ export class MainMenuScene extends Phaser.Scene {
 
             const newName = DataManager.getName();
             const c = CONFIG.THEME;
+            this.menuLogo?.getData('applyTheme')?.();
 
             if (this.playerText && this.playerText.active) {
                 this.playerText.setText(t('HELLO', { NAME: newName })).setFill(c.PRIMARY_STR);
@@ -188,7 +183,7 @@ export class MainMenuScene extends Phaser.Scene {
             })
             .setOrigin(0.5);
 
-        const recordContainer = this.add.container(width / 2, height * 0.85);
+        const recordContainer = this.add.container(width / 2, height * 0.76);
         // Panel 16 bits; sin WebGL, el dibujo plano anterior
         this.recordFrame = addPixelFrame(
             this,
@@ -270,6 +265,57 @@ export class MainMenuScene extends Phaser.Scene {
             console.warn('[DEV] Jumping to EpilogueScene');
             this.scene.start('EpilogueScene');
         });
+    }
+
+    /**
+     * Botón del menú: entra deslizándose (uno tras otro) y, al tocarlo, parpadea
+     * como en las máquinas arcade antes de actuar.
+     * @param {string} type 'GOLD' | 'PRIMARY' | 'SECONDARY' (para recolorear al cambiar el tema)
+     */
+    addMenuButton(x, y, label, type, scale, action) {
+        const colors = {
+            GOLD: CONFIG.PALETTE.GOLD,
+            PRIMARY: CONFIG.THEME.PRIMARY,
+            SECONDARY: CONFIG.THEME.SECONDARY,
+        };
+        const button = new RetroButton(
+            this,
+            x,
+            y,
+            label,
+            colors[type],
+            () => {
+                if (this.menuBusy) return;
+                this.menuBusy = true;
+                this.tweens.add({
+                    targets: button,
+                    alpha: 0.2,
+                    duration: 50,
+                    yoyo: true,
+                    repeat: 2,
+                    onComplete: () => {
+                        this.menuBusy = false;
+                        action();
+                    },
+                });
+            },
+            scale
+        );
+        const index = this.menuButtons.length;
+        this.menuButtons.push({ instance: button, type });
+
+        // Entrada escalonada, alternando lados
+        const fromX = index % 2 === 0 ? -400 : this.scale.width + 400;
+        button.setX(fromX).setAlpha(0);
+        this.tweens.add({
+            targets: button,
+            x,
+            alpha: 1,
+            duration: 450,
+            delay: 500 + index * 110,
+            ease: 'Back.easeOut',
+        });
+        return button;
     }
 
     startDevCampaign(level) {

@@ -55,6 +55,8 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 - Transiciones: `ui/PixelTransition.js` engancha un pixelado por escalones a `camera.fadeIn/fadeOut` (instalado en `main.js`), así ninguna escena tiene que cambiar.
 - Choque de manos al revelar la ronda: `ui/components/ClashEffect.js` (embestida → chispas pixeladas + micropausa → el perdedor sale despedido en rojo). El destello, la sacudida y la rotura de corazones (`HeartBar.shatter`) ocurren en el impacto.
 - Racha de rondas ganadas seguidas (por sesión, sigue entre revanchas y niveles; se reinicia en el menú): `managers/RoundStreak.js` + insignia `ui/components/StreakBadge.js` (x2 color del tema, x3 dorada "¡EN LLAMAS!", x5 "¡IMPARABLE!" con zoom; al perder una racha de 2+ se ve "RACHA ROTA" cayendo).
+- Menú principal: logo hecho con la fuente pixel (`ui/components/MenuLogo.js`: cae con rebote, brillo con máscara, manos que chocan), HISTORIA destacado, ONLINE y RÁPIDO lado a lado, OPCIONES en el engranaje de abajo a la izquierda; los botones entran escalonados y parpadean al tocarlos (`addMenuButton`). Las pruebas e2e tocan los botones por su posición real (`menuButtons`).
+- Estrellas en todo el juego: `ui/components/StarField.js` (3 capas con parallax + estrellas fugaces) en `BackgroundScene`; las pantallas con fondo opaco propio (perfil, opciones, estadísticas, foto, online) lo llaman encima de su fondo (fondo en profundidad -100).
 - Texto mínimo legible: 10–12 px (en un teléfono el juego se ve a ~55 % de su tamaño).
 
 ## Foto de perfil (pixel art)

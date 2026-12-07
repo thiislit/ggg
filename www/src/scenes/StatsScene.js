@@ -11,6 +11,7 @@ import {
 import { achievementContext } from '../ui/components/AchievementToast.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
+import { createStarField } from '../ui/components/StarField.js';
 
 const GOLD_STR = CONFIG.PALETTE.GOLD_STR;
 
@@ -48,7 +49,12 @@ export class StatsScene extends Phaser.Scene {
             color,
         });
 
-        this.add.rectangle(0, 0, width, height, colors.BG, 0.98).setOrigin(0).setInteractive();
+        this.add
+            .rectangle(0, 0, width, height, colors.BG, 0.98)
+            .setOrigin(0)
+            .setDepth(-100)
+            .setInteractive();
+        createStarField(this);
         this.add
             .text(width / 2, height * 0.07, t('STATS_TITLE'), font('28px', colors.PRIMARY_STR))
             .setOrigin(0.5);

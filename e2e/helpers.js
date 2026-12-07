@@ -75,10 +75,24 @@ export async function tapGame(page, x, y) {
     );
 }
 
-/** Toca un botón del menú principal (mismo cálculo que MainMenuScene). */
+/** Toca un botón del menú principal (espera a que termine de entrar y usa su posición real). */
 export async function tapMenu(page, index) {
-    const { width, height } = await gameSize(page);
-    await tapGame(page, width / 2, height * 0.32 + index * height * 0.095);
+    await page.waitForFunction((i) => {
+        const button =
+            window.__RPS_GAME__.scene.getScene('MainMenuScene').menuButtons?.[i]?.instance;
+        return (
+            button &&
+            button.alpha === 1 &&
+            !window.__RPS_GAME__.scene.getScene('MainMenuScene').tweens.isTweening(button)
+        );
+    }, index);
+    await page.waitForTimeout(300); // fin del deslizamiento de entrada
+    const { x, y } = await page.evaluate((i) => {
+        const button = window.__RPS_GAME__.scene.getScene('MainMenuScene').menuButtons[i].instance;
+        return { x: button.x, y: button.y };
+    }, index);
+    await tapGame(page, x, y);
 }
 
-export const MENU = { STORY: 0, ONLINE: 1, QUICK_PLAY: 2, PROFILE: 3, OPTIONS: 4 };
+/** Orden de los botones en MainMenuScene.menuButtons (OPCIONES es el engranaje). */
+export const MENU = { STORY: 0, ONLINE: 1, QUICK_PLAY: 2, PROFILE: 3 };

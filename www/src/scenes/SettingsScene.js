@@ -8,6 +8,7 @@ import { Switch } from '../ui/components/Switch.js';
 import { Slider } from '../ui/components/Slider.js';
 import { PIXEL_SKIN, addPixelFrame, labelStyleFor } from '../ui/components/PixelFrame.js';
 import { t, tValue, getLanguage, LANGUAGES } from '../managers/I18n.js';
+import { createStarField } from '../ui/components/StarField.js';
 
 export class SettingsScene extends Phaser.Scene {
     constructor() {
@@ -27,7 +28,9 @@ export class SettingsScene extends Phaser.Scene {
         this.bg = this.add
             .rectangle(0, 0, width, height, colors.BG, 0.95)
             .setOrigin(0)
+            .setDepth(-100)
             .setInteractive();
+        createStarField(this);
         this.bg.on('pointerdown', (pointer, localX, localY, event) => event.stopPropagation());
         this.bg.on('pointerup', (pointer, localX, localY, event) => event.stopPropagation());
 

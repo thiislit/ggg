@@ -1,6 +1,7 @@
 import { CONFIG } from '../data/config.js';
 import { DataManager } from '../managers/DataManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
+import { createStarField } from '../ui/components/StarField.js';
 
 export class BackgroundScene extends Phaser.Scene {
     constructor() {
@@ -28,6 +29,9 @@ export class BackgroundScene extends Phaser.Scene {
 
         // Escala "cubrir" (sin deformar ni dejar huecos en pantallas altas) + palpitar y respirar
         this.applyBackgroundAnimations();
+
+        // Estrellas con profundidad y estrellas fugaces, detrás de todas las pantallas
+        createStarField(this);
 
         // Animaciones creadas globalmente en SplashScene
 
