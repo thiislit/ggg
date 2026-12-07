@@ -53,6 +53,7 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 - Los círculos (`ui_round`, `ui_ring`, 24×24) no se estiran: se agrandan un número entero de veces (`addPixelImage`).
 - Barra de tiempo del combate: 10 bloques por lado que se apagan (`PixelTimeBar` en `CombatTimer.js`); paneles de emojis online con aros (`ui_ring`, centro transparente).
 - Transiciones: `ui/PixelTransition.js` engancha un pixelado por escalones a `camera.fadeIn/fadeOut` (instalado en `main.js`), así ninguna escena tiene que cambiar.
+- Choque de manos al revelar la ronda: `ui/components/ClashEffect.js` (embestida → chispas pixeladas + micropausa → el perdedor sale despedido en rojo). El destello, la sacudida y la rotura de corazones (`HeartBar.shatter`) ocurren en el impacto.
 - Texto mínimo legible: 10–12 px (en un teléfono el juego se ve a ~55 % de su tamaño).
 
 ## Foto de perfil (pixel art)

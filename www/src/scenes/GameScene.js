@@ -410,7 +410,6 @@ export class GameScene extends Phaser.Scene {
 
         // Ejecutar efectos
         AudioManager.playSFX(this, outcome.sound);
-        this.ui.playImpactEffect(outcome.color, outcome.result === 'WIN' ? 1.0 : 0.8);
 
         // Vibrate if player loses a point
         if (outcome.playerHealthChange < 0 && DataManager.isVibrateEnabled() && navigator.vibrate) {

@@ -78,6 +78,7 @@ export class HeartBar extends Phaser.GameObjects.Container {
                 gfx.setAlpha(1);
             } else {
                 if (gfx.alpha > 0.5) {
+                    this.shatter(gfx);
                     this.scene.tweens.add({
                         targets: gfx,
                         y: -20,
@@ -95,5 +96,28 @@ export class HeartBar extends Phaser.GameObjects.Container {
                 }
             }
         });
+    }
+
+    /** El corazón perdido salta en pedacitos pixelados. */
+    shatter(gfx) {
+        const x = this.x + gfx.x;
+        const y = this.y + gfx.y;
+        for (let i = 0; i < 8; i++) {
+            const piece = this.scene.add
+                .rectangle(x, y, 6, 6, i % 3 === 0 ? 0xffffff : this.HEART_RED)
+                .setDepth(this.depth + 1);
+            const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.5;
+            const dist = 30 + Math.random() * 30;
+            this.scene.tweens.add({
+                targets: piece,
+                x: x + Math.cos(angle) * dist,
+                y: y + Math.sin(angle) * dist + 25,
+                angle: 180,
+                alpha: 0,
+                duration: 450 + Math.random() * 200,
+                ease: 'Cubic.easeOut',
+                onComplete: () => piece.destroy(),
+            });
+        }
     }
 }

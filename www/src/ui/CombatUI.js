@@ -7,6 +7,7 @@ import { CombatParticipants } from './components/CombatParticipants.js';
 import { CombatTimer } from './components/CombatTimer.js';
 import { PIXEL_SKIN, BORDER_SLICE, addPixelFrame, addPixelImage } from './components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
+import { playClash, resetClash, CLASH_HIT_MS } from './components/ClashEffect.js';
 
 /** Tamaño de píxel del marco de pantalla 16 bits (borde de 4 píxeles = 12 px). */
 const BORDER_PIXEL = 3;
@@ -296,6 +297,7 @@ export class CombatUI {
         const p2TargetX = isPlayerRight ? CENTER_X * 0.5 : CENTER_X * 1.5;
 
         // Reset Emojis
+        resetClash(this.elements.p1Emoji, this.elements.p2Emoji);
         this.elements.p1Emoji.setText('✊').setScale(1).setAlpha(1).setOrigin(0.5);
         this.elements.p2Emoji.setText('✊').setScale(1).setAlpha(1).setOrigin(0.5);
         this.elements.p1Emoji.setAngle(isPlayerRight ? -90 : 90).setFlipX(!isPlayerRight);
@@ -414,22 +416,27 @@ export class CombatUI {
             this.elements.p1Emoji.setText(p1Choice === -1 ? '❌' : icons[p1Choice]);
         if (this.elements.p2Emoji) this.elements.p2Emoji.setText(icons[p2Choice]);
 
-        this.scene.tweens.add({
-            targets: [this.elements.p1Emoji, this.elements.p2Emoji],
-            scale: 1.5,
-            duration: 100,
-            yoyo: true,
-            ease: 'Back.easeOut',
+        // Choque de manos: en el impacto, destello + sacudida y se rompen los corazones
+        playClash(this.scene, {
+            p1: this.elements.p1Emoji,
+            p2: this.elements.p2Emoji,
+            result: p1Result,
+            color,
+            p1Idle: p1Choice === -1,
+            p2Idle: p2Choice === -1,
+            onHit: () => {
+                this.playImpactEffect(p1Result === 'WIN' ? 1.0 : 0.8);
+                this.updateHeartsUI(this.elements.p1Hearts, p1Health);
+                this.updateHeartsUI(this.elements.p2Hearts, p2Health);
+            },
         });
-
-        // Actualizar Corazones
-        this.updateHeartsUI(this.elements.p1Hearts, p1Health);
-        this.updateHeartsUI(this.elements.p2Hearts, p2Health);
+        const afterHit = CLASH_HIT_MS + 60;
 
         // Texto de Resultado
         this.elements.p1NameTxt.setText(resultText).setFill(color).setScale(0);
         this.scene.tweens.add({
             targets: this.elements.p1NameTxt,
+            delay: afterHit,
             scale: 1.2,
             duration: 400,
             ease: 'Bounce.easeOut',
@@ -440,6 +447,7 @@ export class CombatUI {
             this.scene.tweens.add({
                 targets: this.elements.p2X,
                 alpha: 1,
+                delay: afterHit,
                 scale: { from: 2, to: 1 },
                 duration: 300,
                 ease: 'Bounce.easeOut',
@@ -448,6 +456,7 @@ export class CombatUI {
             this.scene.tweens.add({
                 targets: this.elements.p1X,
                 alpha: 1,
+                delay: afterHit,
                 scale: { from: 2, to: 1 },
                 duration: 300,
                 ease: 'Bounce.easeOut',
@@ -456,6 +465,7 @@ export class CombatUI {
             this.elements.p2NameTxt.setText(t('RESULT_DRAW')).setFill(color).setScale(0);
             this.scene.tweens.add({
                 targets: this.elements.p2NameTxt,
+                delay: afterHit,
                 scale: 1.2,
                 duration: 400,
                 ease: 'Bounce.easeOut',
@@ -463,21 +473,14 @@ export class CombatUI {
         }
 
         if (onComplete) {
-            this.scene.time.delayedCall(1000, onComplete);
+            this.scene.time.delayedCall(1000 + afterHit, onComplete);
         }
     }
 
-    playImpactEffect(color, intensity) {
-        this.scene.cameras.main.flash(200 * intensity, 255, 255, 255);
-        this.scene.cameras.main.shake(200 * intensity, 0.01 * intensity);
-        // Si hay partículas en la escena, las usamos
-        if (this.scene.vfx) {
-            const midX = (this.elements.p1Emoji.x + this.elements.p2Emoji.x) / 2;
-            const midY = (this.elements.p1Emoji.y + this.elements.p2Emoji.y) / 2;
-            this.scene.vfx.setPosition(midX, midY);
-            this.scene.vfx.forEachAlive((p) => (p.tint = color));
-            this.scene.vfx.explode(30 + 20 * intensity);
-        }
+    /** Destello corto + sacudida en el momento del choque. */
+    playImpactEffect(intensity) {
+        this.scene.cameras.main.flash(120 * intensity, 255, 255, 255);
+        this.scene.cameras.main.shake(180 * intensity, 0.012 * intensity);
     }
 
     hideResultText() {
