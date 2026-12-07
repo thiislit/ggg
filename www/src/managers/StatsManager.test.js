@@ -1,0 +1,88 @@
+jest.mock('./Storage.js', () => {
+    const data = {};
+    return {
+        Storage: {
+            data,
+            get: jest.fn(async (key, fallback) => (key in data ? data[key] : fallback)),
+            set: jest.fn(async (key, value) => {
+                data[key] = JSON.parse(JSON.stringify(value));
+            }),
+        },
+    };
+});
+
+const { Storage } = require('./Storage.js');
+const { StatsManager, ACHIEVEMENTS, favoriteChoice } = require('./StatsManager.js');
+
+beforeEach(async () => {
+    Object.keys(Storage.data).forEach((key) => delete Storage.data[key]);
+    await StatsManager.init();
+});
+
+describe('StatsManager', () => {
+    it('counts rounds, moves and wins per move', () => {
+        StatsManager.recordRound(0, 'WIN');
+        StatsManager.recordRound(0, 'LOSE');
+        StatsManager.recordRound(2, 'WIN');
+        StatsManager.recordRound(-1, 'LOSE'); // no eligió
+        const s = StatsManager.stats;
+        expect(s.rounds).toBe(4);
+        expect(s.roundWins).toBe(2);
+        expect(s.choices).toEqual([2, 0, 1]);
+        expect(s.choiceWins).toEqual([1, 0, 1]);
+        expect(favoriteChoice(s)).toBe(0);
+    });
+
+    it('counts matches by mode', () => {
+        StatsManager.recordMatch({ mode: 'online', isWin: true });
+        StatsManager.recordMatch({ mode: 'online', isWin: false });
+        StatsManager.recordMatch({ mode: 'quick', isWin: true, flawless: true });
+        const s = StatsManager.stats;
+        expect(s).toMatchObject({
+            matches: 3,
+            wins: 2,
+            onlineMatches: 2,
+            onlineWins: 1,
+            quickWins: 1,
+            flawless: 1,
+        });
+    });
+
+    it('keeps stats after reopening the game', async () => {
+        StatsManager.recordMatch({ mode: 'story', isWin: true });
+        await StatsManager.init();
+        expect(StatsManager.stats.storyWins).toBe(1);
+    });
+
+    it('unlocks achievements once and queues a notice for each', () => {
+        StatsManager.recordMatch({ mode: 'online', isWin: true, flawless: true });
+        const fresh = StatsManager.check({});
+        expect(fresh.map((a) => a.id)).toEqual(['first-win', 'flawless', 'online-win']);
+        expect(StatsManager.check({})).toEqual([]); // ya estaban
+        expect(StatsManager.takePending()).toHaveLength(3);
+        expect(StatsManager.takePending()).toHaveLength(0);
+    });
+
+    it('uses DataManager data for streak, story and photo achievements', () => {
+        const fresh = StatsManager.check({ bestStreak: 5, storyCompleted: true, hasPhoto: true });
+        expect(fresh.map((a) => a.id)).toEqual(['on-fire', 'hero', 'selfie']);
+    });
+
+    it('ALL-ROUNDER needs 5 round wins with every move', () => {
+        for (let i = 0; i < 5; i++) {
+            StatsManager.recordRound(0, 'WIN');
+            StatsManager.recordRound(1, 'WIN');
+        }
+        expect(StatsManager.check({}).some((a) => a.id === 'all-rounder')).toBe(false);
+        for (let i = 0; i < 5; i++) StatsManager.recordRound(2, 'WIN');
+        expect(StatsManager.check({}).some((a) => a.id === 'all-rounder')).toBe(true);
+    });
+
+    it('every achievement has a title, a description and a reachable target', () => {
+        ACHIEVEMENTS.forEach((a) => {
+            expect(a.title).toMatch(/^[A-Z0-9 -]+$/);
+            expect(a.desc.length).toBeGreaterThan(5);
+            expect(a.progress(StatsManager.stats, {})[1]).toBeGreaterThan(0);
+        });
+    });
+});

@@ -6,6 +6,8 @@ import { RetroButton } from '../ui/components/RetroButton.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { shareRoomCode } from '../managers/ShareManager.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
+import { showTip } from '../ui/components/TipBubble.js';
+import { TIPS } from '../managers/Onboarding.js';
 import {
     SupabaseOnlineChannel,
     getSupabaseClient,
@@ -128,6 +130,14 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.addButton(width / 2, height * 0.66, 'SHARE CODE', CONFIG.THEME.PRIMARY, () =>
             this.shareCode(code)
         );
+        const tip = showTip(this, {
+            id: TIPS.LOBBY_SHARE,
+            x: width / 2,
+            y: height * 0.66 + 120,
+            arrow: 'up',
+            text: 'SEND THE LINK: YOUR FRIEND\nJOINS YOUR ROOM WITH ONE TAP',
+        });
+        if (tip) this.track(tip);
         this.addButton(width / 2, height * 0.88, 'CANCEL', CONFIG.THEME.SECONDARY, () =>
             this.showMenu()
         );

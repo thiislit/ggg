@@ -13,6 +13,9 @@ import {
     labelStyleFor,
 } from '../ui/components/PixelFrame.js';
 import { CUSTOM_AVATAR_KEY } from '../managers/CustomAvatar.js';
+import { showTip } from '../ui/components/TipBubble.js';
+import { TIPS } from '../managers/Onboarding.js';
+import { checkAchievements } from '../ui/components/AchievementToast.js';
 
 export class ProfileScene extends Phaser.Scene {
     constructor() {
@@ -326,6 +329,17 @@ export class ProfileScene extends Phaser.Scene {
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => this.openPhoto());
         this.showAvatar(this.avatars[this.avatarIdx]);
+        if (!DataManager.getCustomPhoto()) {
+            this.time.delayedCall(900, () =>
+                showTip(this, {
+                    id: TIPS.PROFILE_PHOTO,
+                    x: centerX,
+                    y: currentY + 175,
+                    arrow: 'up',
+                    text: 'TAP > UNTIL "ADD PHOTO"\nTO USE YOUR OWN PHOTO\nAS A PIXEL-ART AVATAR',
+                })
+            );
+        }
 
         // --- SECCIÓN D: ESPECIE (TEXTO CON FLECHAS) ---
         currentY += 200;
@@ -529,6 +543,7 @@ export class ProfileScene extends Phaser.Scene {
                 this.avatarIdx = index;
             }
             this.showAvatar(this.avatars[this.avatarIdx]);
+            checkAchievements(this); // SELFIE STAR
         });
         this.scene.sleep();
     }

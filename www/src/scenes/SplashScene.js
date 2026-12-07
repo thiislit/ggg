@@ -7,6 +7,8 @@ import { CampaignManager } from '../managers/CampaignManager.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { getSafeInsets } from '../managers/ScreenFit.js';
 import { loadCustomAvatarTexture } from '../managers/CustomAvatar.js';
+import { Onboarding } from '../managers/Onboarding.js';
+import { StatsManager } from '../managers/StatsManager.js';
 import { readInviteCode } from '../managers/ShareManager.js';
 
 export class SplashScene extends Phaser.Scene {
@@ -104,6 +106,8 @@ export class SplashScene extends Phaser.Scene {
         await DataManager.init();
         // Foto propia del jugador (pixel art) lista antes de que alguna escena la dibuje
         await loadCustomAvatarTexture(this);
+        await Onboarding.init(); // consejos ya vistos y última versión abierta
+        await StatsManager.init(); // estadísticas y logros
 
         // Inicializar tema de colores antes de que nada se dibuje
         const savedBg = DataManager.getBgTheme();

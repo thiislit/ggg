@@ -1,4 +1,5 @@
 import { CONFIG } from '../data/config.js';
+import { flushAchievementToasts } from '../ui/components/AchievementToast.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { RematchHandshake } from '../managers/RematchHandshake.js';
 
@@ -17,6 +18,8 @@ export class GameOverScene extends Phaser.Scene {
         const isOnline = data.isOnline || false;
 
         const { width, height } = this.scale;
+        // Logros desbloqueados en la partida que acaba de terminar
+        this.time.delayedCall(700, () => flushAchievementToasts(this));
 
         // --- LÓGICA DE TEXTO Y COLOR ---
         let titleText = 'WINNER:';

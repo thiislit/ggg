@@ -14,6 +14,8 @@ import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { TutorialManager } from '../managers/TutorialManager.js'; // Import TutorialManager
 import { ChoiceControls } from '../ui/components/ChoiceControls.js';
 import { resolvePlayerAvatar } from '../managers/CustomAvatar.js';
+import { StatsManager } from '../managers/StatsManager.js';
+import { achievementContext } from '../ui/components/AchievementToast.js';
 import { GAME_STATE } from '../constants/game.js';
 import { GameStateManager } from '../managers/GameStateManager.js';
 import { OnlineVersusController } from './online/OnlineVersusController.js';
@@ -400,6 +402,7 @@ export class GameScene extends Phaser.Scene {
         this.setState(GAME_STATE.RESULT);
 
         const outcome = CombatManager.getRoundResult(p1, p2);
+        StatsManager.recordRound(p1, outcome.result); // estadísticas: jugada y resultado
 
         this.p1Health += outcome.playerHealthChange;
         this.p2Health += outcome.cpuHealthChange;
@@ -525,6 +528,15 @@ export class GameScene extends Phaser.Scene {
                 await DataManager.registerQuickPlayLoss();
             }
         }
+
+        // --- ESTADÍSTICAS Y LOGROS (el aviso sale en GAME OVER / menú) ---
+        const realOnline = Boolean(this.online?.isRealMatch);
+        StatsManager.recordMatch({
+            mode: realOnline ? 'online' : CampaignManager.isActive() ? 'story' : 'quick',
+            isWin: isPlayerWin,
+            flawless: isPlayerWin && this.p1Health >= 3,
+        });
+        StatsManager.check(achievementContext());
 
         this.tweens.add({
             targets: this.cameras.main,

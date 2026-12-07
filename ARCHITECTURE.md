@@ -59,6 +59,19 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 - **PHOTO SHARING** (`managers/PhotoShare.js`, con tests): intercambio **mutuo** del retrato pixel art en partidas online. Se activa en YOUR PHOTO (SHARE ONLINE) o en OPTIONS → ONLINE ⚙ (apagado por defecto). Solo se envía el retrato (~13 KB, nunca la foto original) y solo si es tu avatar; al recibir se valida (PNG ≤ 60 KB). La foto del rival es una textura temporal (`rival_photo`) que se borra al acabar la partida; 🙈/👁️ en la esquina superior izquierda del avatar del rival la oculta o la vuelve a mostrar (la foto se conserva mientras está oculta). Mensajes: `photo-status` { enabled, reply } y `photo` { data }.
 - Permisos iOS: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`. Android no necesita permisos (Photo Picker y cámara del sistema).
 
+## Estadísticas, logros y ayudas
+
+- `managers/StatsManager.js` (con tests): partidas, victorias por modo, rondas, jugadas por tipo, victorias perfectas, voces enviadas; 11 logros con progreso. Se guarda en el teléfono (`stats`, `achievements`). GameScene registra rondas (`showResults`) y partidas (`finishGame`).
+- Avisos dorados "ACHIEVEMENT UNLOCKED" (`ui/components/AchievementToast.js`): en GAME OVER, menú principal (tras WHAT'S NEW), perfil (foto) y al enviar una voz.
+- Pantalla **STATS** (`scenes/StatsScene.js`): se abre tocando el récord del menú principal (🏆 … ►).
+- `managers/Onboarding.js` (con tests): consejos de primera vez (`ui/components/TipBubble.js`: perfil → ADD PHOTO, sala → link de invitación, primera partida online → micrófono) y **WHAT'S NEW** (`data/WhatsNew.js`, `scenes/WhatsNewScene.js`) solo para quien actualiza (los jugadores nuevos no lo ven).
+- Al publicar una versión nueva: añadir su entrada al principio de `data/WhatsNew.js` y subir la versión con `npm version x.y.z --no-git-tag-version` (sincroniza web, Android e iOS).
+
+## Publicar en la web (Netlify)
+
+- Netlify publica **solo la rama `production`**. Los commits van a `master` (respaldo, sin gastar créditos).
+- Publicar = `git push origin master:production`.
+
 ## Online Versus
 
 Partidas 1 contra 1 entre dos dispositivos usando **Supabase Realtime** (sin tablas ni servidor propio).

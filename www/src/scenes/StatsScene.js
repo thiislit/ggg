@@ -1,0 +1,122 @@
+import { CONFIG } from '../data/config.js';
+import { ASSET_KEYS } from '../constants/AssetKeys.js';
+import { AudioManager } from '../managers/AudioManager.js';
+import { DataManager } from '../managers/DataManager.js';
+import {
+    StatsManager,
+    ACHIEVEMENTS,
+    CHOICE_NAMES,
+    favoriteChoice,
+} from '../managers/StatsManager.js';
+import { achievementContext } from '../ui/components/AchievementToast.js';
+import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
+
+const GOLD_STR = '#ffd700';
+
+/** Números de la parte de arriba (etiqueta, valor). */
+export function statRows(stats, bestStreak) {
+    const winRate = stats.matches ? Math.round((stats.wins / stats.matches) * 100) : 0;
+    const fav = favoriteChoice(stats);
+    return [
+        ['MATCHES', stats.matches],
+        ['WINS', stats.wins],
+        ['WIN RATE', `${winRate}%`],
+        ['BEST STREAK', bestStreak],
+        ['ONLINE WINS', stats.onlineWins],
+        ['ROUNDS WON', stats.roundWins],
+        ['FAVORITE MOVE', fav === -1 ? '-' : CHOICE_NAMES[fav]],
+        ['FLAWLESS WINS', stats.flawless],
+    ];
+}
+
+/**
+ * STATS: estadísticas del jugador y lista de logros (con su progreso).
+ * Se abre tocando el récord del menú principal.
+ */
+export class StatsScene extends Phaser.Scene {
+    constructor() {
+        super('StatsScene');
+    }
+
+    create() {
+        const { width, height } = this.scale;
+        const colors = CONFIG.THEME;
+        const font = (size, color = '#ffffff') => ({
+            fontFamily: CONFIG.FONTS.MAIN,
+            fontSize: size,
+            color,
+        });
+
+        this.add.rectangle(0, 0, width, height, colors.BG, 0.98).setOrigin(0).setInteractive();
+        this.add
+            .text(width / 2, height * 0.07, 'STATS', font('28px', colors.PRIMARY_STR))
+            .setOrigin(0.5);
+
+        // --- Números: 2 columnas x 4 filas dentro de una ventana ---
+        const rows = statRows(StatsManager.stats, DataManager.getBestStreak());
+        const gridTop = height * 0.13;
+        const rowH = height * 0.052;
+        addPixelFrame(
+            this,
+            PIXEL_SKIN.PANEL,
+            width / 2,
+            gridTop + rowH * 2 - 6,
+            width - 60,
+            rowH * 4 + 36,
+            colors.PRIMARY,
+            3
+        );
+        rows.forEach(([label, value], i) => {
+            const x = i % 2 === 0 ? width * 0.27 : width * 0.73;
+            const y = gridTop + Math.floor(i / 2) * rowH;
+            this.add.text(x, y, label, font('9px', '#999999')).setOrigin(0.5);
+            this.add.text(x, y + 20, String(value), font('16px')).setOrigin(0.5);
+        });
+
+        // --- Logros ---
+        const context = achievementContext();
+        StatsManager.check(context); // por si se cumplió alguno sin pasar por un aviso
+        this.add
+            .text(
+                width / 2,
+                height * 0.4,
+                `ACHIEVEMENTS ${StatsManager.unlockedCount()}/${ACHIEVEMENTS.length}`,
+                font('14px', GOLD_STR)
+            )
+            .setOrigin(0.5);
+
+        const listTop = height * 0.445;
+        const step = (height * 0.88 - listTop) / ACHIEVEMENTS.length;
+        ACHIEVEMENTS.forEach((achievement, i) => {
+            const y = listTop + i * step;
+            const done = StatsManager.isUnlocked(achievement.id);
+            const [current, target] = achievement.progress(StatsManager.stats, context);
+            this.add
+                .text(52, y, done ? '🏆' : '🔒', { fontSize: '22px', padding: { x: 4, y: 4 } })
+                .setOrigin(0.5)
+                .setAlpha(done ? 1 : 0.5);
+            this.add
+                .text(84, y - 9, achievement.title, font('12px', done ? GOLD_STR : '#bbbbbb'))
+                .setOrigin(0, 0.5);
+            this.add.text(84, y + 10, achievement.desc, font('9px', '#888888')).setOrigin(0, 0.5);
+            this.add
+                .text(
+                    width - 40,
+                    y,
+                    done ? 'DONE' : `${Math.min(current, target)}/${target}`,
+                    font('11px', done ? '#33ff66' : '#aaaaaa')
+                )
+                .setOrigin(1, 0.5);
+        });
+
+        this.add
+            .text(width / 2, height * 0.935, 'BACK', font('18px', colors.PRIMARY_STR))
+            .setOrigin(0.5)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => {
+                AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                this.scene.stop();
+            });
+        this.cameras.main.fadeIn(250, 0, 0, 0);
+    }
+}

@@ -24,6 +24,10 @@ import {
     VOICE_MAX_MS,
 } from '../../managers/VoiceClip.js';
 import { DataManager } from '../../managers/DataManager.js';
+import { showTip } from '../../ui/components/TipBubble.js';
+import { TIPS } from '../../managers/Onboarding.js';
+import { StatsManager } from '../../managers/StatsManager.js';
+import { checkAchievements } from '../../ui/components/AchievementToast.js';
 
 const RETURN_TO_LOBBY_MS = 3000;
 /** Tiempo que se espera a un rival desconectado antes de dar la partida por terminada. */
@@ -227,6 +231,18 @@ export class OnlineVersusController {
         });
         this.voiceButtons.render(this.voice.state);
 
+        // Primera partida online: enseñar dónde está el micrófono
+        scene.time.delayedCall(1500, () => {
+            if (this.destroyed) return;
+            showTip(scene, {
+                id: TIPS.MATCH_VOICE,
+                x: p1Avatar.x,
+                y: p1Avatar.y + 175,
+                arrow: 'up',
+                text: 'TAP THE MIC ON YOUR AVATAR\nTO SEND 5-SECOND VOICE\nMESSAGES TO YOUR RIVAL',
+            });
+        });
+
         // Si lo apaga/enciende en OPTIONS durante la partida
         const settings = scene.scene.get('SettingsScene');
         const syncSetting = () => this.voice?.setEnabled(DataManager.isVoiceChatOn());
@@ -262,8 +278,11 @@ export class OnlineVersusController {
             const clip = await this.recorder.record(VOICE_MAX_MS);
             if (this.destroyed) return;
             buttons.stopCountdown();
-            if (voice.finishRecording(clip)) buttons.speak('mine', clip.ms);
-            else buttons.hint('NOT SENT');
+            if (voice.finishRecording(clip)) {
+                buttons.speak('mine', clip.ms);
+                StatsManager.recordVoiceSent();
+                checkAchievements(this.scene);
+            } else buttons.hint('NOT SENT');
             // Al acabar la pausa el botón vuelve a estar listo
             this.scene.time.delayedCall(VOICE_COOLDOWN_MS + 50, () =>
                 this.voiceButtons?.render(this.voice.state)

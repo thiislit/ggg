@@ -10,6 +10,8 @@ import { EpilogueScene } from './scenes/EpilogueScene.js'; // Importar la nueva 
 import { OnlineLobbyScene } from './scenes/OnlineLobbyScene.js';
 import { VoiceSettingsScene } from './scenes/VoiceSettingsScene.js';
 import { PhotoScene } from './scenes/PhotoScene.js';
+import { WhatsNewScene } from './scenes/WhatsNewScene.js';
+import { StatsScene } from './scenes/StatsScene.js';
 import { MobileManager } from './managers/MobileManager.js'; // Import MobileManager
 import { GAME_WIDTH } from './constants/game.js';
 import { computeGameHeight } from './managers/ScreenFit.js';
@@ -39,6 +41,8 @@ const config = {
         SettingsScene,
         VoiceSettingsScene,
         PhotoScene,
+        WhatsNewScene,
+        StatsScene,
         EpilogueScene,
     ],
 };

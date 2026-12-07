@@ -5,6 +5,10 @@ import { CampaignManager } from '../managers/CampaignManager.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { APP_VERSION } from '../constants/version.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
+import { Onboarding } from '../managers/Onboarding.js';
+import { checkAchievements } from '../ui/components/AchievementToast.js';
+import { AudioManager } from '../managers/AudioManager.js';
+import { ASSET_KEYS } from '../constants/AssetKeys.js';
 
 export class MainMenuScene extends Phaser.Scene {
     constructor() {
@@ -190,6 +194,29 @@ export class MainMenuScene extends Phaser.Scene {
 
         recordContainer.add([this.recordFrame || this.recordBg, this.recordText]);
 
+        // El récord abre STATS (estadísticas y logros): trofeo + flecha que invita a tocar
+        const trophy = this.add
+            .text(-140, -1, '🏆', { fontSize: '24px', padding: { x: 4, y: 4 } })
+            .setOrigin(0.5);
+        const statsArrow = this.add
+            .text(185, 0, '►', {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: '16px',
+                color: CONFIG.THEME.PRIMARY_STR,
+            })
+            .setOrigin(0.5);
+        recordContainer.add([trophy, statsArrow]);
+        this.recordText.setX(14);
+        this.tweens.add({ targets: statsArrow, x: '+=8', duration: 450, yoyo: true, repeat: -1 });
+        recordContainer
+            .setSize(380, 70)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => {
+                AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                this.scene.launch('StatsScene');
+                this.scene.bringToTop('StatsScene');
+            });
+
         // --- VERSIÓN ---
         this.versionText = this.add
             .text(width - 30, aboveSafeBottom(this, height - 20), `v${APP_VERSION}`, {
@@ -201,6 +228,21 @@ export class MainMenuScene extends Phaser.Scene {
 
         // --- EFECTO DE ENTRADA PROFESIONAL ---
         this.cameras.main.fadeIn(500, 0, 0, 0);
+
+        // Jugador que actualizó el juego: enseñar las novedades una vez.
+        // Los logros pendientes (p. ej. historia completada) se avisan después, sin taparse.
+        const news = await Onboarding.takeWhatsNew(APP_VERSION, DataManager.hasSeenIntro());
+        if (news.length && this.sys.isActive()) {
+            this.time.delayedCall(600, () => {
+                this.scene.launch('WhatsNewScene', { entries: news });
+                this.scene.bringToTop('WhatsNewScene');
+                this.scene
+                    .get('WhatsNewScene')
+                    .events.once('shutdown', () => this.sys.isActive() && checkAchievements(this));
+            });
+        } else {
+            this.time.delayedCall(800, () => checkAchievements(this));
+        }
 
         // --- DEV CHEATS (ATAJOS DE TECLADO) ---
         this.input.keyboard.on('keydown-ONE', () => this.startDevCampaign(1));
