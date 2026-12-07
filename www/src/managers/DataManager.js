@@ -20,6 +20,7 @@ import { CONFIG } from '../data/config.js'; // Import CONFIG
  * @property {boolean} vibrate - Si la vibración está habilitada.
  * @property {boolean} bgDim - Si el fondo está atenuado.
  * @property {boolean} voiceChat - Mensajes de voz en Online Versus (apagado por defecto).
+ * @property {boolean} photoSharing - Ver/compartir fotos pixel art con el rival online (apagado por defecto).
  * @property {number} micGain - Ganancia del micrófono para la voz (0.1–2, 1 = normal).
  * @property {number} voiceVolume - Volumen al que se oye al rival (0–2, 1 = normal).
  * @property {boolean} isPlayerRight - Si el jugador está posicionado a la derecha.
@@ -54,6 +55,7 @@ const KEYS = {
     /** @type {string} */ CUSTOM_PHOTO: 'customPhoto',
     /** @type {string} */ PUBLIC_AVATAR: 'publicAvatar',
     /** @type {string} */ MIC_GAIN: 'micGain',
+    /** @type {string} */ PHOTO_SHARING: 'photoSharing',
     /** @type {string} */ VOICE_VOLUME: 'voiceVolume',
     /** @type {string} */ INTRO_SEEN: 'intro_seen',
     /** @type {string} */ TUTORIAL_SEEN: 'tutorial_seen',
@@ -92,6 +94,7 @@ export const DataManager = {
         voiceChat: false,
         micGain: 1,
         voiceVolume: 1,
+        photoSharing: false,
         isPlayerRight: false,
     },
 
@@ -146,6 +149,7 @@ export const DataManager = {
         // Al final: las pruebas simulan las lecturas en orden
         this.settings.voiceChat = await Storage.get(KEYS.VOICE_CHAT, false);
         this.customPhoto = await Storage.get(KEYS.CUSTOM_PHOTO, null);
+        this.settings.photoSharing = Boolean(await Storage.get(KEYS.PHOTO_SHARING, false));
         this.publicAvatar = await Storage.get(KEYS.PUBLIC_AVATAR, null);
         this.settings.micGain = clampVoiceLevel(await Storage.get(KEYS.MIC_GAIN, 1), 0.1);
         this.settings.voiceVolume = clampVoiceLevel(await Storage.get(KEYS.VOICE_VOLUME, 1), 0);
@@ -303,6 +307,11 @@ export const DataManager = {
     async setVoiceVolume(volume) {
         this.settings.voiceVolume = clampVoiceLevel(volume, 0);
         await Storage.set(KEYS.VOICE_VOLUME, this.settings.voiceVolume);
+    },
+    /** @param {boolean} enabled Compartir/ver fotos con el rival online */
+    async setPhotoSharing(enabled) {
+        this.settings.photoSharing = Boolean(enabled);
+        await Storage.set(KEYS.PHOTO_SHARING, this.settings.photoSharing);
     },
     async setVoiceChat(enabled) {
         this.settings.voiceChat = Boolean(enabled);
@@ -474,6 +483,15 @@ export const DataManager = {
     /** @returns {boolean} true si el jugador activó los mensajes de voz online. */
     isVoiceChatOn() {
         return Boolean(this.settings.voiceChat);
+    },
+    /** @returns {boolean} true si el jugador acepta compartir/ver fotos online. */
+    isPhotoSharingOn() {
+        return Boolean(this.settings.photoSharing);
+    },
+    /** Retrato pixel art que se puede enseñar al rival (solo si lo usa como avatar). */
+    getShareablePortrait() {
+        if (this.profile.avatar !== ASSET_KEYS.IMAGES.PLAYER_CUSTOM_PHOTO) return null;
+        return this.getCustomPhoto()?.portrait || null;
     },
     /** @returns {number} Ganancia del micrófono (1 = normal). */
     getMicGain() {

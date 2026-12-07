@@ -153,7 +153,27 @@ export class CombatParticipants {
                 .setOrigin(0.5);
         }
         container.add([background, avatar]);
+        // Para poder cambiar la imagen después (foto del rival online) y volver a la original
+        Object.assign(container, {
+            avatarImage: avatar,
+            avatarKey: key,
+            avatarInner: pixelFrame ? 40 : 20,
+            frameSize: frameWidth,
+        });
         return container;
+    }
+
+    /**
+     * Cambia la imagen de un avatar (p. ej. la foto pixel art del rival) ajustándola
+     * al marco. Sin `key` vuelve a la imagen original.
+     */
+    setAvatarTexture(container, key = container?.avatarKey) {
+        const image = container?.avatarImage;
+        if (!image?.active || !this.scene?.textures?.exists(key)) return false;
+        image.setTexture(key);
+        const size = container.frameSize - container.avatarInner;
+        image.setScale(Math.min(size / image.width, size / image.height));
+        return true;
     }
 
     /** Marco de avatar plano (sin WebGL). */

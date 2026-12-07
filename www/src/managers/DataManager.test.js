@@ -41,6 +41,7 @@ describe('DataManager', () => {
         voiceChat: false, // voz apagada por defecto (protección del jugador)
         micGain: 1,
         voiceVolume: 1,
+        photoSharing: false, // fotos online apagadas por defecto
         isPlayerRight: false,
     };
     const defaultSession = {

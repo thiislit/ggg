@@ -55,7 +55,8 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 - `managers/PhotoPicker.js`: en la app usa `@capacitor/camera` (`takePhoto` con cámara frontal / `chooseFromGallery`); en la web, `<input type="file">`.
 - `managers/PixelPortrait.js`: el filtro (recorte cuadrado → N×N promediado → saturación/contraste → paleta k-means → tramado Bayer → contorno → fondo de cuadrícula). Funciones puras con tests.
 - `managers/CustomAvatar.js`: textura `player_custom_photo` creada al arrancar (SplashScene) desde `DataManager.getCustomPhoto()` (retrato PNG ~8 KB + recorte JPEG 256 px ~30 KB, para cambiar de estilo sin repetir la foto).
-- **Privacidad:** la foto solo se guarda en el teléfono. En Online Versus se envía `DataManager.getPublicAvatar()` (el último avatar del juego elegido), nunca la foto.
+- **Privacidad:** la foto solo se guarda en el teléfono. En el perfil de la sala se envía `DataManager.getPublicAvatar()` (el último avatar del juego elegido), nunca la foto.
+- **PHOTO SHARING** (`managers/PhotoShare.js`, con tests): intercambio **mutuo** del retrato pixel art en partidas online. Se activa en YOUR PHOTO (SHARE ONLINE) o en OPTIONS → ONLINE ⚙ (apagado por defecto). Solo se envía el retrato (~13 KB, nunca la foto original) y solo si es tu avatar; al recibir se valida (PNG ≤ 60 KB). La foto del rival es una textura temporal (`rival_photo`) que se borra al acabar la partida; 🙈 en la esquina superior izquierda del avatar del rival la oculta. Mensajes: `photo-status` { enabled, reply } y `photo` { data }.
 - Permisos iOS: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`. Android no necesita permisos (Photo Picker y cámara del sistema).
 
 ## Online Versus
@@ -88,7 +89,7 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 - La música baja mientras se graba o suena una voz (`AudioManager.duckMusic`).
 - Panel **VOICE CHAT** (`scenes/VoiceSettingsScene.js`, se abre desde la fila VOICE CHAT de OPTIONS): encendido/apagado, **MIC LEVEL** (ganancia 0,1–2×), **TEST MIC** (graba 3 s con medidor de 10 bloques y lo reproduce) y **RIVAL VOLUME** (0–2×). Se guardan en `DataManager` (`micGain`, `voiceVolume`).
 - Permisos: `RECORD_AUDIO` (Android) y `NSMicrophoneUsageDescription` (iOS). El permiso se pide solo al activar la voz.
-- Al publicar: declarar en Play *Data safety* que se transmite audio (no se almacena) y mencionarlo en la política de privacidad.
+- Al publicar: declarar en Play *Data safety* que se transmite audio y fotos pixel art entre jugadores (no se almacenan) y mencionarlo en la política de privacidad; el silencio (voz) y 🙈 (foto) cubren el requisito de poder bloquear contenido de otros jugadores.
 
 **Tolerancia a fallos de red**
 

@@ -8,7 +8,12 @@ import { OnlineMatch } from '../../managers/OnlineMatch.js';
 import { EmojiReactions, REACTION_EMOJIS } from '../../ui/components/EmojiReactions.js';
 import { buildRivalOpponent } from '../../ui/components/CombatParticipants.js';
 import { DialogueBox } from '../../ui/components/DialogueBox.js';
-import { PIXEL_SKIN, addPixelFrame } from '../../ui/components/PixelFrame.js';
+import { PIXEL_SKIN, addPixelFrame, addPixelImage } from '../../ui/components/PixelFrame.js';
+import { PhotoShare } from '../../managers/PhotoShare.js';
+import { setTextureFromDataUrl } from '../../managers/CustomAvatar.js';
+
+/** Textura temporal con la foto pixel art del rival (solo dura la partida). */
+const RIVAL_PHOTO_KEY = 'rival_photo';
 import { VoiceButtons } from '../../ui/components/VoiceButtons.js';
 import { VoiceChat, VOICE_COOLDOWN_MS } from '../../managers/VoiceChat.js';
 import {
@@ -80,6 +85,8 @@ export class OnlineVersusController {
         this.unsubscribers = [];
         this.voice = null;
         this.voiceButtons = null;
+        this.photoShare = null;
+        this.hidePhotoButton = null;
         this.recorder = null;
     }
 
@@ -122,6 +129,7 @@ export class OnlineVersusController {
 
         if (this.isRealMatch) this.createSeriesBadge(width, isPlayerRight);
         if (this.isRealMatch) this.setupVoice();
+        if (this.isRealMatch) this.setupPhotoShare();
 
         if (this.isRealMatch) {
             this.match = new OnlineMatch(this.channel, {
@@ -282,6 +290,68 @@ export class OnlineVersusController {
         AudioManager.duckMusic(true);
         source.onended = () => AudioManager.duckMusic(false);
         this.voiceButtons?.speak('rival', clip.ms);
+    }
+
+    // --- FOTO DEL RIVAL ---
+
+    /** Intercambio mutuo de fotos pixel art (PHOTO SHARING en ambos). */
+    setupPhotoShare() {
+        const scene = this.scene;
+        if (!scene.ui?.elements?.p2Avatar) return;
+        this.photoShare = new PhotoShare(this.channel, {
+            enabled: DataManager.isPhotoSharingOn(),
+            getPortrait: () => DataManager.getShareablePortrait(),
+            onRivalPhoto: (data) => this.showRivalPhoto(data),
+        });
+        const settings = scene.scene.get('SettingsScene');
+        const sync = () => this.photoShare?.setEnabled(DataManager.isPhotoSharingOn());
+        settings?.events?.on('settings-closed', sync);
+        this.unsubscribers.push(() => settings?.events?.off('settings-closed', sync));
+    }
+
+    /** Pone la foto del rival en su marco (o vuelve a su avatar del juego con null). */
+    async showRivalPhoto(data) {
+        const scene = this.scene;
+        const container = scene.ui?.elements?.p2Avatar;
+        const participants = scene.ui?.participants;
+        if (!container || !participants) return;
+        // Volver primero a la imagen original: así se puede reemplazar la textura
+        participants.setAvatarTexture(container);
+        if (!data) {
+            this.hidePhotoButton?.setVisible(false);
+            if (scene.textures.exists(RIVAL_PHOTO_KEY)) scene.textures.remove(RIVAL_PHOTO_KEY);
+            return;
+        }
+        const ok = await setTextureFromDataUrl(scene, RIVAL_PHOTO_KEY, data);
+        if (!ok || this.destroyed || this.photoShare?.rivalPhoto !== data) return;
+        participants.setAvatarTexture(container, RIVAL_PHOTO_KEY);
+        this.getHidePhotoButton(container).setVisible(true);
+    }
+
+    /** 🙈 en la esquina superior izquierda del avatar del rival: ocultar su foto. */
+    getHidePhotoButton(container) {
+        if (this.hidePhotoButton) return this.hidePhotoButton;
+        const scene = this.scene;
+        const button = scene.add.container(-104, -104);
+        const bg =
+            addPixelImage(scene, PIXEL_SKIN.ROUND, 0, 0, 3, 0x666666) ||
+            scene.add.circle(0, 0, 36, 0x666666);
+        button.add([
+            bg,
+            scene.add
+                .text(0, -1, '🙈', { fontSize: '30px', padding: { x: 4, y: 4 } })
+                .setOrigin(0.5),
+        ]);
+        button.setSize(88, 88).setInteractive({ useHandCursor: true });
+        button.on('pointerdown', (pointer, x, y, event) => {
+            event?.stopPropagation?.();
+            AudioManager.playSFX(scene, ASSET_KEYS.AUDIO.SFX_BUTTON);
+            this.photoShare?.hideRivalPhoto();
+            this.voiceButtons?.hint('RIVAL PHOTO HIDDEN');
+        });
+        container.add(button);
+        this.hidePhotoButton = button;
+        return button;
     }
 
     // --- INTERNOS ---
@@ -485,5 +555,13 @@ export class OnlineVersusController {
         this.voice = null;
         this.voiceButtons?.destroy();
         this.voiceButtons = null;
+        this.photoShare?.destroy();
+        this.photoShare = null;
+        this.hidePhotoButton = null;
+        // La foto del rival no se guarda: se borra al acabar la partida
+        if (this.scene?.textures?.exists(RIVAL_PHOTO_KEY)) {
+            this.scene.ui?.participants?.setAvatarTexture(this.scene.ui.elements.p2Avatar);
+            this.scene.textures.remove(RIVAL_PHOTO_KEY);
+        }
     }
 }

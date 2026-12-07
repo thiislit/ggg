@@ -279,10 +279,10 @@ export class SettingsScene extends Phaser.Scene {
         });
         diffRow.add([this.diffLabel, dL, this.diffValue, dR]);
 
-        // 8b. Mensajes de voz: abre el panel VOICE CHAT (encendido, micrófono, prueba, volumen)
+        // 8b. ONLINE: abre el panel de voz (encendido, micrófono, prueba, volumen) y fotos
         const voiceY = startY + rowStep * 5;
         this.voiceLabel = this.add
-            .text(width / 2 - 140, voiceY, 'VOICE CHAT', {
+            .text(width / 2 - 140, voiceY, 'ONLINE', {
                 fontFamily: '"Press Start 2P"',
                 fontSize: '14px',
                 color: colors.PRIMARY_STR,
@@ -321,9 +321,9 @@ export class SettingsScene extends Phaser.Scene {
 
         const showVoice = () => {
             if (!this.voiceValue?.active) return;
-            const on = DataManager.isVoiceChatOn();
-            const color = on ? CONFIG.THEME.PRIMARY : 0x888888;
-            this.voiceValue.setText(on ? 'ON ⚙' : 'OFF ⚙').setColor(labelStyleFor(color).fill);
+            // Abre el panel ONLINE: voz (micrófono, volumen) y fotos
+            const color = CONFIG.THEME.PRIMARY;
+            this.voiceValue.setText('SETUP ⚙').setColor(labelStyleFor(color).fill);
             voiceFrame?.setTint(color);
             if (voiceFlat) {
                 voiceFlat.clear().fillStyle(color, 1);

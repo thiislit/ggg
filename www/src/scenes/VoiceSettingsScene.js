@@ -57,7 +57,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
             .setInteractive()
             .on('pointerdown', (p, x, y, event) => event?.stopPropagation());
 
-        text(width / 2, height * 0.1, 'VOICE CHAT', '28px');
+        text(width / 2, height * 0.1, 'ONLINE', '28px');
 
         // 1. Encendido / apagado
         this.add
@@ -112,8 +112,27 @@ export class VoiceSettingsScene extends Phaser.Scene {
             }
         );
 
-        // 5. Volver
-        text(width / 2, height * 0.88, 'BACK', '18px')
+        // 5. Fotos pixel art con el rival (mutuo, apagado por defecto)
+        this.add
+            .text(width / 2 - 140, height * 0.83, 'PHOTO SHARING', {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: '14px',
+                color: colors.PRIMARY_STR,
+            })
+            .setOrigin(0, 0.5);
+        new Switch(this, width / 2, height * 0.83, DataManager.isPhotoSharingOn(), (on) =>
+            DataManager.setPhotoSharing(on)
+        ).setX(width / 2 + 30);
+        text(
+            width / 2,
+            height * 0.865,
+            'SEE RIVAL PIXEL PHOTOS (BOTH MUST TURN IT ON)',
+            '9px',
+            '#888888'
+        );
+
+        // 6. Volver
+        text(width / 2, height * 0.92, 'BACK', '18px')
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', (p, x, y, event) => {
                 event?.stopPropagation();

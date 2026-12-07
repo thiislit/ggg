@@ -186,11 +186,28 @@ export class PhotoScene extends Phaser.Scene {
         );
         items.push(this.adjustBtn);
 
+        // Compartir con el rival online (mutuo, apagado por defecto)
+        const shareLabel = this.add
+            .text(width / 2 - 150, height * 0.705, 'SHARE ONLINE', {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: '12px',
+                color: colors.PRIMARY_STR,
+            })
+            .setOrigin(0, 0.5);
+        const shareSwitch = new Switch(
+            this,
+            width / 2,
+            height * 0.705,
+            DataManager.isPhotoSharingOn(),
+            (on) => DataManager.setPhotoSharing(on)
+        ).setX(width / 2 + 30);
+        items.push(shareLabel, shareSwitch);
+
         items.push(
             this.label(
                 width / 2,
-                height * 0.72,
-                'TIP: FACE CENTERED, PLAIN BACKGROUND\nONLY SAVED ON THIS PHONE',
+                height * 0.745,
+                'TIP: FACE CENTERED, PLAIN BACKGROUND\nRIVALS SEE IT ONLY IF BOTH SHARE',
                 '10px',
                 '#777777'
             )
