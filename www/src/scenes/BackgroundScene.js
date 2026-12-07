@@ -2,6 +2,7 @@ import { CONFIG } from '../data/config.js';
 import { DataManager } from '../managers/DataManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { createStarField } from '../ui/components/StarField.js';
+import { scheduleRockets, launchTakeoff, launchVoyage } from '../ui/components/Rocket.js';
 
 export class BackgroundScene extends Phaser.Scene {
     constructor() {
@@ -32,6 +33,11 @@ export class BackgroundScene extends Phaser.Scene {
 
         // Estrellas con profundidad y estrellas fugaces, detrás de todas las pantallas
         createStarField(this);
+
+        // Cohete que despega o viaja a un planeta, de vez en cuando
+        scheduleRockets(this);
+        this.launchTakeoff = () => launchTakeoff(this); // para pruebas
+        this.launchVoyage = () => launchVoyage(this);
 
         // Animaciones creadas globalmente en SplashScene
 
