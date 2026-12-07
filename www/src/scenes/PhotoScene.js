@@ -3,14 +3,19 @@ import { AudioManager } from '../managers/AudioManager.js';
 import { CONFIG } from '../data/config.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
+import { Slider } from '../ui/components/Slider.js';
+import { Switch } from '../ui/components/Switch.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { pickPhoto } from '../managers/PhotoPicker.js';
 import {
     PORTRAIT_STYLES,
+    PORTRAIT_LIMITS,
+    PORTRAIT_SIZE,
     DEFAULT_PORTRAIT_STYLE,
     cropSquare,
     loadImage,
-    renderPortrait,
+    renderPortraitCanvas,
+    resolvePortraitSettings,
 } from '../managers/PixelPortrait.js';
 import { CUSTOM_AVATAR_KEY, setTextureFromDataUrl } from '../managers/CustomAvatar.js';
 
@@ -19,11 +24,36 @@ const PREVIEW_SIZE = 320;
 /** Lado del recorte que se guarda (para cambiar de estilo sin repetir la foto). */
 const SOURCE_SIZE = 256;
 const STYLE_KEYS = Object.keys(PORTRAIT_STYLES);
+const CUSTOM = 'CUSTOM';
 const CONFIRM_COLOR = 0x22dd44;
+/** Espera tras mover un control antes de volver a pixelar (evita trabajo de más). */
+const PREVIEW_DELAY_MS = 70;
+
+/** Controles finos (ADJUST FILTER). */
+const SLIDERS = [
+    { key: 'detail', label: 'DETAIL', format: (v) => `${v} PX` },
+    { key: 'colors', label: 'COLORS', format: (v) => String(v) },
+    { key: 'saturation', label: 'SATURATION', format: (v) => `${Math.round(v * 100)}%` },
+    { key: 'contrast', label: 'CONTRAST', format: (v) => `${Math.round(v * 100)}%` },
+];
+
+/** Slider 0–1 ↔ valor real del control (con su paso). */
+export function sliderToValue(key, t) {
+    const { min, max, step } = PORTRAIT_LIMITS[key];
+    const value = min + Math.min(1, Math.max(0, t)) * (max - min);
+    return Math.round(Math.round(value / step) * step * 100) / 100;
+}
+export function valueToSlider(key, value) {
+    const { min, max } = PORTRAIT_LIMITS[key];
+    return (value - min) / (max - min);
+}
 
 /**
- * YOUR PHOTO: hacer una selfie o elegir una foto, verla convertida en pixel art,
- * elegir el estilo (RETRO / SNES / HD) y confirmarla como avatar.
+ * YOUR PHOTO: hacer una selfie o elegir una foto, verla convertida en pixel art y
+ * ajustarla:
+ * - Estilos rápidos RETRO / SNES / HD.
+ * - ADJUST FILTER: detalle, colores, saturación, contraste, tramado y contorno
+ *   (como la página de prueba). Al tocar un control el estilo pasa a CUSTOM.
  * La foto se queda en este teléfono; los rivales online ven tu avatar del juego.
  *
  * Se abre desde PlayerProfile (que se duerme mientras tanto) y al cerrar emite
@@ -39,26 +69,24 @@ export class PhotoScene extends Phaser.Scene {
         const colors = CONFIG.THEME;
         const saved = DataManager.getCustomPhoto();
         this.square = null;
-        this.portrait = null;
+        this.hasPortrait = false;
         this.busy = false;
-        this.styleKey =
-            saved?.style && PORTRAIT_STYLES[saved.style] ? saved.style : DEFAULT_PORTRAIT_STYLE;
+        this.previewTimer = null;
+        this.adjustItems = [];
 
-        const text = (x, y, value, size = '14px', color = colors.PRIMARY_STR) =>
-            this.add
-                .text(x, y, value, {
-                    fontFamily: CONFIG.FONTS.MAIN,
-                    fontSize: size,
-                    color,
-                    align: 'center',
-                    lineSpacing: 8,
-                })
-                .setOrigin(0.5);
+        // Ajustes: los guardados con la foto, o el estilo por defecto
+        if (saved?.settings) {
+            this.settings = resolvePortraitSettings(saved.settings);
+            this.styleKey = PORTRAIT_STYLES[saved.style] ? saved.style : CUSTOM;
+        } else {
+            this.styleKey = PORTRAIT_STYLES[saved?.style] ? saved.style : DEFAULT_PORTRAIT_STYLE;
+            this.settings = resolvePortraitSettings(this.styleKey);
+        }
 
         this.add.rectangle(0, 0, width, height, colors.BG, 0.98).setOrigin(0).setInteractive();
-        text(width / 2, height * 0.08, 'YOUR PHOTO', '26px');
+        this.label(width / 2, height * 0.08, 'YOUR PHOTO', '26px');
 
-        // Vista previa
+        // Vista previa: textura de canvas que se redibuja al instante
         const previewY = height * 0.27;
         addPixelFrame(
             this,
@@ -69,58 +97,105 @@ export class PhotoScene extends Phaser.Scene {
             PREVIEW_SIZE + 40,
             colors.PRIMARY
         );
-        this.preview = this.add.image(width / 2, previewY, '__DEFAULT').setVisible(false);
-        this.placeholder = text(
+        if (this.textures.exists(PREVIEW_KEY)) this.textures.remove(PREVIEW_KEY);
+        this.previewTexture = this.textures.createCanvas(PREVIEW_KEY, PORTRAIT_SIZE, PORTRAIT_SIZE);
+        this.preview = this.add
+            .image(width / 2, previewY, PREVIEW_KEY)
+            .setDisplaySize(PREVIEW_SIZE, PREVIEW_SIZE)
+            .setVisible(false);
+        this.placeholder = this.label(
             width / 2,
             previewY,
             'NO PHOTO YET\n\nTAKE A SELFIE\nOR PICK ONE',
             '14px',
             '#aaaaaa'
         );
-        this.status = text(width / 2, previewY + PREVIEW_SIZE / 2 + 44, '', '12px', '#ffffff');
+        this.status = this.label(
+            width / 2,
+            previewY + PREVIEW_SIZE / 2 + 40,
+            '',
+            '12px',
+            '#ffffff'
+        );
 
-        // Cámara / galería
-        const rowY = height * 0.5;
+        this.buildBasicView(width, height);
+        this.deleteText.setVisible(Boolean(saved));
+        this.showStyle();
+        this.refreshButtons();
+        if (saved) this.loadSaved(saved);
+        this.events.once('shutdown', () => clearTimeout(this.previewTimer));
+    }
+
+    label(x, y, value, size = '14px', color = CONFIG.THEME.PRIMARY_STR) {
+        return this.add
+            .text(x, y, value, {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: size,
+                color,
+                align: 'center',
+                lineSpacing: 8,
+            })
+            .setOrigin(0.5);
+    }
+
+    // --- VISTA BÁSICA: foto, estilo rápido, confirmar ---
+
+    buildBasicView(width, height) {
+        const colors = CONFIG.THEME;
+        const items = [];
         // Dos botones lado a lado (al 72 % de tamaño para que quepan)
-        new RetroButton(
-            this,
-            width / 2 - 168,
-            rowY,
-            'CAMERA',
-            colors.PRIMARY,
-            () => this.pick('camera'),
-            0.72
-        );
-        new RetroButton(
-            this,
-            width / 2 + 168,
-            rowY,
-            'GALLERY',
-            colors.PRIMARY,
-            () => this.pick('gallery'),
-            0.72
+        items.push(
+            new RetroButton(
+                this,
+                width / 2 - 168,
+                height * 0.46,
+                'CAMERA',
+                colors.PRIMARY,
+                () => this.pick('camera'),
+                0.72
+            ),
+            new RetroButton(
+                this,
+                width / 2 + 168,
+                height * 0.46,
+                'GALLERY',
+                colors.PRIMARY,
+                () => this.pick('gallery'),
+                0.72
+            )
         );
 
-        // Estilo
-        text(width / 2, height * 0.58, 'STYLE', '12px', '#888888');
-        this.styleText = text(width / 2, height * 0.62, '', '20px', '#ffffff');
-        const arrow = (x, dir, label) =>
-            text(x, height * 0.62, label, '26px', colors.ACCENT_STR)
+        items.push(this.label(width / 2, height * 0.53, 'STYLE', '12px', '#888888'));
+        this.styleText = this.label(width / 2, height * 0.565, '', '20px', '#ffffff');
+        const arrow = (x, dir, text) =>
+            this.label(x, height * 0.565, text, '26px', colors.ACCENT_STR)
                 .setInteractive({ useHandCursor: true })
                 .on('pointerdown', () => this.changeStyle(dir));
-        arrow(width / 2 - 150, -1, '<');
-        arrow(width / 2 + 150, 1, '>');
-        this.styleHint = text(width / 2, height * 0.66, '', '10px', '#888888');
+        items.push(this.styleText, arrow(width / 2 - 150, -1, '<'), arrow(width / 2 + 150, 1, '>'));
+        this.styleHint = this.label(width / 2, height * 0.6, '', '10px', '#888888');
+        items.push(this.styleHint);
 
-        text(
+        this.adjustBtn = new RetroButton(
+            this,
             width / 2,
-            height * 0.71,
-            'TIP: FACE CENTERED, PLAIN BACKGROUND\nONLY SAVED ON THIS PHONE',
-            '10px',
-            '#777777'
+            height * 0.655,
+            'ADJUST FILTER ⚙',
+            colors.SECONDARY,
+            () => this.openAdjust(),
+            0.8
+        );
+        items.push(this.adjustBtn);
+
+        items.push(
+            this.label(
+                width / 2,
+                height * 0.72,
+                'TIP: FACE CENTERED, PLAIN BACKGROUND\nONLY SAVED ON THIS PHONE',
+                '10px',
+                '#777777'
+            )
         );
 
-        // Confirmar / borrar / cancelar
         this.confirmBtn = new RetroButton(
             this,
             width / 2,
@@ -129,25 +204,135 @@ export class PhotoScene extends Phaser.Scene {
             CONFIRM_COLOR,
             () => this.confirm()
         );
-        this.deleteText = text(width * 0.25, height * 0.89, 'DELETE PHOTO', '12px', '#ff5555')
+        this.deleteText = this.label(width * 0.25, height * 0.89, 'DELETE PHOTO', '12px', '#ff5555')
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => this.deletePhoto());
-        text(width * 0.75, height * 0.89, 'CANCEL', '14px')
+        const cancel = this.label(width * 0.75, height * 0.89, 'CANCEL', '14px')
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => this.close());
+        items.push(this.confirmBtn, this.deleteText, cancel);
+        this.basicItems = items;
+    }
 
-        this.deleteText.setVisible(Boolean(saved));
+    // --- VISTA ADJUST FILTER: controles finos ---
+
+    openAdjust() {
+        if (!this.hasPortrait) {
+            this.status.setText('TAKE OR PICK A PHOTO FIRST');
+            return;
+        }
+        const { width, height } = this.scale;
+        this.basicItems.forEach((item) => item.setVisible(false));
+        const add = (item) => {
+            this.adjustItems.push(item);
+            return item;
+        };
+        add(this.label(width / 2, height * 0.45, 'ADJUST FILTER', '16px'));
+
+        SLIDERS.forEach(({ key, label, format }, i) => {
+            const y = height * (0.49 + i * 0.075);
+            add(
+                this.add
+                    .text(width / 2 - 150, y, label, {
+                        fontFamily: CONFIG.FONTS.MAIN,
+                        fontSize: '12px',
+                        color: CONFIG.THEME.PRIMARY_STR,
+                    })
+                    .setOrigin(0, 0.5)
+            );
+            const value = add(
+                this.add
+                    .text(width / 2 + 150, y, format(this.settings[key]), {
+                        fontFamily: CONFIG.FONTS.MAIN,
+                        fontSize: '12px',
+                        color: '#ffffff',
+                    })
+                    .setOrigin(1, 0.5)
+            );
+            add(
+                new Slider(
+                    this,
+                    width / 2,
+                    y + height * 0.032,
+                    300,
+                    valueToSlider(key, this.settings[key]),
+                    (t) => {
+                        const next = sliderToValue(key, t);
+                        if (next === this.settings[key]) return;
+                        this.settings[key] = next;
+                        value.setText(format(next));
+                        this.markCustom();
+                    }
+                )
+            );
+        });
+
+        [
+            { key: 'dither', label: 'DITHERING', y: 0.8 },
+            { key: 'outline', label: 'DARK OUTLINE', y: 0.85 },
+        ].forEach(({ key, label, y }) => {
+            add(
+                this.add
+                    .text(width / 2 - 150, height * y, label, {
+                        fontFamily: CONFIG.FONTS.MAIN,
+                        fontSize: '12px',
+                        color: CONFIG.THEME.PRIMARY_STR,
+                    })
+                    .setOrigin(0, 0.5)
+            );
+            add(
+                new Switch(this, width / 2, height * y, this.settings[key], (on) => {
+                    this.settings[key] = on;
+                    this.markCustom();
+                }).setX(width / 2 + 30)
+            );
+        });
+
+        add(
+            new RetroButton(
+                this,
+                width / 2,
+                height * 0.92,
+                'DONE',
+                CONFIRM_COLOR,
+                () => this.closeAdjust(),
+                0.8
+            )
+        );
+    }
+
+    closeAdjust() {
+        this.adjustItems.forEach((item) => item.destroy());
+        this.adjustItems = [];
+        this.basicItems.forEach((item) => item.setVisible(true));
+        this.deleteText.setVisible(Boolean(DataManager.getCustomPhoto()));
         this.showStyle();
         this.refreshButtons();
-        if (saved) this.loadSaved(saved);
     }
+
+    /** Un control cambió: el estilo pasa a CUSTOM y se repinta la vista previa. */
+    markCustom() {
+        this.styleKey = CUSTOM;
+        this.schedulePreview();
+    }
+
+    schedulePreview() {
+        clearTimeout(this.previewTimer);
+        this.previewTimer = setTimeout(
+            () => this.sys.isActive() && this.renderPreview(),
+            PREVIEW_DELAY_MS
+        );
+    }
+
+    // --- FOTO ---
 
     /** Foto ya guardada: se recupera su recorte para poder cambiar el estilo. */
     async loadSaved(saved) {
         try {
             const img = await loadImage(saved.source || saved.portrait);
+            if (!this.sys.isActive()) return;
             this.square = this.toSourceCanvas(img);
-            await this.renderPreview();
+            this.renderPreview();
         } catch (error) {
             console.warn('[Photo] could not load saved photo', error);
         }
@@ -167,7 +352,7 @@ export class PhotoScene extends Phaser.Scene {
             const img = await loadImage(src);
             if (src.startsWith('blob:')) URL.revokeObjectURL(src);
             this.square = this.toSourceCanvas(img);
-            await this.renderPreview();
+            this.renderPreview();
             this.status.setText('');
         } catch (error) {
             console.warn('[Photo] pick failed', error);
@@ -189,44 +374,60 @@ export class PhotoScene extends Phaser.Scene {
         return small;
     }
 
-    async renderPreview() {
+    /** Pixela con los ajustes actuales y lo dibuja en la vista previa (al instante). */
+    renderPreview() {
         if (!this.square) return;
-        this.portrait = renderPortrait(this.square, this.styleKey);
-        // Soltar la textura anterior antes de reemplazarla
-        this.preview.setVisible(false).setTexture('__DEFAULT');
-        const ok = await setTextureFromDataUrl(this, PREVIEW_KEY, this.portrait);
-        if (!ok || !this.sys.isActive()) return;
-        this.preview
-            .setTexture(PREVIEW_KEY)
-            .setDisplaySize(PREVIEW_SIZE, PREVIEW_SIZE)
-            .setVisible(true);
+        const portrait = renderPortraitCanvas(this.square, this.settings);
+        const ctx = this.previewTexture.getContext();
+        ctx.clearRect(0, 0, PORTRAIT_SIZE, PORTRAIT_SIZE);
+        ctx.drawImage(portrait, 0, 0);
+        this.previewTexture.refresh();
+        this.preview.setVisible(true);
         this.placeholder.setVisible(false);
+        this.hasPortrait = true;
         this.refreshButtons();
     }
 
     changeStyle(dir) {
         AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+        // Desde CUSTOM, las flechas vuelven al primero / último estilo rápido
         const index = STYLE_KEYS.indexOf(this.styleKey);
-        this.styleKey = STYLE_KEYS[(index + dir + STYLE_KEYS.length) % STYLE_KEYS.length];
+        const next =
+            index === -1
+                ? dir > 0
+                    ? 0
+                    : STYLE_KEYS.length - 1
+                : (index + dir + STYLE_KEYS.length) % STYLE_KEYS.length;
+        this.styleKey = STYLE_KEYS[next];
+        this.settings = resolvePortraitSettings(this.styleKey);
         this.showStyle();
         this.renderPreview();
     }
 
     showStyle() {
-        const style = PORTRAIT_STYLES[this.styleKey];
-        this.styleText.setText(style.label);
-        this.styleHint.setText(`${style.detail} PX · ${style.colors} COLORS`);
+        const s = this.settings;
+        this.styleText.setText(
+            this.styleKey === CUSTOM ? 'CUSTOM' : PORTRAIT_STYLES[this.styleKey].label
+        );
+        this.styleHint.setText(`${s.detail} PX · ${s.colors} COLORS`);
     }
 
     refreshButtons() {
-        this.confirmBtn.setAlpha(this.portrait ? 1 : 0.35);
+        this.confirmBtn?.setAlpha(this.hasPortrait ? 1 : 0.35);
+        this.adjustBtn?.setAlpha(this.hasPortrait ? 1 : 0.35);
     }
 
     async confirm() {
-        if (!this.portrait || !this.square) return;
+        if (!this.hasPortrait || !this.square) return;
+        const portrait = renderPortraitCanvas(this.square, this.settings).toDataURL('image/png');
         const source = this.square.toDataURL('image/jpeg', 0.85);
-        await DataManager.setCustomPhoto({ portrait: this.portrait, source, style: this.styleKey });
-        await setTextureFromDataUrl(this, CUSTOM_AVATAR_KEY, this.portrait);
+        await DataManager.setCustomPhoto({
+            portrait,
+            source,
+            style: this.styleKey,
+            settings: { ...this.settings },
+        });
+        await setTextureFromDataUrl(this, CUSTOM_AVATAR_KEY, portrait);
         await DataManager.setAvatar(CUSTOM_AVATAR_KEY);
         this.close();
     }
@@ -242,6 +443,7 @@ export class PhotoScene extends Phaser.Scene {
     }
 
     close() {
+        clearTimeout(this.previewTimer);
         this.preview?.setTexture('__DEFAULT');
         if (this.textures.exists(PREVIEW_KEY)) this.textures.remove(PREVIEW_KEY);
         this.events.emit('photo-closed');

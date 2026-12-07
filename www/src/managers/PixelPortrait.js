@@ -45,6 +45,41 @@ export const PORTRAIT_STYLES = {
 };
 export const DEFAULT_PORTRAIT_STYLE = 'SNES';
 
+/** Límites de los controles finos (ADJUST FILTER). */
+export const PORTRAIT_LIMITS = {
+    detail: { min: 24, max: 96, step: 8 },
+    colors: { min: 4, max: 32, step: 2 },
+    saturation: { min: 0, max: 2, step: 0.1 },
+    contrast: { min: 0.5, max: 2, step: 0.1 },
+};
+
+/**
+ * Ajustes del filtro a partir de un estilo (RETRO/SNES/HD) o de ajustes propios.
+ * Valores fuera de rango se recortan (protege de datos guardados raros).
+ * @param {string | object} styleOrSettings
+ */
+export function resolvePortraitSettings(styleOrSettings) {
+    const base =
+        typeof styleOrSettings === 'string'
+            ? PORTRAIT_STYLES[styleOrSettings] || PORTRAIT_STYLES[DEFAULT_PORTRAIT_STYLE]
+            : { ...PORTRAIT_STYLES[DEFAULT_PORTRAIT_STYLE], ...(styleOrSettings || {}) };
+    const fit = (key) => {
+        const { min, max, step } = PORTRAIT_LIMITS[key];
+        const value = Number(base[key]);
+        if (!Number.isFinite(value)) return PORTRAIT_STYLES[DEFAULT_PORTRAIT_STYLE][key];
+        const stepped = Math.round(Math.round(value / step) * step * 100) / 100; // sin decimales raros
+        return Math.min(max, Math.max(min, stepped));
+    };
+    return {
+        detail: fit('detail'),
+        colors: fit('colors'),
+        saturation: fit('saturation'),
+        contrast: fit('contrast'),
+        dither: Boolean(base.dither),
+        outline: Boolean(base.outline),
+    };
+}
+
 /** Tamaño final del retrato (cabe en el marco de avatar). */
 export const PORTRAIT_SIZE = 288;
 
@@ -255,12 +290,13 @@ function downscale(source, n) {
 }
 
 /**
- * Foto (ya recortada en cuadrado) → retrato pixel art listo para el juego, en PNG (data URL).
+ * Foto (ya recortada en cuadrado) → retrato pixel art listo para el juego (canvas).
  * @param {HTMLCanvasElement} square
- * @param {string} styleKey RETRO | SNES | HD (cualquier otro usa el estilo por defecto)
+ * @param {string | object} styleKey RETRO | SNES | HD, o ajustes propios { detail, colors, saturation, contrast, dither, outline }
+ * @returns {HTMLCanvasElement}
  */
-export function renderPortrait(square, styleKey = DEFAULT_PORTRAIT_STYLE) {
-    const style = PORTRAIT_STYLES[styleKey] || PORTRAIT_STYLES[DEFAULT_PORTRAIT_STYLE];
+export function renderPortraitCanvas(square, styleKey = DEFAULT_PORTRAIT_STYLE) {
+    const style = resolvePortraitSettings(styleKey);
     const { image } = pixelateImage(downscale(square, style.detail), style);
 
     const small = makeCanvas(style.detail);
@@ -287,7 +323,12 @@ export function renderPortrait(square, styleKey = DEFAULT_PORTRAIT_STYLE) {
     ctx.strokeStyle = '#000000';
     ctx.lineWidth = 6;
     ctx.strokeRect(pad, pad, PORTRAIT_SIZE - pad * 2, PORTRAIT_SIZE - pad * 2);
-    return out.toDataURL('image/png');
+    return out;
+}
+
+/** Igual que renderPortraitCanvas pero en PNG (data URL), para guardarlo. */
+export function renderPortrait(square, styleKey = DEFAULT_PORTRAIT_STYLE) {
+    return renderPortraitCanvas(square, styleKey).toDataURL('image/png');
 }
 
 /** Carga una imagen (data URL o URL de objeto). */

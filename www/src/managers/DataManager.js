@@ -95,7 +95,7 @@ export const DataManager = {
         isPlayerRight: false,
     },
 
-    /** Foto propia (solo en este teléfono). @type {{ portrait: string, source: string, style: string } | null} */
+    /** Foto propia (solo en este teléfono). @type {{ portrait: string, source: string, style: string, settings?: object } | null} */
     customPhoto: null,
     /** Último avatar del juego elegido (el que ven otros jugadores). @type {string | null} */
     publicAvatar: null,
@@ -203,14 +203,15 @@ export const DataManager = {
     },
     /**
      * Foto propia del jugador (solo en este teléfono).
-     * @returns {{ portrait: string, source: string, style: string } | null}
+     * @returns {{ portrait: string, source: string, style: string, settings?: object } | null}
      *   portrait: retrato pixel art (PNG data URL); source: recorte de la foto (JPEG pequeño,
-     *   para cambiar de estilo sin repetir la foto); style: RETRO | SNES | HD.
+     *   para cambiar de estilo sin repetir la foto); style: RETRO | SNES | HD | CUSTOM;
+     *   settings: ajustes del filtro (detail, colors, saturation, contrast, dither, outline).
      */
     getCustomPhoto() {
         return this.customPhoto?.portrait ? this.customPhoto : null;
     },
-    /** @param {{ portrait: string, source: string, style: string } | null} photo null = borrar */
+    /** @param {{ portrait: string, source: string, style: string, settings?: object } | null} photo null = borrar */
     async setCustomPhoto(photo) {
         this.customPhoto = photo;
         await Storage.set(KEYS.CUSTOM_PHOTO, photo);

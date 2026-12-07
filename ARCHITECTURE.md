@@ -51,7 +51,7 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 
 ## Foto de perfil (pixel art)
 
-- En PLAYER PROFILE, al final de los avatares: **📷 ADD PHOTO** → escena `PhotoScene` (CAMERA / GALLERY, estilo RETRO · SNES · HD, USE THIS PHOTO, DELETE PHOTO).
+- En PLAYER PROFILE, al final de los avatares: **📷 ADD PHOTO** → escena `PhotoScene` (CAMERA / GALLERY, estilo rápido RETRO · SNES · HD, **ADJUST FILTER** con DETAIL, COLORS, SATURATION, CONTRAST, DITHERING y DARK OUTLINE → estilo CUSTOM, USE THIS PHOTO, DELETE PHOTO). Los ajustes se guardan con la foto (`settings`).
 - `managers/PhotoPicker.js`: en la app usa `@capacitor/camera` (`takePhoto` con cámara frontal / `chooseFromGallery`); en la web, `<input type="file">`.
 - `managers/PixelPortrait.js`: el filtro (recorte cuadrado → N×N promediado → saturación/contraste → paleta k-means → tramado Bayer → contorno → fondo de cuadrícula). Funciones puras con tests.
 - `managers/CustomAvatar.js`: textura `player_custom_photo` creada al arrancar (SplashScene) desde `DataManager.getCustomPhoto()` (retrato PNG ~8 KB + recorte JPEG 256 px ~30 KB, para cambiar de estilo sin repetir la foto).

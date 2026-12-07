@@ -89,3 +89,25 @@ describe('PixelPortrait filter', () => {
         expect(image.data[1]).toBe(image.data[2]);
     });
 });
+
+describe('PixelPortrait settings (ADJUST FILTER)', () => {
+    const { resolvePortraitSettings, PORTRAIT_LIMITS } = require('./PixelPortrait.js');
+
+    it('turns a style name into its settings', () => {
+        expect(resolvePortraitSettings('RETRO')).toMatchObject({ detail: 32, colors: 8 });
+        expect(resolvePortraitSettings('SNES').saturation).toBe(1.2); // sin 1.2000000000000002
+    });
+
+    it('accepts custom settings and keeps them inside the limits', () => {
+        const s = resolvePortraitSettings({ detail: 500, colors: 1, saturation: -3, dither: 1 });
+        expect(s.detail).toBe(PORTRAIT_LIMITS.detail.max);
+        expect(s.colors).toBe(PORTRAIT_LIMITS.colors.min);
+        expect(s.saturation).toBe(0);
+        expect(s.dither).toBe(true);
+    });
+
+    it('falls back to the default for unknown or broken values', () => {
+        expect(resolvePortraitSettings('NOPE').detail).toBe(48);
+        expect(resolvePortraitSettings({ detail: 'abc' }).detail).toBe(48);
+    });
+});
