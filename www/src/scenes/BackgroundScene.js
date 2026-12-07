@@ -3,6 +3,7 @@ import { DataManager } from '../managers/DataManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { createStarField } from '../ui/components/StarField.js';
 import { scheduleRockets, launchTakeoff, launchVoyage } from '../ui/components/Rocket.js';
+import { scheduleUfos, launchUfoCruise, launchUfoAbduction } from '../ui/components/Ufo.js';
 
 export class BackgroundScene extends Phaser.Scene {
     constructor() {
@@ -38,6 +39,11 @@ export class BackgroundScene extends Phaser.Scene {
         scheduleRockets(this);
         this.launchTakeoff = () => launchTakeoff(this); // para pruebas
         this.launchVoyage = () => launchVoyage(this);
+
+        // Nave alienígena: pasea o abduce estrellas con su rayo, de vez en cuando
+        scheduleUfos(this);
+        this.launchUfoCruise = () => launchUfoCruise(this); // para pruebas
+        this.launchUfoAbduction = () => launchUfoAbduction(this);
 
         // Animaciones creadas globalmente en SplashScene
 
