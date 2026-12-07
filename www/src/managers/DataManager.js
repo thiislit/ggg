@@ -1,4 +1,5 @@
 import { Storage } from './Storage.js';
+import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { GAME_DATA } from '../data/GameData.js';
 import { CONFIG } from '../data/config.js'; // Import CONFIG
 
@@ -50,6 +51,8 @@ const KEYS = {
     /** @type {string} */ VIBRATE: 'vibrate',
     /** @type {string} */ BG_DIM: 'bgDim',
     /** @type {string} */ VOICE_CHAT: 'voiceChat',
+    /** @type {string} */ CUSTOM_PHOTO: 'customPhoto',
+    /** @type {string} */ PUBLIC_AVATAR: 'publicAvatar',
     /** @type {string} */ MIC_GAIN: 'micGain',
     /** @type {string} */ VOICE_VOLUME: 'voiceVolume',
     /** @type {string} */ INTRO_SEEN: 'intro_seen',
@@ -91,6 +94,11 @@ export const DataManager = {
         voiceVolume: 1,
         isPlayerRight: false,
     },
+
+    /** Foto propia (solo en este teléfono). @type {{ portrait: string, source: string, style: string } | null} */
+    customPhoto: null,
+    /** Último avatar del juego elegido (el que ven otros jugadores). @type {string | null} */
+    publicAvatar: null,
 
     /**
      * Almacena datos de sesión del juego en memoria.
@@ -137,6 +145,8 @@ export const DataManager = {
         this.session.storyCompleted = await Storage.get(KEYS.STORY_COMPLETED, false); // Cargar aquí
         // Al final: las pruebas simulan las lecturas en orden
         this.settings.voiceChat = await Storage.get(KEYS.VOICE_CHAT, false);
+        this.customPhoto = await Storage.get(KEYS.CUSTOM_PHOTO, null);
+        this.publicAvatar = await Storage.get(KEYS.PUBLIC_AVATAR, null);
         this.settings.micGain = clampVoiceLevel(await Storage.get(KEYS.MIC_GAIN, 1), 0.1);
         this.settings.voiceVolume = clampVoiceLevel(await Storage.get(KEYS.VOICE_VOLUME, 1), 0);
     },
@@ -185,6 +195,31 @@ export const DataManager = {
     async setAvatar(avatar) {
         this.profile.avatar = avatar;
         await Storage.set(KEYS.PLAYER_AVATAR, avatar);
+        // El último avatar DEL JUEGO elegido es el que ven los demás (la foto es privada)
+        if (avatar !== ASSET_KEYS.IMAGES.PLAYER_CUSTOM_PHOTO) {
+            this.publicAvatar = avatar;
+            await Storage.set(KEYS.PUBLIC_AVATAR, avatar);
+        }
+    },
+    /**
+     * Foto propia del jugador (solo en este teléfono).
+     * @returns {{ portrait: string, source: string, style: string } | null}
+     *   portrait: retrato pixel art (PNG data URL); source: recorte de la foto (JPEG pequeño,
+     *   para cambiar de estilo sin repetir la foto); style: RETRO | SNES | HD.
+     */
+    getCustomPhoto() {
+        return this.customPhoto?.portrait ? this.customPhoto : null;
+    },
+    /** @param {{ portrait: string, source: string, style: string } | null} photo null = borrar */
+    async setCustomPhoto(photo) {
+        this.customPhoto = photo;
+        await Storage.set(KEYS.CUSTOM_PHOTO, photo);
+    },
+    /** Avatar que pueden ver otros jugadores: nunca la foto propia. */
+    getPublicAvatar() {
+        const avatar = this.profile.avatar;
+        if (avatar && avatar !== ASSET_KEYS.IMAGES.PLAYER_CUSTOM_PHOTO) return avatar;
+        return this.publicAvatar || GAME_DATA.AVATARS.PLAYER_AVATAR_MICHAEL;
     },
     /**
      * Establece la mejor racha de victorias del jugador si la nueva puntuación es mayor.

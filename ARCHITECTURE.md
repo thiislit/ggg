@@ -49,6 +49,15 @@ __mocks__/                  Sustitutos para pruebas que no cargan Phaser real
 - Transiciones: `ui/PixelTransition.js` engancha un pixelado por escalones a `camera.fadeIn/fadeOut` (instalado en `main.js`), así ninguna escena tiene que cambiar.
 - Texto mínimo legible: 10–12 px (en un teléfono el juego se ve a ~55 % de su tamaño).
 
+## Foto de perfil (pixel art)
+
+- En PLAYER PROFILE, al final de los avatares: **📷 ADD PHOTO** → escena `PhotoScene` (CAMERA / GALLERY, estilo RETRO · SNES · HD, USE THIS PHOTO, DELETE PHOTO).
+- `managers/PhotoPicker.js`: en la app usa `@capacitor/camera` (`takePhoto` con cámara frontal / `chooseFromGallery`); en la web, `<input type="file">`.
+- `managers/PixelPortrait.js`: el filtro (recorte cuadrado → N×N promediado → saturación/contraste → paleta k-means → tramado Bayer → contorno → fondo de cuadrícula). Funciones puras con tests.
+- `managers/CustomAvatar.js`: textura `player_custom_photo` creada al arrancar (SplashScene) desde `DataManager.getCustomPhoto()` (retrato PNG ~8 KB + recorte JPEG 256 px ~30 KB, para cambiar de estilo sin repetir la foto).
+- **Privacidad:** la foto solo se guarda en el teléfono. En Online Versus se envía `DataManager.getPublicAvatar()` (el último avatar del juego elegido), nunca la foto.
+- Permisos iOS: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`. Android no necesita permisos (Photo Picker y cámara del sistema).
+
 ## Online Versus
 
 Partidas 1 contra 1 entre dos dispositivos usando **Supabase Realtime** (sin tablas ni servidor propio).

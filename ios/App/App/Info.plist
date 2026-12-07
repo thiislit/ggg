@@ -45,6 +45,12 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>RPS Retro uses the camera only if you take a selfie for your pixel-art profile picture. It stays on your device.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>RPS Retro lets you pick a photo for your pixel-art profile picture. It stays on your device.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>RPS Retro does not save photos to your library.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>RPS Retro uses the microphone only when you send a short voice message to your rival in Online Versus.</string>
 	<key>UIViewControllerBasedStatusBarAppearance</key>

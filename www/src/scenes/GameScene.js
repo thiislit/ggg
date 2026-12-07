@@ -13,6 +13,7 @@ import { LAYOUT } from '../data/Layout.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { TutorialManager } from '../managers/TutorialManager.js'; // Import TutorialManager
 import { ChoiceControls } from '../ui/components/ChoiceControls.js';
+import { resolvePlayerAvatar } from '../managers/CustomAvatar.js';
 import { GAME_STATE } from '../constants/game.js';
 import { GameStateManager } from '../managers/GameStateManager.js';
 import { OnlineVersusController } from './online/OnlineVersusController.js';
@@ -92,7 +93,7 @@ export class GameScene extends Phaser.Scene {
         this.playerName = DataManager.getName();
         this.playerSpecies = DataManager.getSpecies();
         this.playerPlanet = DataManager.getPlanet();
-        this.playerAvatar = DataManager.getAvatar();
+        this.playerAvatar = resolvePlayerAvatar(this);
 
         this.isPlayerRight = DataManager.isPlayerRight();
 

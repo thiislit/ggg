@@ -9,6 +9,7 @@ import { StoryScene } from './scenes/StoryScene.js';
 import { EpilogueScene } from './scenes/EpilogueScene.js'; // Importar la nueva escena
 import { OnlineLobbyScene } from './scenes/OnlineLobbyScene.js';
 import { VoiceSettingsScene } from './scenes/VoiceSettingsScene.js';
+import { PhotoScene } from './scenes/PhotoScene.js';
 import { MobileManager } from './managers/MobileManager.js'; // Import MobileManager
 import { GAME_WIDTH } from './constants/game.js';
 import { computeGameHeight } from './managers/ScreenFit.js';
@@ -37,6 +38,7 @@ const config = {
         GameOverScene,
         SettingsScene,
         VoiceSettingsScene,
+        PhotoScene,
         EpilogueScene,
     ],
 };

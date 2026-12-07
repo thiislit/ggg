@@ -6,7 +6,13 @@ import { RetroButton } from '../ui/components/RetroButton.js';
 import { ArrowSelector } from '../ui/components/ArrowSelector.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { belowSafeTop } from '../managers/ScreenFit.js';
-import { PIXEL_SKIN, addPixelFrame, labelStyleFor } from '../ui/components/PixelFrame.js';
+import {
+    PIXEL_SKIN,
+    addPixelFrame,
+    addPixelImage,
+    labelStyleFor,
+} from '../ui/components/PixelFrame.js';
+import { CUSTOM_AVATAR_KEY } from '../managers/CustomAvatar.js';
 
 export class ProfileScene extends Phaser.Scene {
     constructor() {
@@ -233,12 +239,18 @@ export class ProfileScene extends Phaser.Scene {
             allPlayerAvatars.unshift(A.PLAYER_AVATAR_ALIEN_1); // Añadir al principio
         }
 
+        // Al final: tu propia foto en pixel art (📷 ADD PHOTO si aún no hay)
+        allPlayerAvatars.push(CUSTOM_AVATAR_KEY);
         this.avatars = allPlayerAvatars;
         console.warn('Available avatars in ProfileScene:', this.avatars);
         let savedAvatar = DataManager.getAvatar();
         console.warn('Saved avatar:', savedAvatar);
 
         // Asegurarse de que el avatar guardado sea válido para la selección actual
+        // Foto elegida pero borrada: volver al último avatar del juego
+        if (savedAvatar === CUSTOM_AVATAR_KEY && !this.textures.exists(CUSTOM_AVATAR_KEY)) {
+            savedAvatar = DataManager.getPublicAvatar();
+        }
         let initialAvatarIndex = this.avatars.indexOf(savedAvatar);
         if (initialAvatarIndex === -1) {
             // Si el avatar guardado no está disponible (ej. alien-1 antes de completar historia)
@@ -275,8 +287,45 @@ export class ProfileScene extends Phaser.Scene {
         );
 
         this.avatarPreview = this.add
-            .image(centerX, currentY, this.avatars[this.avatarIdx])
-            .setScale(0.4);
+            .image(centerX, currentY, '__DEFAULT')
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => this.isPhotoSelected() && this.openPhoto());
+        // Sin foto todavía: invitación a añadirla
+        // (el emoji va aparte: la fuente pixel no tiene emojis)
+        this.photoPlaceholder = this.add.container(centerX, currentY, [
+            this.add
+                .text(0, -36, '📷', { fontSize: '48px', padding: { x: 6, y: 6 } })
+                .setOrigin(0.5),
+            this.add
+                .text(0, 40, 'ADD\nPHOTO', {
+                    fontFamily: '"Press Start 2P"',
+                    fontSize: '16px',
+                    color: colors.PRIMARY_STR,
+                    align: 'center',
+                    lineSpacing: 8,
+                })
+                .setOrigin(0.5),
+        ]);
+        this.photoPlaceholder
+            .setSize(180, 180)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => this.openPhoto());
+        // Con foto: botón 📷 en la esquina para cambiarla
+        this.photoBadge = this.add.container(centerX + 92, currentY - 92);
+        const badgeBg =
+            addPixelImage(this, PIXEL_SKIN.ROUND, 0, 0, 2, colors.PRIMARY) ||
+            this.add.circle(0, 0, 24, colors.PRIMARY);
+        this.photoBadge.add([
+            badgeBg,
+            this.add
+                .text(0, -1, '📷', { fontSize: '22px', padding: { x: 4, y: 4 } })
+                .setOrigin(0.5),
+        ]);
+        this.photoBadge
+            .setSize(64, 64)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => this.openPhoto());
+        this.showAvatar(this.avatars[this.avatarIdx]);
 
         // --- SECCIÓN D: ESPECIE (TEXTO CON FLECHAS) ---
         currentY += 200;
@@ -428,15 +477,60 @@ export class ProfileScene extends Phaser.Scene {
     updateAvatar(dir) {
         this.avatarIdx = (this.avatarIdx + dir + this.avatars.length) % this.avatars.length;
         const a = this.avatars[this.avatarIdx];
-        this.avatarPreview.setTexture(a);
-        DataManager.setAvatar(a);
+        this.showAvatar(a);
+        // "ADD PHOTO" sin foto no cambia tu avatar: solo invita a añadirla
+        if (a !== CUSTOM_AVATAR_KEY || this.textures.exists(CUSTOM_AVATAR_KEY)) {
+            DataManager.setAvatar(a);
+        }
+        const base = this.avatarBaseScale;
         this.tweens.add({
             targets: this.avatarPreview,
-            scale: 0.5,
+            scale: base * 1.25,
             duration: 100,
             yoyo: true,
-            onComplete: () => this.avatarPreview.setScale(0.4),
+            onComplete: () => this.avatarPreview.setScale(base),
         });
+    }
+
+    isPhotoSelected() {
+        return this.avatars[this.avatarIdx] === CUSTOM_AVATAR_KEY;
+    }
+
+    /** Muestra un avatar del juego, tu foto, o la invitación "ADD PHOTO". */
+    showAvatar(key) {
+        const isPhoto = key === CUSTOM_AVATAR_KEY;
+        const hasPhoto = this.textures.exists(CUSTOM_AVATAR_KEY);
+        this.photoPlaceholder.setVisible(isPhoto && !hasPhoto);
+        this.photoBadge.setVisible(isPhoto && hasPhoto);
+        this.avatarPreview.setVisible(!isPhoto || hasPhoto);
+        if (isPhoto && !hasPhoto) return;
+        this.avatarPreview.setTexture(key);
+        // Los avatares del juego miden 500 px (x0.4 = 200); la foto, 288 px
+        this.avatarBaseScale = isPhoto ? 184 / this.avatarPreview.width : 0.4;
+        this.avatarPreview.setScale(this.avatarBaseScale);
+    }
+
+    /** Abre YOUR PHOTO (cámara / galería / estilo) y al volver refresca el avatar. */
+    openPhoto() {
+        AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+        // Soltar la textura de la foto: el editor puede reemplazarla
+        this.avatarPreview.setTexture('__DEFAULT');
+        this.scene.launch('PhotoScene');
+        this.scene.bringToTop('PhotoScene');
+        this.scene.get('PhotoScene').events.once('photo-closed', () => {
+            const saved = DataManager.getAvatar();
+            const index = this.avatars.indexOf(saved);
+            if (saved === CUSTOM_AVATAR_KEY || index === -1) {
+                // Se guardó una foto: mostrarla. Se borró: volver al último avatar del juego.
+                const hasPhoto = this.textures.exists(CUSTOM_AVATAR_KEY);
+                const key = hasPhoto ? CUSTOM_AVATAR_KEY : DataManager.getPublicAvatar();
+                this.avatarIdx = Math.max(0, this.avatars.indexOf(key));
+            } else {
+                this.avatarIdx = index;
+            }
+            this.showAvatar(this.avatars[this.avatarIdx]);
+        });
+        this.scene.sleep();
     }
 
     updateSpecies(dir) {

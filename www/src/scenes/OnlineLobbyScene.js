@@ -327,7 +327,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
             roomCode: code,
             profile: createPlayerProfile({
                 name: DataManager.getName(),
-                avatar: DataManager.getAvatar(),
+                avatar: DataManager.getPublicAvatar(), // la foto propia nunca se envía
                 species: DataManager.getSpecies(),
                 planet: DataManager.getPlanet(),
             }),

@@ -3,6 +3,7 @@ import { DataManager } from '../../managers/DataManager.js';
 import { HeartBar } from './HeartBar.js';
 import { LAYOUT } from '../../data/Layout.js';
 import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
+import { resolvePlayerAvatar } from '../../managers/CustomAvatar.js';
 
 /** Planetas que puede elegir un jugador en su perfil. */
 export const PLAYER_PLANETS = {
@@ -107,7 +108,7 @@ export class CombatParticipants {
     }
 
     initAvatars(p1X, p2X, y) {
-        this.elements.p1Avatar = this.createAvatar(p1X, y, DataManager.getAvatar());
+        this.elements.p1Avatar = this.createAvatar(p1X, y, resolvePlayerAvatar(this.scene));
         this.elements.p2Avatar = this.createAvatar(p2X, y, this.enemy.avatar);
         [this.elements.p1Avatar, this.elements.p2Avatar].forEach((container, index) => {
             this.scene.tweens.add({

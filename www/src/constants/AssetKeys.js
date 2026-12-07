@@ -23,6 +23,8 @@ export const ASSET_KEYS = {
     },
     IMAGES: {
         UI_BUTTON: 'ui_button',
+        /** Foto propia del jugador convertida en pixel art (textura creada en tiempo de ejecución) */
+        PLAYER_CUSTOM_PHOTO: 'player_custom_photo',
         UI_BUTTON_DOWN: 'ui_button_down',
         UI_PANEL: 'ui_panel',
         UI_BORDER: 'ui_border',
