@@ -11,7 +11,8 @@ import {
 import { achievementContext } from '../ui/components/AchievementToast.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
-import { createStarField } from '../ui/components/StarField.js';
+import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
+import { ICON, addIcon } from '../ui/components/PixelIcons.js';
 
 const GOLD_STR = CONFIG.PALETTE.GOLD_STR;
 
@@ -54,7 +55,7 @@ export class StatsScene extends Phaser.Scene {
             .setOrigin(0)
             .setDepth(-100)
             .setInteractive();
-        createStarField(this);
+        createSpaceParallax(this, DataManager.getBgTheme()); // el espacio deslizándose, debajo de todo
         this.add
             .text(width / 2, height * 0.07, t('STATS_TITLE'), font('28px', colors.PRIMARY_STR))
             .setOrigin(0.5);
@@ -101,10 +102,7 @@ export class StatsScene extends Phaser.Scene {
             const y = listTop + i * step;
             const done = StatsManager.isUnlocked(achievement.id);
             const [current, target] = achievement.progress(StatsManager.stats, context);
-            this.add
-                .text(52, y, done ? '🏆' : '🔒', { fontSize: '22px', padding: { x: 4, y: 4 } })
-                .setOrigin(0.5)
-                .setAlpha(done ? 1 : 0.5);
+            addIcon(this, 52, y, done ? ICON.TROPHY : ICON.LOCK, 2).setAlpha(done ? 1 : 0.5);
             this.add
                 .text(
                     84,

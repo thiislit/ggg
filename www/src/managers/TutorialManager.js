@@ -1,6 +1,7 @@
 import { DataManager } from '../managers/DataManager.js';
 import { CONFIG } from '../data/config.js';
 import { t } from './I18n.js';
+import { ICON, addIcon } from '../ui/components/PixelIcons.js';
 
 export class TutorialManager {
     constructor(scene) {
@@ -50,9 +51,7 @@ export class TutorialManager {
             });
         });
         this.tutorialContainer.add([overlay, text, btn]);
-        const handEmoji = this.scene.add
-            .text(width / 2, height * 0.8, '👆', { fontSize: '60px' })
-            .setOrigin(0.5);
+        const handEmoji = addIcon(this.scene, width / 2, height * 0.8, ICON.POINTER, 4);
         this.tutorialContainer.add(handEmoji);
         this.scene.tweens.add({
             targets: handEmoji,

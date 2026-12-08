@@ -7,6 +7,7 @@ import { CUSTOM_AVATAR_KEY } from '../../managers/CustomAvatar.js';
 import { belowSafeTop } from '../../managers/ScreenFit.js';
 import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { t } from '../../managers/I18n.js';
+import { ICON, addIcon } from './PixelIcons.js';
 
 const GOLD = CONFIG.PALETTE.GOLD;
 const TOAST_DEPTH = 3000;
@@ -47,9 +48,7 @@ function showToast(scene, achievement) {
     const frame =
         addPixelFrame(scene, PIXEL_SKIN.PANEL, 0, 0, w, 104, GOLD, 3) ||
         scene.add.rectangle(0, 0, w, 104, 0x000000, 0.95).setStrokeStyle(4, GOLD);
-    const trophy = scene.add
-        .text(-w / 2 + 50, 0, '🏆', { fontSize: '40px', padding: { x: 6, y: 6 } })
-        .setOrigin(0.5);
+    const trophy = addIcon(scene, -w / 2 + 50, 0, ICON.TROPHY, 3);
     const header = scene.add
         .text(-w / 2 + 92, -16, t('ACHIEVEMENT_UNLOCKED'), {
             fontFamily: CONFIG.FONTS.MAIN,

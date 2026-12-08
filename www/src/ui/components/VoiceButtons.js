@@ -1,5 +1,6 @@
 import { CONFIG } from '../../data/config.js';
 import { PIXEL_SKIN, addPixelImage, paintPiece } from './PixelFrame.js';
+import { ICON, addIcon, iconKey } from './PixelIcons.js';
 
 /** Esquina superior derecha del marco del avatar (228 x 228, centrado en 0,0). */
 const CORNER = { x: 104, y: -104 };
@@ -14,9 +15,9 @@ const HINT_DEPTH = 2600;
 /**
  * Botones de voz pegados a la esquina de cada avatar (se mueven con él al cambiar
  * de lado), para que se sienta que los personajes se hablan:
- * - En TU avatar: el micrófono. Apagado 🔇 → tocar lo activa. Activado 🎙️ → tocar
+ * - En TU avatar: el micrófono. Apagado (altavoz tachado) → tocar lo activa. Activado (micro) → tocar
  *   graba hasta 5 s (cuenta atrás dentro del botón; tocar otra vez lo envía antes).
- * - En el avatar del RIVAL: su estado (🔇 apagado / 🔊 activado). Tocar lo silencia.
+ * - En el avatar del RIVAL: su estado (altavoz tachado = apagado / altavoz = activado). Tocar lo silencia.
  */
 export class VoiceButtons {
     /**
@@ -38,14 +39,13 @@ export class VoiceButtons {
         const container = scene.add.container(CORNER.x, CORNER.y);
         const pixel = addPixelImage(scene, PIXEL_SKIN.ROUND, 0, 0, BUTTON_PIXEL, OFF_COLOR);
         const background = pixel || scene.add.circle(0, 0, FLAT_RADIUS, OFF_COLOR);
-        const icon = scene.add
-            .text(0, -1, '🔇', {
-                fontFamily: 'sans-serif',
-                fontSize: '32px',
-                padding: { x: 4, y: 4 },
-            })
-            .setOrigin(0.5);
-        container.add([background, icon]);
+        const icon = addIcon(scene, 0, -1, ICON.SOUND_OFF, 3);
+        // Cuenta atrás al grabar (5, 4, 3...): ocupa el sitio del icono
+        const count = scene.add
+            .text(0, -1, '', { fontFamily: CONFIG.FONTS.MAIN, fontSize: '26px', color: '#ffffff' })
+            .setOrigin(0.5)
+            .setVisible(false);
+        container.add([background, icon, count]);
         // Zona táctil más grande que el botón (dedo)
         container.setSize(88, 88).setInteractive({ useHandCursor: true });
         container.on('pointerdown', (pointer, x, y, event) => {
@@ -54,7 +54,7 @@ export class VoiceButtons {
             onTap();
         });
         avatar?.add(container);
-        return { container, background, icon };
+        return { container, background, icon, count };
     }
 
     /** Pinta ambos botones según el estado de VoiceChat. */
@@ -62,18 +62,20 @@ export class VoiceButtons {
         if (!this.mine) return;
         const primary = CONFIG.THEME.primary;
         const mine = this.mine;
-        if (!state.enabled) this.paint(mine, OFF_COLOR, '🔇', 1);
-        else if (state.recording) this.paint(mine, REC_COLOR, mine.icon.text, 1);
-        else this.paint(mine, primary, '🎙️', state.canSend ? 1 : 0.5);
+        if (!state.enabled) this.paint(mine, OFF_COLOR, ICON.SOUND_OFF, 1);
+        else if (state.recording)
+            this.paint(mine, REC_COLOR, null, 1); // sigue la cuenta atrás
+        else this.paint(mine, primary, ICON.MIC, state.canSend ? 1 : 0.5);
 
-        if (!state.rivalEnabled) this.paint(this.theirs, OFF_COLOR, '🔇', 1);
-        else if (state.rivalMuted) this.paint(this.theirs, REC_COLOR, '🔇', 1);
-        else this.paint(this.theirs, primary, '🔊', 1);
+        if (!state.rivalEnabled) this.paint(this.theirs, OFF_COLOR, ICON.SOUND_OFF, 1);
+        else if (state.rivalMuted) this.paint(this.theirs, REC_COLOR, ICON.SOUND_OFF, 1);
+        else this.paint(this.theirs, primary, ICON.SOUND_ON, 1);
     }
 
+    /** @param {string | null} icon null = dejar el que hay */
     paint(button, color, icon, alpha) {
         paintPiece(button.background, color);
-        button.icon.setText(icon);
+        if (icon) button.icon.setTexture(iconKey(icon));
         button.container.setAlpha(alpha);
     }
 
@@ -82,11 +84,9 @@ export class VoiceButtons {
         this.stopCountdown();
         let remaining = Math.ceil(ms / 1000);
         const show = () => {
-            this.mine?.icon
-                .setText(String(remaining))
-                .setFontFamily(CONFIG.FONTS.MAIN)
-                .setFontSize(26)
-                .setColor('#ffffff');
+            if (!this.mine) return;
+            this.mine.icon.setVisible(false);
+            this.mine.count.setText(String(remaining)).setVisible(true);
         };
         show();
         this.scene.tweens.add({
@@ -112,7 +112,8 @@ export class VoiceButtons {
         if (!this.mine) return;
         this.scene.tweens.killTweensOf(this.mine.container);
         this.mine.container.setScale(1);
-        this.mine.icon.setFontFamily('sans-serif').setFontSize(32);
+        this.mine.count.setVisible(false);
+        this.mine.icon.setVisible(true);
     }
 
     /**

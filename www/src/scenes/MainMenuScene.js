@@ -12,6 +12,7 @@ import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { t, getLanguage } from '../managers/I18n.js';
 import { RoundStreak } from '../managers/RoundStreak.js';
 import { createMenuLogo } from '../ui/components/MenuLogo.js';
+import { ICON, addIcon, addIconButton } from '../ui/components/PixelIcons.js';
 
 export class MainMenuScene extends Phaser.Scene {
     constructor() {
@@ -106,18 +107,14 @@ export class MainMenuScene extends Phaser.Scene {
         );
 
         // 5. OPCIONES: engranaje abajo a la izquierda (como en el combate)
-        const gear = this.add
-            .text(24, aboveSafeBottom(this, height - 12), '⚙️', {
-                fontSize: '40px',
-                padding: { x: 10, y: 10 },
-            })
-            .setOrigin(0, 1)
-            .setInteractive({ useHandCursor: true })
-            .on('pointerdown', () => {
+        const gear = addIconButton(this, 54, aboveSafeBottom(this, height - 12) - 30, ICON.GEAR).on(
+            'pointerdown',
+            () => {
                 AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
                 this.tweens.add({ targets: gear, angle: gear.angle + 90, duration: 250 });
                 this.scene.launch('SettingsScene');
-            });
+            }
+        );
 
         // --- ESCUCHAR CIERRE DE OPCIONES ---
         const settingsScene = this.scene.get('SettingsScene');
@@ -206,9 +203,7 @@ export class MainMenuScene extends Phaser.Scene {
         recordContainer.add([this.recordFrame || this.recordBg, this.recordText]);
 
         // El récord abre STATS (estadísticas y logros): trofeo + flecha que invita a tocar
-        const trophy = this.add
-            .text(-140, -1, '🏆', { fontSize: '24px', padding: { x: 4, y: 4 } })
-            .setOrigin(0.5);
+        const trophy = addIcon(this, -140, -1, ICON.TROPHY, 2);
         const statsArrow = this.add
             .text(185, 0, '►', {
                 fontFamily: CONFIG.FONTS.MAIN,

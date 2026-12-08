@@ -23,6 +23,7 @@ import { GAME_STATE } from '../constants/game.js';
 import { GameStateManager } from '../managers/GameStateManager.js';
 import { OnlineVersusController } from './online/OnlineVersusController.js';
 import { t, tList } from '../managers/I18n.js';
+import { ICON } from '../ui/components/PixelIcons.js';
 
 export class GameScene extends Phaser.Scene {
     constructor() {
@@ -760,7 +761,7 @@ export class GameScene extends Phaser.Scene {
 
     updateMuteIcon() {
         if (this.ui.elements.muteBtn) {
-            this.ui.elements.muteBtn.setText(this.sound.mute ? '🔇' : '🔊');
+            this.ui.elements.muteBtn.setIcon(this.sound.mute ? ICON.SOUND_OFF : ICON.SOUND_ON);
         }
     }
 

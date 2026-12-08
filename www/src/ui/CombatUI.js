@@ -8,6 +8,7 @@ import { CombatTimer } from './components/CombatTimer.js';
 import { PIXEL_SKIN, BORDER_SLICE, addPixelFrame, addPixelImage } from './components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
 import { playClash, resetClash, CLASH_HIT_MS } from './components/ClashEffect.js';
+import { ICON, addIconButton } from './components/PixelIcons.js';
 
 /** Tamaño de píxel del marco de pantalla 16 bits (borde de 4 píxeles = 12 px). */
 const BORDER_PIXEL = 3;
@@ -120,11 +121,7 @@ export class CombatUI {
         const BTN_Y = height - LAYOUT.CONTROLS.BTN_Y_OFFSET;
 
         // Config
-        this.elements.configBtn = this.scene.add
-            .text(45, BTN_Y, '⚙️', { fontSize: '32px', padding: { x: 10, y: 10 } })
-            .setOrigin(0.5)
-            .setInteractive({ useHandCursor: true })
-            .setDepth(5000);
+        this.elements.configBtn = addIconButton(this.scene, 45, BTN_Y, ICON.GEAR).setDepth(5000);
 
         this.elements.configBtn.on('pointerdown', (pointer, localX, localY, event) => {
             if (event) event.stopPropagation();
@@ -142,21 +139,18 @@ export class CombatUI {
         });
 
         // Mute
-        this.elements.muteBtn = this.scene.add
-            .text(width - 45, BTN_Y, this.scene.sound.mute ? '🔇' : '🔊', {
-                fontFamily: 'Arial, "Segoe UI Emoji", "Apple Color Emoji"',
-                fontSize: '32px',
-                padding: { x: 10, y: 10 },
-            })
-            .setOrigin(0.5)
-            .setInteractive({ useHandCursor: true })
-            .setDepth(5000);
+        this.elements.muteBtn = addIconButton(
+            this.scene,
+            width - 45,
+            BTN_Y,
+            this.scene.sound.mute ? ICON.SOUND_OFF : ICON.SOUND_ON
+        ).setDepth(5000);
 
         this.elements.muteBtn.on('pointerdown', (pointer, localX, localY, event) => {
             if (event) event.stopPropagation();
             const nextState = !this.scene.sound.mute;
             this.scene.sound.mute = nextState;
-            this.elements.muteBtn.setText(nextState ? '🔇' : '🔊');
+            this.elements.muteBtn.setIcon(nextState ? ICON.SOUND_OFF : ICON.SOUND_ON);
             this.scene.tweens.add({
                 targets: this.elements.muteBtn,
                 scale: 1.4,
@@ -173,14 +167,13 @@ export class CombatUI {
             .setOrigin(0.5);
 
         // Switch
-        this.elements.switchBtn = this.scene.add
-            .text(width / 2, height - LAYOUT.CONTROLS.SWITCH_Y_OFFSET, '⇄', {
-                fontFamily: 'Arial, "Segoe UI Emoji", "Apple Color Emoji"',
-                fontSize: '40px',
-            })
-            .setOrigin(0.5)
-            .setInteractive({ useHandCursor: true })
-            .setDepth(5000);
+        this.elements.switchBtn = addIconButton(
+            this.scene,
+            width / 2,
+            height - LAYOUT.CONTROLS.SWITCH_Y_OFFSET,
+            ICON.SWAP,
+            { scale: 3, hit: 64 }
+        ).setDepth(5000);
 
         this.elements.switchBtn.on('pointerdown', (pointer, localX, localY, event) => {
             if (event) event.stopPropagation();
@@ -278,11 +271,9 @@ export class CombatUI {
         const els = this.elements;
         const { width, height } = this.scene.scale;
 
-        [els.p1NameTxt, els.p2NameTxt, els.timeText1, els.timeText2, els.configBtn].forEach(
-            (el) => {
-                if (el) el.setFill(theme.PRIMARY_STR);
-            }
-        );
+        [els.p1NameTxt, els.p2NameTxt, els.timeText1, els.timeText2].forEach((el) => {
+            if (el) el.setFill(theme.PRIMARY_STR);
+        });
 
         this.drawGrid();
         this.updateMainMargins(width, height);

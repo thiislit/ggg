@@ -20,7 +20,7 @@ import {
 import { CUSTOM_AVATAR_KEY, setTextureFromDataUrl } from '../managers/CustomAvatar.js';
 import { t } from '../managers/I18n.js';
 import { pixelText } from '../ui/components/PixelText.js';
-import { createStarField } from '../ui/components/StarField.js';
+import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
 
 const PREVIEW_KEY = 'player_custom_photo_preview';
 const PREVIEW_SIZE = 320;
@@ -91,7 +91,7 @@ export class PhotoScene extends Phaser.Scene {
             .setOrigin(0)
             .setDepth(-100)
             .setInteractive();
-        createStarField(this);
+        createSpaceParallax(this, DataManager.getBgTheme()); // el espacio deslizándose, debajo de todo
         this.label(width / 2, height * 0.08, t('PH_TITLE'), '26px');
 
         // Vista previa: textura de canvas que se redibuja al instante

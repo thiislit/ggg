@@ -8,7 +8,7 @@ import { Switch } from '../ui/components/Switch.js';
 import { Slider } from '../ui/components/Slider.js';
 import { PIXEL_SKIN, addPixelFrame, labelStyleFor } from '../ui/components/PixelFrame.js';
 import { t, tValue, getLanguage, LANGUAGES } from '../managers/I18n.js';
-import { createStarField } from '../ui/components/StarField.js';
+import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
 
 export class SettingsScene extends Phaser.Scene {
     constructor() {
@@ -30,7 +30,7 @@ export class SettingsScene extends Phaser.Scene {
             .setOrigin(0)
             .setDepth(-100)
             .setInteractive();
-        createStarField(this);
+        this.space = createSpaceParallax(this, currentBgId); // el espacio deslizándose, debajo de todo
         this.bg.on('pointerdown', (pointer, localX, localY, event) => event.stopPropagation());
         this.bg.on('pointerup', (pointer, localX, localY, event) => event.stopPropagation());
 
@@ -205,6 +205,7 @@ export class SettingsScene extends Phaser.Scene {
                 this.scene.get('BackgroundScene')
             );
             if (bgScene && bgScene.changeBackground) bgScene.changeBackground(theme.id);
+            this.space.setTheme(theme.id);
             this.refreshUIColors();
             this.tweens.add({
                 targets: this.themeValue,

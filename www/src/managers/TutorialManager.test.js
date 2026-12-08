@@ -90,7 +90,9 @@ describe('TutorialManager', () => {
                 rectangle: jest.fn(() => mockRectangle),
                 text: jest.fn(() => mockText),
                 graphics: jest.fn(() => mockGraphics),
+                image: jest.fn(() => ({ setScale: jest.fn().mockReturnThis() })),
             },
+            textures: { exists: jest.fn(() => true) }, // iconos pixel ya creados
             tweens: {
                 add: jest.fn(),
             },
@@ -174,7 +176,7 @@ describe('TutorialManager', () => {
 
             expect(mockScene.add.container).toHaveBeenCalledTimes(2);
             expect(mockScene.add.rectangle).toHaveBeenCalledTimes(2); // overlay and button rect
-            expect(mockScene.add.text).toHaveBeenCalledTimes(3); // main text, button text, hand emoji
+            expect(mockScene.add.text).toHaveBeenCalledTimes(2); // main text, button text
             expect(mockScene.add.rectangle).toHaveBeenCalledWith(
                 0,
                 0,
@@ -196,13 +198,12 @@ BEFORE TIME RUNS OUT!`,
                 'GOT IT!',
                 expect.any(Object)
             );
-            expect(mockScene.add.text).toHaveBeenCalledWith(
+            expect(mockScene.add.image).toHaveBeenCalledWith(
                 expect.any(Number),
                 expect.any(Number),
-                '👆',
-                expect.any(Object)
-            );
-            expect(mockScene.tweens.add).toHaveBeenCalledTimes(1); // hand emoji animation
+                'icon_pointer'
+            ); // mano pixel que señala
+            expect(mockScene.tweens.add).toHaveBeenCalledTimes(1); // hand animation
         });
 
         it('should destroy tutorialContainer and set tutorial seen to true when button is clicked', async () => {

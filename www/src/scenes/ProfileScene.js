@@ -17,7 +17,8 @@ import { showTip } from '../ui/components/TipBubble.js';
 import { TIPS } from '../managers/Onboarding.js';
 import { checkAchievements } from '../ui/components/AchievementToast.js';
 import { t, tValue } from '../managers/I18n.js';
-import { createStarField } from '../ui/components/StarField.js';
+import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
+import { ICON, addIcon } from '../ui/components/PixelIcons.js';
 
 export class ProfileScene extends Phaser.Scene {
     constructor() {
@@ -34,7 +35,7 @@ export class ProfileScene extends Phaser.Scene {
 
         // 1. Fondo sólido
         this.add.rectangle(0, 0, width, height, colors.BG, 1).setOrigin(0).setDepth(-100);
-        createStarField(this); // estrellas encima del fondo, debajo de todo lo demás
+        createSpaceParallax(this, DataManager.getBgTheme()); // el espacio deslizándose, debajo de todo
 
         // 2. Título Superior
         const titleText = this.fromStory ? t('PROFILE_TITLE_NEW') : t('PROFILE_TITLE');
@@ -294,9 +295,7 @@ export class ProfileScene extends Phaser.Scene {
         // Sin foto todavía: invitación a añadirla
         // (el emoji va aparte: la fuente pixel no tiene emojis)
         this.photoPlaceholder = this.add.container(centerX, currentY, [
-            this.add
-                .text(0, -36, '📷', { fontSize: '48px', padding: { x: 6, y: 6 } })
-                .setOrigin(0.5),
+            addIcon(this, 0, -36, ICON.CAMERA, 4),
             this.add
                 .text(0, 40, t('ADD_PHOTO'), {
                     fontFamily: CONFIG.FONTS.MAIN,
@@ -316,12 +315,7 @@ export class ProfileScene extends Phaser.Scene {
         const badgeBg =
             addPixelImage(this, PIXEL_SKIN.ROUND, 0, 0, 2, colors.PRIMARY) ||
             this.add.circle(0, 0, 24, colors.PRIMARY);
-        this.photoBadge.add([
-            badgeBg,
-            this.add
-                .text(0, -1, '📷', { fontSize: '22px', padding: { x: 4, y: 4 } })
-                .setOrigin(0.5),
-        ]);
+        this.photoBadge.add([badgeBg, addIcon(this, 0, -1, ICON.CAMERA, 2)]);
         this.photoBadge
             .setSize(64, 64)
             .setInteractive({ useHandCursor: true })

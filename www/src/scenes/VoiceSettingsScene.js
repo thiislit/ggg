@@ -8,7 +8,7 @@ import { RetroButton } from '../ui/components/RetroButton.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
 import { pixelText } from '../ui/components/PixelText.js';
-import { createStarField } from '../ui/components/StarField.js';
+import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
 import {
     VoiceRecorder,
     canRecordVoice,
@@ -63,7 +63,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
             .setDepth(-100)
             .setInteractive()
             .on('pointerdown', (p, x, y, event) => event?.stopPropagation());
-        createStarField(this);
+        createSpaceParallax(this, DataManager.getBgTheme()); // el espacio deslizándose, debajo de todo
 
         text(width / 2, height * 0.1, t('ONLINE'), '28px');
 
