@@ -171,6 +171,10 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 
 `ui/components/OptionRow.js` (with tests): every row of OPTIONS and the ONLINE panel shares the same layout and theme colors. `SwitchRow` (label + ON/OFF), `SelectorRow` (label + ‹ value ›, with optional fixed colors per option) and the base `OptionRow` for custom controls (the ONLINE button). `refreshColors()` on each row recolors it after a theme change.
 
+## Screen effects and LESS MOTION
+
+`managers/Motion.js` (with tests): use `shakeCamera(camera, ms, intensity)` and `flashCamera(camera, ms)` instead of `camera.shake` / `camera.flash`. With the LESS MOTION option on (`DataManager.isReducedMotion()`) they do nothing, and `playHyperspaceJump` (`ui/components/HyperspaceJump.js`) is skipped. On the first launch the option follows the system's `prefers-reduced-motion`.
+
 ## Priority areas to refactor
 
 - `CombatUI.js`: extract the selection, result and life panels as components.

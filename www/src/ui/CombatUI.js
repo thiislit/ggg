@@ -9,6 +9,7 @@ import { PIXEL_SKIN, BORDER_SLICE, addPixelFrame, addPixelImage } from './compon
 import { t } from '../managers/I18n.js';
 import { playClash, resetClash, CLASH_HIT_MS } from './components/ClashEffect.js';
 import { ICON, addIconButton } from './components/PixelIcons.js';
+import { shakeCamera, flashCamera } from '../managers/Motion.js';
 
 /** Pixel size of the 16-bit screen frame (4-pixel border = 12 px). */
 const BORDER_PIXEL = 3;
@@ -470,8 +471,8 @@ export class CombatUI {
 
     /** Short flash + shake at the moment of the clash. */
     playImpactEffect(intensity) {
-        this.scene.cameras.main.flash(120 * intensity, 255, 255, 255);
-        this.scene.cameras.main.shake(180 * intensity, 0.012 * intensity);
+        flashCamera(this.scene.cameras.main, 120 * intensity);
+        shakeCamera(this.scene.cameras.main, 180 * intensity, 0.012 * intensity);
     }
 
     hideResultText() {

@@ -1,5 +1,6 @@
 import { CONFIG } from '../data/config.js';
 import { AudioManager } from './AudioManager.js';
+import { shakeCamera, flashCamera } from './Motion.js';
 
 export class FatalityManager {
     constructor(scene) {
@@ -18,8 +19,8 @@ export class FatalityManager {
     playRockFatality(target, attacker, isPlayerWin, onComplete) {
         // --- ROCK SMASH ---
         AudioManager.playSFX(this.scene, 'fatality_rock');
-        this.scene.cameras.main.shake(4000, 0.05);
-        this.scene.cameras.main.flash(500, 255, 255, 255);
+        shakeCamera(this.scene.cameras.main, 4000, 0.05);
+        flashCamera(this.scene.cameras.main, 500);
 
         attacker.setDepth(100);
         this.scene.tweens.add({
@@ -79,7 +80,7 @@ export class FatalityManager {
             alpha: { from: 1, to: 0 },
             duration: 2000,
             onStart: () => {
-                this.scene.cameras.main.shake(2000, 0.02);
+                shakeCamera(this.scene.cameras.main, 2000, 0.02);
             },
             onComplete: () => {
                 slash.destroy();

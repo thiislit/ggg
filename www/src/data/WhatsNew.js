@@ -4,6 +4,16 @@
  */
 export const WHATS_NEW = [
     {
+        version: '1.3.0',
+        items: [
+            'NEW VIEW: A PIXEL-ART UNIVERSE SLIDES BY ON EVERY SCREEN',
+            'HYPERSPACE JUMP AT THE START OF EVERY MATCH',
+            'WATCH OUT FOR ROCKETS AND UFOS IN THE BACKGROUND',
+            'THE WHOLE GAME IN ENGLISH OR SPANISH (OPTIONS > LANGUAGE)',
+            'NEW OPTION: LESS MOTION (NO SHAKES OR FLASHES)',
+        ],
+    },
+    {
         version: '1.2.0',
         items: [
             'VOICE MESSAGES IN ONLINE MATCHES: TAP THE MIC ON YOUR AVATAR',

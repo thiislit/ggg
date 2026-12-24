@@ -96,7 +96,7 @@ export class SettingsScene extends Phaser.Scene {
 
         // --- SETTINGS ROWS ---
         const startY = height * 0.45;
-        const rowStep = height * 0.064; // 7 rows: sound, vibration, background, theme, difficulty, online, language
+        const rowStep = height * 0.056; // 8 rows: sound, vibration, motion, background, theme, difficulty, online, language
         const rowY = (i) => startY + rowStep * i;
 
         const muteRow = new SwitchRow(this, {
@@ -119,8 +119,15 @@ export class SettingsScene extends Phaser.Scene {
             },
         });
 
-        const dimRow = new SwitchRow(this, {
+        const motionRow = new SwitchRow(this, {
             y: rowY(2),
+            label: t('REDUCE_MOTION'),
+            value: DataManager.isReducedMotion(),
+            onChange: (on) => DataManager.setReducedMotion(on),
+        });
+
+        const dimRow = new SwitchRow(this, {
+            y: rowY(3),
             label: t('BG_DIM'),
             value: DataManager.isBgDim(),
             onChange: (on) => {
@@ -136,7 +143,7 @@ export class SettingsScene extends Phaser.Scene {
         ];
         const themeIndex = themes.findIndex((theme) => theme.value === currentBgId);
         const themeRow = new SelectorRow(this, {
-            y: rowY(3),
+            y: rowY(4),
             label: t('BG_THEME'),
             options: themes,
             index: themeIndex === -1 ? 1 : themeIndex,
@@ -156,18 +163,18 @@ export class SettingsScene extends Phaser.Scene {
         }));
         const diffIndex = difficulties.findIndex((d) => d.value === DataManager.getDifficulty());
         const diffRow = new SelectorRow(this, {
-            y: rowY(4),
+            y: rowY(5),
             label: t('DIFFICULTY'),
             options: difficulties,
             index: diffIndex === -1 ? 1 : diffIndex,
             onChange: ({ value }) => DataManager.setDifficulty(value),
         });
 
-        const onlineRow = this.createOnlineRow(rowY(5));
+        const onlineRow = this.createOnlineRow(rowY(6));
 
         // Language: ‹ ENGLISH ›. When changed, OPTIONS is redrawn in the new language
         const langRow = new SelectorRow(this, {
-            y: rowY(6),
+            y: rowY(7),
             label: t('LANGUAGE'),
             options: LANGUAGES.map((language) => ({ value: language.code, text: language.name })),
             index: LANGUAGES.findIndex((language) => language.code === getLanguage()),
@@ -178,7 +185,7 @@ export class SettingsScene extends Phaser.Scene {
             },
         });
 
-        this.rows = [muteRow, vibrateRow, dimRow, themeRow, diffRow, onlineRow, langRow];
+        this.rows = [muteRow, vibrateRow, motionRow, dimRow, themeRow, diffRow, onlineRow, langRow];
 
         // BACK button
         this.closeBtn = this.add

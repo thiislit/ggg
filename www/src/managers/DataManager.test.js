@@ -38,6 +38,7 @@ describe('DataManager', () => {
         isMuted: false,
         vibrate: true,
         bgDim: false,
+        reducedMotion: false,
         voiceChat: false, // voice off by default (player protection)
         micGain: 1,
         voiceVolume: 1,
@@ -97,6 +98,7 @@ describe('DataManager', () => {
                 .mockResolvedValueOnce(true) // isMuted
                 .mockResolvedValueOnce(false) // vibrate
                 .mockResolvedValueOnce(true) // bgDim
+                .mockResolvedValueOnce(true) // reducedMotion
                 .mockResolvedValueOnce(true); // isPlayerRight
 
             await DataManager.init();
@@ -106,6 +108,7 @@ describe('DataManager', () => {
             expect(DataManager.settings.isMuted).toBe(true);
             expect(DataManager.settings.vibrate).toBe(false);
             expect(DataManager.settings.bgDim).toBe(true);
+            expect(DataManager.settings.reducedMotion).toBe(true);
             expect(DataManager.settings.isPlayerRight).toBe(true);
         });
 
@@ -121,6 +124,7 @@ describe('DataManager', () => {
                 .mockResolvedValueOnce(defaultSettings.isMuted)
                 .mockResolvedValueOnce(defaultSettings.vibrate)
                 .mockResolvedValueOnce(defaultSettings.bgDim)
+                .mockResolvedValueOnce(false) // reducedMotion
                 .mockResolvedValueOnce(defaultSettings.isPlayerRight)
                 .mockResolvedValueOnce(5) // currentStreak
                 .mockResolvedValueOnce(true) // introSeen

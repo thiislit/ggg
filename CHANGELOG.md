@@ -7,6 +7,8 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
 ### Added
 - Spaceship-window background: 4 parallax pixel-art layers (nebulas, stars, planets, asteroids) drawn in code, on every screen and in sync between them.
 - Pixel-art UI icons (gear, speaker, microphone, trophy, lock, camera, switch sides, tutorial hand) instead of system emojis.
@@ -15,6 +17,7 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 - iOS permission prompts (camera, photos, microphone) in English and Spanish.
 - Browser tests for the first launch (language, story intro, profile, menu) and the whole Story mode up to the epilogue.
 - Hyperspace jump at the start of every match: the space background speeds up, the stars stretch into streaks and a flash marks the arrival.
+- LESS MOTION option (OPTIONS): turns off camera shakes, white flashes and the hyperspace jump. On the first launch it follows the system's "reduce motion" setting.
 
 ### Changed
 - The game switches language completely: the default player name ("PLAYER 1" / "JUGADOR 1") and the credits are translated too, and counts use the singular for 1 ("1 WIN IN A ROW", "RECORD: 1 WIN").
@@ -75,7 +78,8 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 ### Added
 - First complete version: Story mode with Captain Robert and Zorg (3 sectors and epilogue), Quick Play against CPU opponents, profiles, fatalities, dialogues and settings.
 
-[Unreleased]: https://github.com/thiislit/ggg/compare/b6f91a4...HEAD
+[Unreleased]: https://github.com/thiislit/ggg/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/thiislit/ggg/compare/b6f91a4...v1.3.0
 [1.2.0]: https://github.com/thiislit/ggg/compare/28244e1...b6f91a4
 [1.1.0]: https://github.com/thiislit/ggg/compare/1710aba...28244e1
 [1.0.0]: https://github.com/thiislit/ggg/commit/1710aba

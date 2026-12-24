@@ -7,6 +7,7 @@ import {
     DEFAULT_PLAYER_NAME,
 } from './I18n.js';
 import { GAME_DATA } from '../data/GameData.js';
+import { systemPrefersReducedMotion } from './Motion.js';
 import { CONFIG } from '../data/config.js'; // Import CONFIG
 
 /**
@@ -25,6 +26,7 @@ import { CONFIG } from '../data/config.js'; // Import CONFIG
  * @property {boolean} isMuted - Whether audio is muted.
  * @property {boolean} vibrate - Whether vibration is enabled.
  * @property {boolean} bgDim - Whether the background is dimmed.
+ * @property {boolean} reducedMotion - Skip camera shakes, flashes and the hyperspace jump.
  * @property {boolean} voiceChat - Voice messages in Online Versus (off by default).
  * @property {string | null} language - Chosen language ('EN' | 'ES'); null = not chosen yet (first launch).
  * @property {boolean} photoSharing - See/share pixel art photos with the online rival (off by default).
@@ -58,6 +60,7 @@ const KEYS = {
     /** @type {string} */ IS_MUTED: 'isMuted',
     /** @type {string} */ VIBRATE: 'vibrate',
     /** @type {string} */ BG_DIM: 'bgDim',
+    /** @type {string} */ REDUCED_MOTION: 'reducedMotion',
     /** @type {string} */ VOICE_CHAT: 'voiceChat',
     /** @type {string} */ CUSTOM_PHOTO: 'customPhoto',
     /** @type {string} */ PUBLIC_AVATAR: 'publicAvatar',
@@ -99,6 +102,7 @@ export const DataManager = {
         isMuted: false,
         vibrate: true,
         bgDim: false,
+        reducedMotion: false,
         voiceChat: false,
         micGain: 1,
         voiceVolume: 1,
@@ -148,6 +152,11 @@ export const DataManager = {
         this.settings.isMuted = await Storage.get(KEYS.IS_MUTED, false);
         this.settings.vibrate = await Storage.get(KEYS.VIBRATE, true);
         this.settings.bgDim = await Storage.get(KEYS.BG_DIM, false);
+        // Until the player chooses, follow the system's "reduce motion" setting
+        this.settings.reducedMotion = await Storage.get(
+            KEYS.REDUCED_MOTION,
+            systemPrefersReducedMotion()
+        );
         this.settings.isPlayerRight = await Storage.get('isPlayerRight', false); // Original key
 
         // Load session data
@@ -303,6 +312,15 @@ export const DataManager = {
     async setBgDim(enabled) {
         this.settings.bgDim = enabled;
         await Storage.set(KEYS.BG_DIM, enabled);
+    },
+    /**
+     * Turns REDUCE MOTION on or off and saves it.
+     * @param {boolean} enabled
+     * @returns {Promise<void>}
+     */
+    async setReducedMotion(enabled) {
+        this.settings.reducedMotion = enabled;
+        await Storage.set(KEYS.REDUCED_MOTION, enabled);
     },
     /**
      * Turns online voice messages on or off and saves it.
@@ -506,6 +524,10 @@ export const DataManager = {
      */
     isBgDim() {
         return this.settings.bgDim;
+    },
+    /** @returns {boolean} true if camera shakes, flashes and the hyperspace jump are skipped. */
+    isReducedMotion() {
+        return Boolean(this.settings.reducedMotion);
     },
     /** @returns {boolean} true if the player turned on online voice messages. */
     isVoiceChatOn() {

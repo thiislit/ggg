@@ -1,5 +1,6 @@
 import { voyage } from './SpaceParallax.js';
 import { playUfoWarp } from '../../managers/UfoSound.js';
+import { isMotionReduced } from '../../managers/Motion.js';
 
 /** Total length of the jump. */
 export const JUMP_MS = 1100;
@@ -35,6 +36,7 @@ export function jumpIntensity(elapsed) {
  * @param {{ flashScene?: Phaser.Scene }} [options] scene whose camera flashes (the one on top)
  */
 export function playHyperspaceJump(scene, { flashScene = scene } = {}) {
+    if (isMotionReduced()) return; // REDUCE MOTION: arrive without the jump
     const { width, height } = scene.scale;
     const rnd = new Phaser.Math.RandomDataGenerator([String(Date.now())]);
     const streaks = Array.from({ length: STREAKS }, () => ({

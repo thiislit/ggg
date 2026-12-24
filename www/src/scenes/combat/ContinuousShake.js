@@ -1,3 +1,5 @@
+import { shakeCamera } from '../../managers/Motion.js';
+
 /** Length of each camera shake (ms); it repeats with no gap. */
 const SHAKE_MS = 300;
 /** Shake strength (fraction of the screen). */
@@ -22,7 +24,7 @@ export class ContinuousShake {
         if (this.event) return;
         this.event = this.scene.time.addEvent({
             delay: SHAKE_MS,
-            callback: () => this.scene.cameras.main.shake(SHAKE_MS, SHAKE_INTENSITY),
+            callback: () => shakeCamera(this.scene.cameras.main, SHAKE_MS, SHAKE_INTENSITY),
             loop: true,
         });
     }
