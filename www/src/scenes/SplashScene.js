@@ -337,7 +337,7 @@ export class SplashScene extends Phaser.Scene {
                     this.time.delayedCall(100, () => this.buildScene());
                 },
                 inactive: () => {
-                    console.warn('Fuente inactiva. Iniciando fallback.');
+                    console.warn('Font inactive. Starting fallback.');
                     this.buildScene();
                 },
                 timeout: 2000,
@@ -349,20 +349,23 @@ export class SplashScene extends Phaser.Scene {
         const container = this.add.container(x, y);
         const radius = 160;
         const fontSize = '48px';
-        const color = CONFIG.COLORS.TEXT_MAIN;
+        // White letters: the color cycle tints them (a tint can only darken a color),
+        // and the dark outline keeps them readable over the moving space background
+        const color = '#ffffff';
 
-        // --- PIXEL-ART CONCENTRIC RINGS (crisp) ---
+        // --- DARK DISC + CONCENTRIC RINGS (crisp, solid opacities to avoid blur) ---
         const rings = this.add.graphics();
+        rings.fillStyle(0x000000, 0.45);
+        rings.fillCircle(0, 0, radius + 44);
 
-        // We draw solid rings with fixed opacities to avoid blur
-        rings.lineStyle(8, 0x000000, 0.5);
-        rings.strokeCircle(0, 0, radius + 20);
+        rings.lineStyle(8, 0xffffff, 0.18);
+        rings.strokeCircle(0, 0, radius + 44);
 
-        rings.lineStyle(4, 0x000000, 0.3);
-        rings.strokeCircle(0, 0, radius + 40);
-
-        rings.lineStyle(2, 0x000000, 0.15);
+        rings.lineStyle(4, 0xffffff, 0.1);
         rings.strokeCircle(0, 0, radius + 60);
+
+        rings.lineStyle(2, 0xffffff, 0.06);
+        rings.strokeCircle(0, 0, radius + 74);
 
         container.add(rings);
 
@@ -393,6 +396,8 @@ export class SplashScene extends Phaser.Scene {
                         fontFamily: CONFIG.FONTS.MAIN,
                         fontSize: fontSize,
                         color: color,
+                        stroke: '#14101e',
+                        strokeThickness: 8,
                     })
                     .setOrigin(0.5)
                     .setRotation(finalAngleRad + Math.PI / 2)

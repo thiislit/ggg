@@ -336,7 +336,7 @@ export function loadImage(src) {
     return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error('No se pudo leer la foto'));
+        img.onerror = () => reject(new Error('Could not read the photo'));
         img.src = src;
     });
 }

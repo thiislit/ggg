@@ -14,11 +14,14 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 - Privacy policy in English and Spanish, opened in the player's language.
 - iOS permission prompts (camera, photos, microphone) in English and Spanish.
 - Browser tests for the first launch (language, story intro, profile, menu) and the whole Story mode up to the epilogue.
+- Hyperspace jump at the start of every match: the space background speeds up, the stars stretch into streaks and a flash marks the arrival.
 
 ### Changed
 - The game switches language completely: the default player name ("PLAYER 1" / "JUGADOR 1") and the credits are translated too, and counts use the singular for 1 ("1 WIN IN A ROW", "RECORD: 1 WIN").
 - Capacitor 8.6.3 → 8.7.2; `npm audit` reports no production vulnerabilities.
 - Code, comments, tests and docs are in English; player-facing text lives only in `data/i18n/`.
+- The title ring on the splash screen sits on a dark disc with outlined letters, so it stays readable over the moving background.
+- The achievements list in Statistics sits in a dark window, like the numbers above it.
 - GameScene split into focused modules (MatchSetup, MatchEnd, combat layout, dialogues, shake) and a shared OptionRow component for the settings rows.
 
 ### Fixed

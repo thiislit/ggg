@@ -25,6 +25,7 @@ import { setupOfflineMatch } from '../managers/MatchSetup.js';
 import { recordMatchEnd } from '../managers/MatchEnd.js';
 import { CombatDialogues } from './combat/CombatDialogues.js';
 import { ContinuousShake } from './combat/ContinuousShake.js';
+import { playHyperspaceJump } from '../ui/components/HyperspaceJump.js';
 import { fighterColumns, aiIndicatorAnchor, animateSideSwitch } from './combat/CombatLayout.js';
 
 /** Sound of each move: 0 rock, 1 paper, 2 scissors. */
@@ -131,6 +132,11 @@ export class GameScene extends Phaser.Scene {
         this.buildGame();
         this.applyTheme();
         this.setState(GAME_STATE.IDLE); // wait for the player to press PLAY
+        // Arrival at the battle sector: hyperspace jump behind the combat screen,
+        // once the fade-in is over (the fade would hide it)
+        this.cameras.main.once('camerafadeincomplete', () =>
+            playHyperspaceJump(this.scene.get('BackgroundScene') ?? this, { flashScene: this })
+        );
         this.cameras.main.fadeIn(500, 0, 0, 0);
         this.showNextButton(t('PLAY'));
 

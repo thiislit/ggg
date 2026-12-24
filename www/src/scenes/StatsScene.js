@@ -98,6 +98,27 @@ export class StatsScene extends Phaser.Scene {
 
         const listTop = height * 0.445;
         const step = (height * 0.88 - listTop) / ACHIEVEMENTS.length;
+
+        // Dark window behind the list, like the numbers above (readable over the moving space)
+        const listBottom = listTop + (ACHIEVEMENTS.length - 1) * step;
+        const panelH = listBottom - listTop + step + 24;
+        const panelY = (listTop + listBottom) / 2;
+        const panel = addPixelFrame(
+            this,
+            PIXEL_SKIN.PANEL,
+            width / 2,
+            panelY,
+            width - 40,
+            panelH,
+            colors.PRIMARY,
+            3
+        );
+        if (!panel) {
+            // Without WebGL: plain dark box with a theme border
+            this.add
+                .rectangle(width / 2, panelY, width - 40, panelH, 0x000000, 0.6)
+                .setStrokeStyle(3, colors.PRIMARY);
+        }
         ACHIEVEMENTS.forEach((achievement, i) => {
             const y = listTop + i * step;
             const done = StatsManager.isUnlocked(achievement.id);
