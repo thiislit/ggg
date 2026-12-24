@@ -96,3 +96,16 @@ export function storableName(name) {
     const defaults = Object.values(DICTIONARIES).map((dict) => dict.DEFAULT_PLAYER_NAME);
     return !name || defaults.includes(name) ? DEFAULT_PLAYER_NAME : name;
 }
+
+/**
+ * Translated text with a count: uses `KEY_ONE` for exactly 1 when it exists
+ * ("1 WIN IN A ROW" / "1 VICTORIA SEGUIDA"), otherwise `KEY`. The count fills {N}.
+ * @param {string} key
+ * @param {number} count
+ * @param {Record<string, string | number>} [params]
+ */
+export function tCount(key, count, params = {}) {
+    const one = `${key}_ONE`;
+    const useOne = count === 1 && (DICTIONARIES[current][one] ?? EN[one]) !== undefined;
+    return t(useOne ? one : key, { ...params, N: count });
+}

@@ -4,11 +4,18 @@ import { AudioManager } from '../managers/AudioManager.js';
 import { CONFIG } from '../data/config.js';
 import { CREDITS } from '../data/Credits.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
-import { Switch } from '../ui/components/Switch.js';
+import { OptionRow, SwitchRow, SelectorRow } from '../ui/components/OptionRow.js';
 import { Slider } from '../ui/components/Slider.js';
 import { PIXEL_SKIN, addPixelFrame, labelStyleFor } from '../ui/components/PixelFrame.js';
 import { t, tValue, getLanguage, LANGUAGES } from '../managers/I18n.js';
 import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
+
+/** Value color of each difficulty in OPTIONS. */
+const DIFFICULTY_COLORS = {
+    EASY: CONFIG.PALETTE.DIFF_EASY_STR,
+    MEDIUM: CONFIG.PALETTE.DIFF_MEDIUM_STR,
+    HARD: CONFIG.PALETTE.DIFF_HARD_STR,
+};
 
 export class SettingsScene extends Phaser.Scene {
     constructor() {
@@ -90,312 +97,90 @@ export class SettingsScene extends Phaser.Scene {
         // --- SETTINGS ROWS ---
         const startY = height * 0.45;
         const rowStep = height * 0.064; // 7 rows: sound, vibration, background, theme, difficulty, online, language
-        const labelX = -140;
-        const valueX = 60;
+        const rowY = (i) => startY + rowStep * i;
 
-        this.arrows = [];
-
-        // 4. Mute
-        this.muteSwitch = new Switch(this, width / 2, startY, DataManager.isMuted(), (newState) => {
-            this.sound.mute = newState;
-            DataManager.setIsMuted(newState);
+        const muteRow = new SwitchRow(this, {
+            y: rowY(0),
+            label: t('MUTE_GAME'),
+            value: DataManager.isMuted(),
+            onChange: (on) => {
+                this.sound.mute = on;
+                DataManager.setIsMuted(on);
+            },
         });
-        this.muteSwitch.setX(width / 2 + 30);
-        this.muteLabel = this.add
-            .text(width / 2 - 140, startY, t('MUTE_GAME'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
 
-        // 5. Vibration
-        this.vibrateSwitch = new Switch(
-            this,
-            width / 2,
-            startY + rowStep,
-            DataManager.isVibrateEnabled(),
-            (newState) => {
-                DataManager.setVibrate(newState);
-                if (newState && navigator.vibrate) navigator.vibrate(50);
-            }
-        );
-        this.vibrateSwitch.setX(width / 2 + 30);
-        this.vibrateLabel = this.add
-            .text(width / 2 - 140, startY + rowStep, t('VIBRATION'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
+        const vibrateRow = new SwitchRow(this, {
+            y: rowY(1),
+            label: t('VIBRATION'),
+            value: DataManager.isVibrateEnabled(),
+            onChange: (on) => {
+                DataManager.setVibrate(on);
+                if (on && navigator.vibrate) navigator.vibrate(50);
+            },
+        });
 
-        // 6. BG Dim
-        this.bgDimSwitch = new Switch(
-            this,
-            width / 2,
-            startY + rowStep * 2,
-            DataManager.isBgDim(),
-            (newState) => {
-                DataManager.setBgDim(newState);
-                const bgScene = /** @type {import('./BackgroundScene.js').BackgroundScene} */ (
-                    this.scene.get('BackgroundScene')
-                );
-                if (bgScene) bgScene.applyDim(newState);
-            }
-        );
-        this.bgDimSwitch.setX(width / 2 + 30);
-        this.bgDimLabel = this.add
-            .text(width / 2 - 140, startY + rowStep * 2, t('BG_DIM'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
+        const dimRow = new SwitchRow(this, {
+            y: rowY(2),
+            label: t('BG_DIM'),
+            value: DataManager.isBgDim(),
+            onChange: (on) => {
+                DataManager.setBgDim(on);
+                this.backgroundScene()?.applyDim(on);
+            },
+        });
 
-        // 7. BG Theme
-        const bgThemes = [
-            { id: ASSET_KEYS.IMAGES.BG_GREEN, name: t('THEME_GREEN') },
-            { id: ASSET_KEYS.IMAGES.BG_PURPLE, name: t('THEME_PURPLE') },
-            { id: ASSET_KEYS.IMAGES.BG_BLUE, name: t('THEME_BLUE') },
+        const themes = [
+            { value: ASSET_KEYS.IMAGES.BG_GREEN, text: t('THEME_GREEN') },
+            { value: ASSET_KEYS.IMAGES.BG_PURPLE, text: t('THEME_PURPLE') },
+            { value: ASSET_KEYS.IMAGES.BG_BLUE, text: t('THEME_BLUE') },
         ];
-        let bgIdx = bgThemes.findIndex((t) => t.id === currentBgId);
-        if (bgIdx === -1) bgIdx = 1;
-
-        const themeRow = this.add.container(width / 2, startY + rowStep * 3);
-        this.themeLabel = this.add
-            .text(labelX, 0, t('BG_THEME'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
-        this.themeValue = this.add
-            .text(valueX + 40, 0, bgThemes[bgIdx].name, {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0.5);
-        const tL = this.add
-            .text(valueX - 10, 0, '<', {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '20px',
-                color: colors.ACCENT_STR,
-            })
-            .setOrigin(0.5)
-            .setInteractive({ useHandCursor: true });
-        const tR = this.add
-            .text(valueX + 90, 0, '>', {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '20px',
-                color: colors.ACCENT_STR,
-            })
-            .setOrigin(0.5)
-            .setInteractive({ useHandCursor: true });
-        this.arrows.push(tL, tR);
-
-        const updateTheme = (dir) => {
-            bgIdx = (bgIdx + dir + bgThemes.length) % bgThemes.length;
-            const theme = bgThemes[bgIdx];
-            CONFIG.THEME.setFromPalette(theme.id);
-            DataManager.setBgTheme(theme.id);
-
-            this.themeValue.setText(theme.name);
-            const bgScene = /** @type {import('./BackgroundScene.js').BackgroundScene} */ (
-                this.scene.get('BackgroundScene')
-            );
-            if (bgScene && bgScene.changeBackground) bgScene.changeBackground(theme.id);
-            this.space.setTheme(theme.id);
-            this.refreshUIColors();
-            this.tweens.add({
-                targets: this.themeValue,
-                scale: { from: 1.2, to: 1 },
-                duration: 200,
-            });
-        };
-        tL.on('pointerdown', () => {
-            updateTheme(-1);
-            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+        const themeIndex = themes.findIndex((theme) => theme.value === currentBgId);
+        const themeRow = new SelectorRow(this, {
+            y: rowY(3),
+            label: t('BG_THEME'),
+            options: themes,
+            index: themeIndex === -1 ? 1 : themeIndex,
+            onChange: ({ value: themeId }) => {
+                CONFIG.THEME.setFromPalette(themeId);
+                DataManager.setBgTheme(themeId);
+                this.backgroundScene()?.changeBackground?.(themeId);
+                this.space.setTheme(themeId);
+                this.refreshUIColors();
+            },
         });
-        tR.on('pointerdown', () => {
-            updateTheme(1);
-            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+
+        const difficulties = ['EASY', 'MEDIUM', 'HARD'].map((value) => ({
+            value,
+            text: tValue('DIFF', value),
+            color: DIFFICULTY_COLORS[value],
+        }));
+        const diffIndex = difficulties.findIndex((d) => d.value === DataManager.getDifficulty());
+        const diffRow = new SelectorRow(this, {
+            y: rowY(4),
+            label: t('DIFFICULTY'),
+            options: difficulties,
+            index: diffIndex === -1 ? 1 : diffIndex,
+            onChange: ({ value }) => DataManager.setDifficulty(value),
         });
-        themeRow.add([this.themeLabel, tL, this.themeValue, tR]);
 
-        // 8. Difficulty
-        this.difficulties = ['EASY', 'MEDIUM', 'HARD'];
-        let savedDiff = DataManager.getDifficulty();
-        this.diffIdx = this.difficulties.indexOf(savedDiff);
-        if (this.diffIdx === -1) this.diffIdx = 1;
+        const onlineRow = this.createOnlineRow(rowY(5));
 
-        const diffRow = this.add.container(width / 2, startY + rowStep * 4);
-        this.diffLabel = this.add
-            .text(labelX, 0, t('DIFFICULTY'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
-        this.diffValue = this.add
-            .text(valueX + 40, 0, tValue('DIFF', this.difficulties[this.diffIdx]), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: this.getDiffColor(this.difficulties[this.diffIdx]),
-            })
-            .setOrigin(0.5);
-        const dL = this.add
-            .text(valueX - 10, 0, '<', {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '20px',
-                color: colors.ACCENT_STR,
-            })
-            .setOrigin(0.5)
-            .setInteractive({ useHandCursor: true });
-        const dR = this.add
-            .text(valueX + 90, 0, '>', {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '20px',
-                color: colors.ACCENT_STR,
-            })
-            .setOrigin(0.5)
-            .setInteractive({ useHandCursor: true });
-        this.arrows.push(dL, dR);
-
-        const updateDiff = (dir) => {
-            this.diffIdx =
-                (this.diffIdx + dir + this.difficulties.length) % this.difficulties.length;
-            const d = this.difficulties[this.diffIdx];
-            DataManager.setDifficulty(d);
-            this.diffValue.setText(tValue('DIFF', d)).setFill(this.getDiffColor(d));
-            this.tweens.add({
-                targets: this.diffValue,
-                scale: { from: 1.2, to: 1 },
-                duration: 200,
-            });
-        };
-        dL.on('pointerdown', () => {
-            updateDiff(-1);
-            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+        // Language: ‹ ENGLISH ›. When changed, OPTIONS is redrawn in the new language
+        const langRow = new SelectorRow(this, {
+            y: rowY(6),
+            label: t('LANGUAGE'),
+            options: LANGUAGES.map((language) => ({ value: language.code, text: language.name })),
+            index: LANGUAGES.findIndex((language) => language.code === getLanguage()),
+            valueSize: '12px',
+            onChange: async ({ value }) => {
+                await DataManager.setLanguage(value);
+                this.scene.restart();
+            },
         });
-        dR.on('pointerdown', () => {
-            updateDiff(1);
-            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
-        });
-        diffRow.add([this.diffLabel, dL, this.diffValue, dR]);
 
-        // 8b. ONLINE: opens the voice panel (on/off, microphone, test, volume) and photos
-        const voiceY = startY + rowStep * 5;
-        this.voiceLabel = this.add
-            .text(width / 2 - 140, voiceY, t('ONLINE'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
-        // 16-bit button (like all the game's buttons) so it's clear it opens a panel
-        const VOICE_BTN = { w: 150, h: 46 };
-        const voiceBtn = this.add.container(width / 2 + 110, voiceY);
-        const voiceFrame = addPixelFrame(
-            this,
-            PIXEL_SKIN.BUTTON,
-            0,
-            0,
-            VOICE_BTN.w,
-            VOICE_BTN.h,
-            CONFIG.PALETTE.OFF,
-            2
-        );
-        const voiceFlat = voiceFrame ? null : this.add.graphics();
-        this.voiceValue = this.add
-            .text(0, -1, '', { fontFamily: CONFIG.FONTS.MAIN, fontSize: '13px' })
-            .setOrigin(0.5);
-        const voiceArrow = this.add
-            .text(VOICE_BTN.w / 2 + 16, 0, '►', {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0.5);
-        voiceBtn.add([voiceFrame, voiceFlat, this.voiceValue, voiceArrow].filter(Boolean));
-        voiceBtn
-            .setSize(VOICE_BTN.w + 40, VOICE_BTN.h + 16)
-            .setInteractive({ useHandCursor: true });
-        // The arrow "pulses" to the right: invites a tap
-        this.tweens.add({ targets: voiceArrow, x: '+=8', duration: 450, yoyo: true, repeat: -1 });
+        this.rows = [muteRow, vibrateRow, dimRow, themeRow, diffRow, onlineRow, langRow];
 
-        const showVoice = () => {
-            if (!this.voiceValue?.active) return;
-            // Opens the ONLINE panel: voice (microphone, volume) and photos
-            const color = CONFIG.THEME.PRIMARY;
-            this.voiceValue.setText(t('SETUP')).setColor(labelStyleFor(color).fill);
-            voiceFrame?.setTint(color);
-            if (voiceFlat) {
-                voiceFlat.clear().fillStyle(color, 1);
-                voiceFlat.fillRoundedRect(
-                    -VOICE_BTN.w / 2,
-                    -VOICE_BTN.h / 2,
-                    VOICE_BTN.w,
-                    VOICE_BTN.h,
-                    8
-                );
-            }
-        };
-        showVoice();
-        const openVoice = (pointer, localX, localY, event) => {
-            event?.stopPropagation?.();
-            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
-            this.tweens.add({ targets: voiceBtn, scale: 0.92, duration: 60, yoyo: true });
-            this.scene.launch('VoiceSettingsScene');
-            this.scene.bringToTop('VoiceSettingsScene');
-            this.scene.get('VoiceSettingsScene').events.once('voice-settings-closed', showVoice);
-        };
-        voiceBtn.on('pointerdown', openVoice);
-        this.voiceLabel.setInteractive({ useHandCursor: true }).on('pointerdown', openVoice);
-
-        // 8c. Language: ‹ ENGLISH ›. When changed, OPTIONS is redrawn in the new language
-        const langRow = this.add.container(width / 2, startY + rowStep * 6);
-        let langIdx = Math.max(
-            0,
-            LANGUAGES.findIndex((l) => l.code === getLanguage())
-        );
-        const langLabel = this.add
-            .text(labelX, 0, t('LANGUAGE'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
-        const langValue = this.add
-            .text(valueX + 40, 0, LANGUAGES[langIdx].name, {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '12px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0.5);
-        const langArrow = (x, char, dir) =>
-            this.add
-                .text(x, 0, char, {
-                    fontFamily: CONFIG.FONTS.MAIN,
-                    fontSize: '20px',
-                    color: colors.ACCENT_STR,
-                })
-                .setOrigin(0.5)
-                .setInteractive({ useHandCursor: true })
-                .on('pointerdown', async (pointer, localX, localY, event) => {
-                    event?.stopPropagation?.();
-                    AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
-                    langIdx = (langIdx + dir + LANGUAGES.length) % LANGUAGES.length;
-                    await DataManager.setLanguage(LANGUAGES[langIdx].code);
-                    this.scene.restart();
-                });
-        const lL = langArrow(valueX - 10, '<', -1);
-        const lR = langArrow(valueX + 90, '>', 1);
-        this.arrows.push(lL, lR);
-        this.langLabel = langLabel;
-        langRow.add([langLabel, lL, langValue, lR]);
-
-        // 9. BACK button
+        // BACK button
         this.closeBtn = this.add
             .text(width / 2, height * 0.91, t('BACK'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -412,7 +197,7 @@ export class SettingsScene extends Phaser.Scene {
             this.scene.stop();
         });
 
-        // 10. Footer
+        // Footer: privacy policy and credits
         this.add
             .text(60, aboveSafeBottom(this, height - 30), t('PRIVACY'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -474,37 +259,86 @@ export class SettingsScene extends Phaser.Scene {
         this.title.setFill(c.PRIMARY_STR);
         this.musicLabel.setFill(c.PRIMARY_STR);
         this.sfxLabel.setFill(c.PRIMARY_STR);
-
-        if (this.muteLabel) this.muteLabel.setFill(c.PRIMARY_STR);
-        if (this.vibrateLabel) this.vibrateLabel.setFill(c.PRIMARY_STR);
-        if (this.bgDimLabel) this.bgDimLabel.setFill(c.PRIMARY_STR);
-        if (this.voiceLabel) this.voiceLabel.setFill(c.PRIMARY_STR);
-        if (this.langLabel) this.langLabel.setFill(c.PRIMARY_STR);
-
-        // Call refreshColors on the new components
         this.musicSlider.refreshColors();
         this.sfxSlider.refreshColors();
-        this.muteSwitch.refreshColors();
-        this.vibrateSwitch.refreshColors();
-        this.bgDimSwitch.refreshColors();
-
+        this.rows.forEach((row) => row.refreshColors());
         this.closeBtn.setFill(c.PRIMARY_STR);
-        this.themeLabel.setFill(c.PRIMARY_STR);
-        this.diffLabel.setFill(c.PRIMARY_STR);
-        if (this.themeValue) this.themeValue.setFill(c.PRIMARY_STR);
-        if (this.arrows) this.arrows.forEach((a) => a.setFill(c.ACCENT_STR));
     }
 
-    getDiffColor(diff) {
-        switch (diff) {
-            case 'EASY':
-                return CONFIG.PALETTE.DIFF_EASY_STR;
-            case 'MEDIUM':
-                return CONFIG.PALETTE.DIFF_MEDIUM_STR;
-            case 'HARD':
-                return CONFIG.PALETTE.DIFF_HARD_STR;
-            default:
-                return '#ffffff';
-        }
+    /**
+     * ONLINE row: a button that opens the ONLINE panel (voice on/off, microphone,
+     * test, rival volume and photo sharing).
+     * @param {number} y
+     * @returns {OptionRow}
+     */
+    createOnlineRow(y) {
+        const row = new OptionRow(this, y, t('ONLINE'));
+        const { width } = this.scale;
+        // 16-bit button (like all the game's buttons) so it's clear it opens a panel
+        const VOICE_BTN = { w: 150, h: 46 };
+        const voiceBtn = this.add.container(width / 2 + 110, y);
+        const voiceFrame = addPixelFrame(
+            this,
+            PIXEL_SKIN.BUTTON,
+            0,
+            0,
+            VOICE_BTN.w,
+            VOICE_BTN.h,
+            CONFIG.PALETTE.OFF,
+            2
+        );
+        const voiceFlat = voiceFrame ? null : this.add.graphics();
+        this.voiceValue = this.add
+            .text(0, -1, '', { fontFamily: CONFIG.FONTS.MAIN, fontSize: '13px' })
+            .setOrigin(0.5);
+        const voiceArrow = this.add
+            .text(VOICE_BTN.w / 2 + 16, 0, '►', {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: '14px',
+                color: CONFIG.THEME.PRIMARY_STR,
+            })
+            .setOrigin(0.5);
+        voiceBtn.add([voiceFrame, voiceFlat, this.voiceValue, voiceArrow].filter(Boolean));
+        voiceBtn
+            .setSize(VOICE_BTN.w + 40, VOICE_BTN.h + 16)
+            .setInteractive({ useHandCursor: true });
+        // The arrow "pulses" to the right: invites a tap
+        this.tweens.add({ targets: voiceArrow, x: '+=8', duration: 450, yoyo: true, repeat: -1 });
+
+        const showVoice = () => {
+            if (!this.voiceValue?.active) return;
+            // Opens the ONLINE panel: voice (microphone, volume) and photos
+            const color = CONFIG.THEME.PRIMARY;
+            this.voiceValue.setText(t('SETUP')).setColor(labelStyleFor(color).fill);
+            voiceFrame?.setTint(color);
+            if (voiceFlat) {
+                voiceFlat.clear().fillStyle(color, 1);
+                voiceFlat.fillRoundedRect(
+                    -VOICE_BTN.w / 2,
+                    -VOICE_BTN.h / 2,
+                    VOICE_BTN.w,
+                    VOICE_BTN.h,
+                    8
+                );
+            }
+        };
+        showVoice();
+        const openVoice = (pointer, localX, localY, event) => {
+            event?.stopPropagation?.();
+            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+            this.tweens.add({ targets: voiceBtn, scale: 0.92, duration: 60, yoyo: true });
+            this.scene.launch('VoiceSettingsScene');
+            this.scene.bringToTop('VoiceSettingsScene');
+            this.scene.get('VoiceSettingsScene').events.once('voice-settings-closed', showVoice);
+        };
+        voiceBtn.on('pointerdown', openVoice);
+        row.label.setInteractive({ useHandCursor: true }).on('pointerdown', openVoice);
+        return row;
+    }
+
+    backgroundScene() {
+        return /** @type {import('./BackgroundScene.js').BackgroundScene} */ (
+            this.scene.get('BackgroundScene')
+        );
     }
 }

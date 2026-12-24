@@ -9,7 +9,7 @@ import { Onboarding } from '../managers/Onboarding.js';
 import { checkAchievements } from '../ui/components/AchievementToast.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
-import { t, getLanguage } from '../managers/I18n.js';
+import { t, tCount, getLanguage } from '../managers/I18n.js';
 import { RoundStreak } from '../managers/RoundStreak.js';
 import { createMenuLogo } from '../ui/components/MenuLogo.js';
 import { ICON, addIcon, addIconButton } from '../ui/components/PixelIcons.js';
@@ -175,7 +175,7 @@ export class MainMenuScene extends Phaser.Scene {
 
         // --- SHOW BEST STREAK ---
         this.recordText = this.add
-            .text(0, 0, t('RECORD', { N: bestStreak }), {
+            .text(0, 0, tCount('RECORD', bestStreak), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '16px',
                 color: CONFIG.THEME.PRIMARY_STR,

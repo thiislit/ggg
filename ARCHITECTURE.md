@@ -153,9 +153,26 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 | Messages per second | 100 | Plenty: a match sends a few per second at peaks |
 | When the quota is exceeded | It is cut off, not billed | Check *Project → Reports → Realtime* in Supabase; the Pro plan raises the limits |
 
+## Combat screen (GameScene)
+
+`scenes/GameScene.js` runs the round cycle (PLAY → countdown → choice → clash → result) and decides where to go when the match ends. The rest lives in focused modules:
+
+| Piece | Responsibility |
+|---|---|
+| `managers/MatchSetup.js` | Opponent, difficulty and scenery for Story / Quick Play (pure, with tests) |
+| `managers/MatchEnd.js` | What a finished match saves: campaign progress, Quick Play streak, stats and achievements (with tests) |
+| `scenes/combat/CombatLayout.js` | Fighter columns, rival indicator position and the side-switch animation |
+| `scenes/combat/CombatDialogues.js` | Speech bubbles and shuffled line decks |
+| `scenes/combat/ContinuousShake.js` | Story level 3 camera shake |
+| `ui/CombatUI.js`, `ui/components/ChoiceControls.js` | What is drawn |
+| `scenes/online/OnlineVersusController.js` | Everything online (drives the rounds in a real match) |
+
+## Settings rows
+
+`ui/components/OptionRow.js` (with tests): every row of OPTIONS and the ONLINE panel shares the same layout and theme colors. `SwitchRow` (label + ON/OFF), `SelectorRow` (label + ‹ value ›, with optional fixed colors per option) and the base `OptionRow` for custom controls (the ONLINE button). `refreshColors()` on each row recolors it after a theme change.
+
 ## Priority areas to refactor
 
-- `GameScene.js`: split the round cycle, visual coordination and navigation (the online part is already in `OnlineVersusController`).
 - `CombatUI.js`: extract the selection, result and life panels as components.
 - `DataManager.js`: keep only the state and move content transformations to pure data modules.
 

@@ -36,6 +36,7 @@ export const EN = {
     EDIT_PROFILE: 'EDIT PROFILE',
     OPTIONS: 'OPTIONS',
     RECORD: 'RECORD: {N} WINS',
+    RECORD_ONE: 'RECORD: {N} WIN',
 
     // --- Profile ---
     PROFILE_TITLE: 'PLAYER PROFILE',
@@ -146,8 +147,6 @@ export const EN = {
     // --- Combat ---
     PLAY: 'PLAY',
     NEXT: 'NEXT',
-    PAUSED: 'PAUSED',
-    TAP_TO_RESUME: 'TAP TO RESUME',
     QUIT_GAME: 'QUIT GAME',
     READY: 'READY',
     RESULT_WIN: 'YOU WIN!',
@@ -201,6 +200,7 @@ export const EN = {
     GALAXY_SAFE: 'THE GALAXY IS SAFE',
     NEW_RECORD: 'NEW RECORD!',
     WINS_IN_ROW: '{N} WINS IN A ROW',
+    WINS_IN_ROW_ONE: '{N} WIN IN A ROW',
     CURRENT_STREAK: 'CURRENT STREAK: {N}',
     RESTART: 'RESTART',
     PLAY_AGAIN: 'PLAY AGAIN',

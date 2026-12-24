@@ -36,6 +36,7 @@ export const ES = {
     EDIT_PROFILE: 'EDITAR PERFIL',
     OPTIONS: 'OPCIONES',
     RECORD: 'RÉCORD: {N} VICTORIAS',
+    RECORD_ONE: 'RÉCORD: {N} VICTORIA',
 
     // --- Perfil ---
     PROFILE_TITLE: 'PERFIL DE JUGADOR',
@@ -148,8 +149,6 @@ export const ES = {
     // --- Combate ---
     PLAY: 'JUGAR',
     NEXT: 'SEGUIR',
-    PAUSED: 'PAUSA',
-    TAP_TO_RESUME: 'TOCA PARA SEGUIR',
     QUIT_GAME: 'SALIR',
     READY: 'LISTO',
     RESULT_WIN: '¡GANASTE!',
@@ -204,6 +203,7 @@ export const ES = {
     GALAXY_SAFE: 'LA GALAXIA ESTÁ A SALVO',
     NEW_RECORD: '¡NUEVO RÉCORD!',
     WINS_IN_ROW: '{N} VICTORIAS SEGUIDAS',
+    WINS_IN_ROW_ONE: '{N} VICTORIA SEGUIDA',
     CURRENT_STREAK: 'RACHA ACTUAL: {N}',
     RESTART: 'REINICIAR',
     PLAY_AGAIN: 'JUGAR OTRA VEZ',

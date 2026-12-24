@@ -2,7 +2,7 @@ import { CONFIG } from '../data/config.js';
 import { flushAchievementToasts } from '../ui/components/AchievementToast.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { RematchHandshake } from '../managers/RematchHandshake.js';
-import { t, displayName } from '../managers/I18n.js';
+import { t, tCount, displayName } from '../managers/I18n.js';
 
 export class GameOverScene extends Phaser.Scene {
     constructor() {
@@ -125,7 +125,7 @@ export class GameOverScene extends Phaser.Scene {
                     repeat: -1,
                 });
                 this.add
-                    .text(width / 2, infoY + 40, t('WINS_IN_ROW', { N: streak }), {
+                    .text(width / 2, infoY + 40, tCount('WINS_IN_ROW', streak), {
                         fontFamily: CONFIG.FONTS.MAIN,
                         fontSize: CONFIG.FONTS.SIZES.NORMAL,
                         color: CONFIG.THEME.primaryStr,

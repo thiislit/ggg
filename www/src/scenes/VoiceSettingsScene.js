@@ -2,7 +2,7 @@ import { DataManager } from '../managers/DataManager.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { CONFIG } from '../data/config.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
-import { Switch } from '../ui/components/Switch.js';
+import { SwitchRow } from '../ui/components/OptionRow.js';
 import { Slider } from '../ui/components/Slider.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
@@ -68,16 +68,12 @@ export class VoiceSettingsScene extends Phaser.Scene {
         text(width / 2, height * 0.1, t('ONLINE'), '28px');
 
         // 1. On / off
-        this.add
-            .text(width / 2 - 140, height * 0.2, t('VOICE_CHAT'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
-        new Switch(this, width / 2, height * 0.2, DataManager.isVoiceChatOn(), (on) =>
-            DataManager.setVoiceChat(on)
-        ).setX(width / 2 + 30);
+        new SwitchRow(this, {
+            y: height * 0.2,
+            label: t('VOICE_CHAT'),
+            value: DataManager.isVoiceChatOn(),
+            onChange: (on) => DataManager.setVoiceChat(on),
+        });
 
         // 2. Microphone level
         text(width / 2, height * 0.29, t('MIC_LEVEL'), '12px');
@@ -127,16 +123,12 @@ export class VoiceSettingsScene extends Phaser.Scene {
         );
 
         // 5. Pixel art photos with the rival (mutual, off by default)
-        this.add
-            .text(width / 2 - 140, height * 0.83, t('PHOTO_SHARING'), {
-                fontFamily: CONFIG.FONTS.MAIN,
-                fontSize: '14px',
-                color: colors.PRIMARY_STR,
-            })
-            .setOrigin(0, 0.5);
-        new Switch(this, width / 2, height * 0.83, DataManager.isPhotoSharingOn(), (on) =>
-            DataManager.setPhotoSharing(on)
-        ).setX(width / 2 + 30);
+        new SwitchRow(this, {
+            y: height * 0.83,
+            label: t('PHOTO_SHARING'),
+            value: DataManager.isPhotoSharingOn(),
+            onChange: (on) => DataManager.setPhotoSharing(on),
+        });
         text(width / 2, height * 0.865, t('PHOTO_SHARING_HINT'), '9px', CONFIG.PALETTE.MUTED_STR);
 
         // 6. Back
