@@ -9,6 +9,7 @@ import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { showTip } from '../ui/components/TipBubble.js';
 import { TIPS } from '../managers/Onboarding.js';
 import { t, displayName } from '../managers/I18n.js';
+import { diagnoseConnection, DIAGNOSIS_MESSAGE } from '../managers/ConnectionDiagnosis.js';
 import {
     SupabaseOnlineChannel,
     getSupabaseClient,
@@ -83,7 +84,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
 
         this.setStatus(
             message || (isConfigured ? t('LOBBY_INTRO') : t('LOBBY_NOT_CONFIGURED')),
-            message ? CONFIG.COLORS.CPU_RED : null
+            message ? CONFIG.PALETTE.DANGER_STR : null
         );
 
         let y = height * 0.4;
@@ -163,7 +164,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.resetFlow();
         const { width, height } = this.scale;
         this.enteredCode = '';
-        this.setStatus(message || t('ENTER_CODE'), message ? CONFIG.COLORS.CPU_RED : null);
+        this.setStatus(message || t('ENTER_CODE'), message ? CONFIG.PALETTE.DANGER_STR : null);
         this.codeText = this.addCodeDisplay(this.formatCode(''));
 
         const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'];
@@ -228,8 +229,14 @@ export class OnlineLobbyScene extends Phaser.Scene {
         } catch (error) {
             if (flow !== this.flowId) return;
             console.warn('[Online] createRoom failed', error);
-            this.showMenu(t('CONNECTION_ERROR'));
+            const message = await this.connectionErrorMessage();
+            if (flow === this.flowId) this.showMenu(message);
         }
+    }
+
+    /** Explains a failed connection: no internet, server down, or a passing glitch. */
+    async connectionErrorMessage() {
+        return t(DIAGNOSIS_MESSAGE[await diagnoseConnection()]);
     }
 
     async joinRoom(code) {
@@ -257,7 +264,8 @@ export class OnlineLobbyScene extends Phaser.Scene {
         } catch (error) {
             if (flow !== this.flowId) return;
             console.warn('[Online] joinRoom failed', error);
-            this.showJoin(t('CONNECTION_ERROR'));
+            const message = await this.connectionErrorMessage();
+            if (flow === this.flowId) this.showJoin(message);
         }
     }
 

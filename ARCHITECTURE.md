@@ -179,6 +179,14 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 - UPDATE reloads the page on the web and opens Google Play / the App Store in the app. Fill in `STORE_IDS.IOS_APP_STORE_ID` once Apple gives the id; until then iPhone gets no store button.
 - The notice only reaches players who already have this code, so it must ship before the first store release.
 
+## Player feedback
+
+`scenes/FeedbackScene.js` (OPTIONS > FEEDBACK) + `managers/Feedback.js` (with tests). The comment goes to Sentry as user feedback (`captureFeedback`, or `captureMessage` on older SDKs), tagged with `app_version`, `language`, `platform` and `source: in-game`. Sentry's loader script downloads the full SDK on demand, so sending goes through `Sentry.onLoad` + `forceLoad`. The text box is a real HTML `<textarea>` over the canvas; keep its background slightly transparent (an opaque box over the WebGL canvas can leave a blank band).
+
+## Online connection errors
+
+`managers/ConnectionDiagnosis.js` (with tests): when a room cannot be created or joined, the lobby probes the Supabase server and the game's own site. Server down but site up → "the online server is not answering" (e.g. the free Supabase project was paused); nothing answers → "check your internet"; both answer → "try again".
+
 ## Screen effects and LESS MOTION
 
 `managers/Motion.js` (with tests): use `shakeCamera(camera, ms, intensity)` and `flashCamera(camera, ms)` instead of `camera.shake` / `camera.flash`. With the LESS MOTION option on (`DataManager.isReducedMotion()`) they do nothing, and `playHyperspaceJump` (`ui/components/HyperspaceJump.js`) is skipped. On the first launch the option follows the system's `prefers-reduced-motion`.

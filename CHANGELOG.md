@@ -7,6 +7,12 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 
 ## [Unreleased]
 
+### Added
+- FEEDBACK in OPTIONS: players write a bug or an idea and it reaches Sentry with the game version, language and platform (no name or profile).
+
+### Changed
+- Online lobby errors tell apart "no internet" from "the online server is not answering", and are shown in a readable red.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

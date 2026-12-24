@@ -204,7 +204,7 @@ export class SettingsScene extends Phaser.Scene {
             this.scene.stop();
         });
 
-        // Footer: privacy policy and credits
+        // Footer: privacy policy, feedback and credits
         this.add
             .text(60, aboveSafeBottom(this, height - 30), t('PRIVACY'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -216,6 +216,20 @@ export class SettingsScene extends Phaser.Scene {
             .on('pointerdown', () =>
                 window.open(`privacy.html?lang=${getLanguage().toLowerCase()}`, '_self')
             );
+
+        this.add
+            .text(width / 2, aboveSafeBottom(this, height - 30), t('FEEDBACK'), {
+                fontFamily: CONFIG.FONTS.MAIN,
+                fontSize: '12px',
+                color: CONFIG.PALETTE.DIM_STR,
+            })
+            .setOrigin(0.5, 1)
+            .setInteractive({ useHandCursor: true })
+            .on('pointerdown', () => {
+                AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                this.scene.launch('FeedbackScene');
+                this.scene.bringToTop('FeedbackScene');
+            });
 
         this.add
             .text(width - 60, aboveSafeBottom(this, height - 30), t('CREDITS'), {

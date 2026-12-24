@@ -37,6 +37,8 @@ export const MobileManager = {
                 App.exitApp();
             } else if (key === 'ProfileScene') {
                 currentScene.scene.start('MainMenuScene');
+            } else if (key === 'FeedbackScene') {
+                currentScene.scene.stop();
             } else if (key === 'SettingsScene') {
                 currentScene.events.emit('settings-closed');
                 currentScene.scene.stop();
