@@ -4,7 +4,7 @@ import { HeartBar } from './HeartBar.js';
 import { LAYOUT } from '../../data/Layout.js';
 import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { resolvePlayerAvatar } from '../../managers/CustomAvatar.js';
-import { t, tValue } from '../../managers/I18n.js';
+import { t, tValue, displayName } from '../../managers/I18n.js';
 
 /** Planets a player can choose in their profile. */
 export const PLAYER_PLANETS = {
@@ -21,7 +21,7 @@ export const PLAYER_PLANETS = {
 export function buildRivalOpponent(rival) {
     const planetName = String(rival?.planet || 'EARTH').toUpperCase();
     return {
-        name: String(rival?.name || 'RIVAL').slice(0, 16),
+        name: displayName(String(rival?.name || t('RIVAL')).slice(0, 16)),
         species: String(rival?.species || 'HUMAN'),
         avatar: rival?.avatar,
         planet: { name: planetName, ...(PLAYER_PLANETS[planetName] || PLAYER_PLANETS.EARTH) },

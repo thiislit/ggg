@@ -1,39 +1,154 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Política de Privacidad - RPS Retro</title>
+    <title>Privacy Policy - RPS Retro</title>
     <style>
         body { font-family: sans-serif; line-height: 1.6; padding: 20px; color: #333; max-width: 800px; margin: auto; }
         h1 { color: #00A8F3; }
-        h2 { color: #555; }
+        h2 { color: #555; margin-top: 28px; }
+        .lang-switch { text-align: right; }
+        .lang-switch button { padding: 6px 12px; margin-left: 6px; border: 1px solid #00A8F3; background: white; color: #00A8F3; border-radius: 4px; cursor: pointer; }
+        .lang-switch button.active { background: #00A8F3; color: white; }
+        .back { padding: 10px 20px; background: #00A8F3; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 24px; }
+        [data-lang] { display: none; }
+        body.en [data-lang="en"], body.es [data-lang="es"] { display: block; }
     </style>
 </head>
-<body>
-    <h1>Política de Privacidad</h1>
-    <p>Última actualización: Diciembre 2025</p>
-    
-    <p>En <strong>RPS Retro</strong>, valoramos tu privacidad. Esta política explica cómo manejamos la información en nuestro videojuego móvil.</p>
+<body class="en">
+    <!--
+        Privacy policy in English and Spanish. The game opens it with ?lang=en or ?lang=es
+        (the language the player chose); without the parameter the browser language is used.
+        Keep both versions in sync when something changes.
+    -->
+    <div class="lang-switch">
+        <button type="button" id="btn-en" onclick="setLang('en')">English</button>
+        <button type="button" id="btn-es" onclick="setLang('es')">Español</button>
+    </div>
 
-    <h2>1. Recopilación de Información</h2>
-    <p>RPS Retro <strong>no recopila, almacena ni comparte</strong> ningún tipo de información personal, datos de identificación, correos electrónicos o información de contacto del usuario.</p>
+    <!-- ============================== ENGLISH ============================== -->
+    <section data-lang="en">
+        <h1>Privacy Policy</h1>
+        <p>Last updated: December 2026</p>
 
-    <h2>2. Datos de Juego</h2>
-    <p>El juego guarda localmente en tu dispositivo (usando LocalStorage) tu nombre de jugador y tu racha de victorias. Estos datos permanecen en tu dispositivo y no son enviados a ningún servidor externo.</p>
+        <p>At <strong>RPS Retro</strong> we value your privacy. This policy explains what information the game uses, where it goes and how you control it. The game has no accounts, no ads and no analytics that track you.</p>
 
-    <h2>3. Uso de la Cámara o Micrófono</h2>
-    <p>Esta aplicación no requiere ni utiliza acceso a la cámara, el micrófono o la galería de fotos de tu dispositivo.</p>
+        <h2>1. Data stored on your device</h2>
+        <p>The game saves on your device: your player name, avatar, species and planet, your settings (sound, language, theme, difficulty, voice and photo options), your stats and achievements, and your story progress. If you add a profile photo, its pixel-art version and a small cropped copy are also saved on your device. This data is never sent to our servers, and you can delete it by uninstalling the app or clearing the site data in your browser.</p>
 
-    <h2>4. Publicidad y Terceros</h2>
-    <p>Actualmente, RPS Retro no incluye servicios de publicidad de terceros ni herramientas de análisis que rastreen el comportamiento del usuario.</p>
+        <h2>2. Online Versus</h2>
+        <p>Online matches are played with a friend using a room code. To make them work, the game sends the following through <strong>Supabase Realtime</strong> (a real-time messaging service), directly to the other player in the room:</p>
+        <ul>
+            <li>Your public profile: name, in-game avatar, species and planet. Your real photo is never sent.</li>
+            <li>Your moves, emoji reactions and the match status.</li>
+        </ul>
+        <p>These messages are only relayed live between the two players. The game does not store them in any database.</p>
 
-    <h2>5. Privacidad de los Niños</h2>
-    <p>RPS Retro es seguro para todas las edades. No solicitamos datos a menores de edad ni a ningún otro usuario.</p>
+        <h2>3. Voice messages (optional)</h2>
+        <p>Voice chat is <strong>off by default</strong>. It only works if both players turn it on. Each message is a short recording (5 seconds maximum) sent live to your rival; it is not saved on any server. You can mute your rival at any time.</p>
 
-    <h2>6. Contacto</h2>
-    <p>Si tienes alguna duda sobre esta política, puedes contactarnos a través de nuestra plataforma de distribución.</p>
+        <h2>4. Pixel-art photo sharing (optional)</h2>
+        <p>Photo sharing is <strong>off by default</strong> and must be turned on by both players. Only the pixel-art version of your photo is sent (never the original), and only if you use it as your avatar. Your rival's photo is kept only during the match and is deleted when it ends. You can hide your rival's photo at any time.</p>
 
-    <button onclick="window.history.back()" style="padding: 10px 20px; background: #00A8F3; color: white; border: none; border-radius: 5px; cursor: pointer;">Volver al Juego</button>
+        <h2>5. Camera, photos and microphone</h2>
+        <ul>
+            <li><strong>Camera and photo gallery:</strong> used only when you choose to add a profile photo. The photo stays on your device.</li>
+            <li><strong>Microphone:</strong> used only when you record a voice message in Online Versus. Permission is requested the first time you turn on voice chat.</li>
+        </ul>
+
+        <h2>6. Error reports</h2>
+        <p>If the game crashes or has an error, a technical report is sent to <strong>Sentry</strong> so we can fix it. It may include the device or browser type, the operating system version, the error details and your IP address. It does not include your photo, your voice messages or your profile.</p>
+
+        <h2>7. Third-party services</h2>
+        <ul>
+            <li><strong>Supabase</strong>: real-time messages for Online Versus.</li>
+            <li><strong>Sentry</strong>: error reports.</li>
+            <li><strong>Google Fonts</strong>: the game font is loaded from Google, which receives your IP address.</li>
+            <li><strong>Netlify</strong>: hosts the web version of the game.</li>
+        </ul>
+        <p>Each service has its own privacy policy. We do not sell or share your information with anyone else.</p>
+
+        <h2>8. Children's privacy</h2>
+        <p>RPS Retro is suitable for all ages. We do not ask for personal data from children or anyone else. Online matches are only possible with someone who has your room code, and voice and photo sharing are off unless both players turn them on.</p>
+
+        <h2>9. Changes to this policy</h2>
+        <p>If this policy changes, we will update this page and the "last updated" date.</p>
+
+        <h2>10. Contact</h2>
+        <p>If you have any questions about this policy, you can contact the creator on TikTok: <strong>@thiislit_</strong>, or through the store where you downloaded the game.</p>
+    </section>
+
+    <!-- ============================== ESPAÑOL ============================== -->
+    <section data-lang="es">
+        <h1>Política de Privacidad</h1>
+        <p>Última actualización: diciembre de 2026</p>
+
+        <p>En <strong>RPS Retro</strong> valoramos tu privacidad. Esta política explica qué información usa el juego, a dónde va y cómo la controlas. El juego no tiene cuentas, ni publicidad, ni herramientas de análisis que te rastreen.</p>
+
+        <h2>1. Datos guardados en tu dispositivo</h2>
+        <p>El juego guarda en tu dispositivo: tu nombre de jugador, avatar, especie y planeta, tus ajustes (sonido, idioma, tema, dificultad, opciones de voz y de foto), tus estadísticas y logros, y tu progreso en la historia. Si añades una foto de perfil, también se guardan en tu dispositivo su versión pixel art y una pequeña copia recortada. Estos datos nunca se envían a nuestros servidores, y puedes borrarlos desinstalando la app o borrando los datos del sitio en tu navegador.</p>
+
+        <h2>2. Versus Online</h2>
+        <p>Las partidas online se juegan con un amigo usando un código de sala. Para que funcionen, el juego envía lo siguiente a través de <strong>Supabase Realtime</strong> (un servicio de mensajes en tiempo real), directamente al otro jugador de la sala:</p>
+        <ul>
+            <li>Tu perfil público: nombre, avatar del juego, especie y planeta. Tu foto real nunca se envía.</li>
+            <li>Tus jugadas, tus reacciones con emojis y el estado de la partida.</li>
+        </ul>
+        <p>Estos mensajes solo se transmiten en directo entre los dos jugadores. El juego no los guarda en ninguna base de datos.</p>
+
+        <h2>3. Mensajes de voz (opcional)</h2>
+        <p>El chat de voz está <strong>apagado por defecto</strong>. Solo funciona si los dos jugadores lo activan. Cada mensaje es una grabación corta (5 segundos como máximo) que se envía en directo a tu rival; no se guarda en ningún servidor. Puedes silenciar a tu rival en cualquier momento.</p>
+
+        <h2>4. Compartir la foto pixel art (opcional)</h2>
+        <p>Compartir la foto está <strong>apagado por defecto</strong> y deben activarlo los dos jugadores. Solo se envía la versión pixel art de tu foto (nunca la original), y solo si la usas como avatar. La foto de tu rival se conserva solo durante la partida y se borra al terminar. Puedes ocultar la foto de tu rival en cualquier momento.</p>
+
+        <h2>5. Cámara, fotos y micrófono</h2>
+        <ul>
+            <li><strong>Cámara y galería de fotos:</strong> solo se usan cuando decides añadir una foto de perfil. La foto se queda en tu dispositivo.</li>
+            <li><strong>Micrófono:</strong> solo se usa cuando grabas un mensaje de voz en Versus Online. El permiso se pide la primera vez que activas el chat de voz.</li>
+        </ul>
+
+        <h2>6. Informes de errores</h2>
+        <p>Si el juego se cierra o tiene un error, se envía un informe técnico a <strong>Sentry</strong> para poder arreglarlo. Puede incluir el tipo de dispositivo o navegador, la versión del sistema operativo, los detalles del error y tu dirección IP. No incluye tu foto, tus mensajes de voz ni tu perfil.</p>
+
+        <h2>7. Servicios de terceros</h2>
+        <ul>
+            <li><strong>Supabase</strong>: mensajes en tiempo real del Versus Online.</li>
+            <li><strong>Sentry</strong>: informes de errores.</li>
+            <li><strong>Google Fonts</strong>: la fuente del juego se carga desde Google, que recibe tu dirección IP.</li>
+            <li><strong>Netlify</strong>: aloja la versión web del juego.</li>
+        </ul>
+        <p>Cada servicio tiene su propia política de privacidad. No vendemos ni compartimos tu información con nadie más.</p>
+
+        <h2>8. Privacidad de los niños</h2>
+        <p>RPS Retro es apto para todas las edades. No pedimos datos personales a menores ni a ningún otro usuario. Las partidas online solo son posibles con alguien que tenga tu código de sala, y la voz y las fotos están apagadas salvo que los dos jugadores las activen.</p>
+
+        <h2>9. Cambios en esta política</h2>
+        <p>Si esta política cambia, actualizaremos esta página y la fecha de "última actualización".</p>
+
+        <h2>10. Contacto</h2>
+        <p>Si tienes alguna duda sobre esta política, puedes contactar con el creador en TikTok: <strong>@thiislit_</strong>, o a través de la tienda donde descargaste el juego.</p>
+    </section>
+
+    <button type="button" class="back" id="back" onclick="window.history.back()">Back to the game</button>
+
+    <script>
+        const BACK_LABEL = { en: 'Back to the game', es: 'Volver al juego' };
+        const TITLE = { en: 'Privacy Policy - RPS Retro', es: 'Política de Privacidad - RPS Retro' };
+
+        function setLang(lang) {
+            document.body.className = lang;
+            document.documentElement.lang = lang;
+            document.title = TITLE[lang];
+            document.getElementById('back').textContent = BACK_LABEL[lang];
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('btn-es').classList.toggle('active', lang === 'es');
+        }
+
+        const requested = new URLSearchParams(location.search).get('lang');
+        const browser = (navigator.language || 'en').toLowerCase().startsWith('es') ? 'es' : 'en';
+        setLang(requested === 'es' || requested === 'en' ? requested : browser);
+    </script>
 </body>
 </html>

@@ -8,7 +8,7 @@ import { shareRoomCode } from '../managers/ShareManager.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { showTip } from '../ui/components/TipBubble.js';
 import { TIPS } from '../managers/Onboarding.js';
-import { t } from '../managers/I18n.js';
+import { t, displayName } from '../managers/I18n.js';
 import {
     SupabaseOnlineChannel,
     getSupabaseClient,
@@ -298,7 +298,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
 
     onRivalJoined(rival) {
         this.clearView();
-        this.setStatus(t('RIVAL_FOUND', { NAME: rival.name }));
+        this.setStatus(t('RIVAL_FOUND', { NAME: displayName(rival.name) }));
         AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_REVEAL);
         this.matchTimer?.remove(false);
         this.matchTimer = this.time.delayedCall(MATCH_START_DELAY_MS, () => {
@@ -333,7 +333,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
             client: getSupabaseClient(),
             roomCode: code,
             profile: createPlayerProfile({
-                name: DataManager.getName(),
+                name: DataManager.getStoredName(), // language independent: each side shows it in its own language
                 avatar: DataManager.getPublicAvatar(), // the player's own photo is never sent
                 species: DataManager.getSpecies(),
                 planet: DataManager.getPlanet(),

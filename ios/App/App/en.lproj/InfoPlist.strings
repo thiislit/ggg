@@ -1,0 +1,5 @@
+/* Permission prompts shown by iOS (English). Keep in sync with Info.plist. */
+"NSCameraUsageDescription" = "RPS Retro uses the camera only if you take a selfie for your pixel-art profile picture. It stays on your device.";
+"NSPhotoLibraryUsageDescription" = "RPS Retro lets you pick a photo for your pixel-art profile picture. It stays on your device.";
+"NSPhotoLibraryAddUsageDescription" = "RPS Retro does not save photos to your library.";
+"NSMicrophoneUsageDescription" = "RPS Retro uses the microphone only when you send a short voice message to your rival in Online Versus.";

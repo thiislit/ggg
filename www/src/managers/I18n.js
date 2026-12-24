@@ -71,3 +71,28 @@ export function tValue(prefix, value) {
     const text = t(key);
     return text === key ? String(value) : text;
 }
+
+/** Name stored for a player who never chose one (language independent, also sent online). */
+export const DEFAULT_PLAYER_NAME = 'PLAYER 1';
+
+/**
+ * Player name ready to show: the default name is shown in the current language
+ * ("PLAYER 1" / "JUGADOR 1"); any name the player chose is shown as is.
+ * @param {string | null | undefined} name
+ */
+export function displayName(name) {
+    if (!name || name === DEFAULT_PLAYER_NAME || name === t('DEFAULT_PLAYER_NAME')) {
+        return t('DEFAULT_PLAYER_NAME');
+    }
+    return name;
+}
+
+/**
+ * Name to store: if the player kept the default name shown in any language,
+ * the language-independent default is stored, so it follows later language changes.
+ * @param {string} name already trimmed and uppercased
+ */
+export function storableName(name) {
+    const defaults = Object.values(DICTIONARIES).map((dict) => dict.DEFAULT_PLAYER_NAME);
+    return !name || defaults.includes(name) ? DEFAULT_PLAYER_NAME : name;
+}

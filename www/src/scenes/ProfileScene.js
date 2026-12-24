@@ -363,7 +363,7 @@ export class ProfileScene extends Phaser.Scene {
         // --- FINAL BUTTON (using a reusable component) ---
         const btnText = this.fromStory ? t('CONFIRM_IDENTITY') : t('CONFIRM_PROFILE');
         const btnAction = () => {
-            const finalName = this.nameTxt.text.trim() || 'PLAYER 1';
+            const finalName = this.nameTxt.text.trim();
             DataManager.setName(finalName);
 
             if (this.fromStory) {

@@ -421,7 +421,9 @@ export class SettingsScene extends Phaser.Scene {
             })
             .setOrigin(0, 1)
             .setInteractive({ useHandCursor: true })
-            .on('pointerdown', () => window.open('privacy.html', '_self'));
+            .on('pointerdown', () =>
+                window.open(`privacy.html?lang=${getLanguage().toLowerCase()}`, '_self')
+            );
 
         this.add
             .text(width - 60, aboveSafeBottom(this, height - 30), t('CREDITS'), {

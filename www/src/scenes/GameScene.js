@@ -22,7 +22,7 @@ import { achievementContext } from '../ui/components/AchievementToast.js';
 import { GAME_STATE } from '../constants/game.js';
 import { GameStateManager } from '../managers/GameStateManager.js';
 import { OnlineVersusController } from './online/OnlineVersusController.js';
-import { t, tList } from '../managers/I18n.js';
+import { t, tList, DEFAULT_PLAYER_NAME } from '../managers/I18n.js';
 import { ICON } from '../ui/components/PixelIcons.js';
 
 export class GameScene extends Phaser.Scene {
@@ -32,7 +32,7 @@ export class GameScene extends Phaser.Scene {
         this.p1Health = 3;
         this.p2Health = 3;
         this.playerStats = [0, 0, 0];
-        this.playerName = 'PLAYER 1';
+        this.playerName = DEFAULT_PLAYER_NAME;
         this.dialogueDecks = { P1: {}, CPU: {} };
 
         // State Manager

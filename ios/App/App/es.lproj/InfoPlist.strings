@@ -1,0 +1,5 @@
+/* Permission prompts shown by iOS (Spanish). */
+"NSCameraUsageDescription" = "RPS Retro usa la cámara solo si te haces un selfie para tu foto de perfil pixel art. La foto se queda en tu dispositivo.";
+"NSPhotoLibraryUsageDescription" = "RPS Retro te deja elegir una foto para tu foto de perfil pixel art. La foto se queda en tu dispositivo.";
+"NSPhotoLibraryAddUsageDescription" = "RPS Retro no guarda fotos en tu galería.";
+"NSMicrophoneUsageDescription" = "RPS Retro usa el micrófono solo cuando envías un mensaje de voz corto a tu rival en Versus Online.";

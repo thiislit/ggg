@@ -1,6 +1,11 @@
 import { Storage } from './Storage.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
-import { setLanguage as applyLanguage } from './I18n.js';
+import {
+    setLanguage as applyLanguage,
+    displayName,
+    storableName,
+    DEFAULT_PLAYER_NAME,
+} from './I18n.js';
 import { GAME_DATA } from '../data/GameData.js';
 import { CONFIG } from '../data/config.js'; // Import CONFIG
 
@@ -127,7 +132,7 @@ export const DataManager = {
      */
     async init() {
         // Load profile
-        this.profile.name = await Storage.get(KEYS.PLAYER_NAME, 'PLAYER 1');
+        this.profile.name = await Storage.get(KEYS.PLAYER_NAME, DEFAULT_PLAYER_NAME);
         this.profile.species = await Storage.get(KEYS.PLAYER_SPECIES, GAME_DATA.SPECIES.HUMAN);
         this.profile.planet = await Storage.get(KEYS.PLAYER_PLANET, GAME_DATA.PLANETS.EARTH);
         this.profile.avatar = await Storage.get(
@@ -172,7 +177,7 @@ export const DataManager = {
      * @returns {Promise<void>}
      */
     async setName(name) {
-        const finalName = name.trim().toUpperCase().substring(0, 10) || 'PLAYER 1';
+        const finalName = storableName(name.trim().toUpperCase().substring(0, 10));
         this.profile.name = finalName;
         await Storage.set(KEYS.PLAYER_NAME, finalName);
     },
@@ -424,10 +429,17 @@ export const DataManager = {
 
     // Profile
     /**
-     * Gets the player's name.
+     * Gets the player's name, ready to show (the default name in the current language).
      * @returns {string} The player's current name.
      */
     getName() {
+        return displayName(this.profile.name);
+    },
+    /**
+     * Gets the stored name (language independent): the one sent to online rivals.
+     * @returns {string}
+     */
+    getStoredName() {
         return this.profile.name;
     },
     /**

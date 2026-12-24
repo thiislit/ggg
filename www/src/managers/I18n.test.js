@@ -1,4 +1,14 @@
-const { t, tList, tValue, setLanguage, detectDeviceLanguage, LANGUAGES } = require('./I18n.js');
+const {
+    t,
+    tList,
+    tValue,
+    setLanguage,
+    detectDeviceLanguage,
+    LANGUAGES,
+    displayName,
+    storableName,
+    DEFAULT_PLAYER_NAME,
+} = require('./I18n.js');
 const { EN } = require('../data/i18n/en.js');
 const { ES } = require('../data/i18n/es.js');
 
@@ -65,5 +75,21 @@ describe('I18n', () => {
                 expect([key, params(ES[key])]).toEqual([key, params(EN[key])]);
             }
         });
+    });
+
+    it('shows the default player name in the current language', () => {
+        setLanguage('ES');
+        expect(displayName(DEFAULT_PLAYER_NAME)).toBe('JUGADOR 1');
+        expect(displayName('AXEL')).toBe('AXEL');
+        setLanguage('EN');
+        expect(displayName(DEFAULT_PLAYER_NAME)).toBe('PLAYER 1');
+        expect(displayName('')).toBe('PLAYER 1');
+    });
+
+    it('stores the default name language-independently', () => {
+        expect(storableName('JUGADOR 1')).toBe(DEFAULT_PLAYER_NAME);
+        expect(storableName('PLAYER 1')).toBe(DEFAULT_PLAYER_NAME);
+        expect(storableName('')).toBe(DEFAULT_PLAYER_NAME);
+        expect(storableName('AXEL')).toBe('AXEL');
     });
 });

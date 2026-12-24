@@ -25,8 +25,10 @@ __mocks__/                  Test stand-ins that don't load the real Phaser
 
 ## Language conventions
 
-- Code, comments, JSDoc, test names, log messages and docs are written in **English**.
-- Player-facing text is never hard-coded: it goes through `t('KEY')` (see [Languages](#languages-english--spanish)). Spanish lives only in `data/i18n/es.js`.
+- Code, comments, JSDoc, test names, log messages and docs are written in **English**. This applies to everything new as well.
+- The game is fully bilingual (English / Spanish) and switches **completely** when the player changes language: titles, buttons, notices, story, credits and the privacy policy.
+- Player-facing text is never hard-coded: it goes through `t('KEY')` (see [Languages](#languages-english--spanish)), with the key added to **both** `data/i18n/en.js` and `data/i18n/es.js`. Spanish lives only in `data/i18n/es.js`.
+- Text outside the game also comes in both languages: `www/privacy.html` (opened with `?lang=en|es`) and the iOS permission prompts (`ios/App/App/en.lproj` and `es.lproj/InfoPlist.strings`; iOS shows them in the phone's language).
 
 ## Visual style (colors and text)
 
@@ -84,6 +86,7 @@ __mocks__/                  Test stand-ins that don't load the real Phaser
 - The first time, the player picks a language (`scenes/LanguageScene.js`, the phone's language appears first); later it is changed in OPTIONS → LANGUAGE. It is saved in `DataManager` (`language`).
 - The pixel font draws Á É Í Ó Ú badly: when shown they are written without the accent (`forPixelFont`); Ñ, ¡ ¿ and accented lowercase letters are kept.
 - Long text shrinks to fit on its own (`fitText` on buttons and the record).
+- Default player name: stored as `PLAYER 1` (`DEFAULT_PLAYER_NAME`, also what online rivals receive) and shown in the current language with `displayName()` ("PLAYER 1" / "JUGADOR 1"). `DataManager.getName()` returns the name ready to show; `getStoredName()` the stored one.
 - **Adding new text:** create the key in `en.js` and in `es.js` and use `t('KEY')`. **Adding a language:** copy `en.js`, translate it and register it in `I18n.js` (`DICTIONARIES` and `LANGUAGES`).
 
 ## Stats, achievements and tips

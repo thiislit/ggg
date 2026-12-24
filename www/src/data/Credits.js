@@ -23,8 +23,8 @@ export const CREDITS = {
         { heading: 'CR_A_GAME_BY', names: ['AXEL'] },
         { heading: 'CR_DESIGN', names: ['AXEL'] },
         { heading: 'CR_BUILT_WITH', names: ['PHASER 3', 'CAPACITOR', 'SUPABASE'] },
-        { heading: 'CR_BACKGROUNDS', names: ['CR_BACKGROUNDS_BY', 'BY DEEP-FOLD'] },
-        { heading: 'CR_FONT', names: ['PRESS START 2P', 'BY CODEMAN38'] },
+        { heading: 'CR_BACKGROUNDS', names: ['CR_BACKGROUNDS_BY', 'CR_BY_DEEP_FOLD'] },
+        { heading: 'CR_FONT', names: ['PRESS START 2P', 'CR_BY_CODEMAN38'] },
         { heading: 'CR_THANKS', names: ['CR_THANKS_1', 'CR_THANKS_2'] },
     ],
 };

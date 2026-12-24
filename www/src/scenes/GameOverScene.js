@@ -2,7 +2,7 @@ import { CONFIG } from '../data/config.js';
 import { flushAchievementToasts } from '../ui/components/AchievementToast.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { RematchHandshake } from '../managers/RematchHandshake.js';
-import { t } from '../managers/I18n.js';
+import { t, displayName } from '../managers/I18n.js';
 
 export class GameOverScene extends Phaser.Scene {
     constructor() {
@@ -219,7 +219,7 @@ export class GameOverScene extends Phaser.Scene {
                 color: CONFIG.PALETTE.MUTED_STR,
             })
             .setOrigin(0.5);
-        const rivalName = String(rival?.name || 'RIVAL').slice(0, 12);
+        const rivalName = displayName(String(rival?.name || t('RIVAL')).slice(0, 12));
         this.add
             .text(
                 width / 2,
