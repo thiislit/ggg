@@ -6,6 +6,7 @@ import { RetroButton } from '../ui/components/RetroButton.js';
 import { APP_VERSION } from '../constants/version.js';
 import { PIXEL_SKIN, addPixelFrame, fitText } from '../ui/components/PixelFrame.js';
 import { Onboarding } from '../managers/Onboarding.js';
+import { UpdateCheck } from '../managers/UpdateCheck.js';
 import { checkAchievements } from '../ui/components/AchievementToast.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
@@ -20,6 +21,7 @@ export class MainMenuScene extends Phaser.Scene {
     }
 
     async create() {
+        UpdateCheck.check(); // read version.json in the background, used after WHAT'S NEW
         RoundStreak.reset(); // the round streak is per game session
         // Back in the menu, the background is space only (no campaign galaxy or black hole)
         /** @type {any} */ (this.scene.get('BackgroundScene'))?.changeBackground?.(null);
@@ -238,8 +240,8 @@ export class MainMenuScene extends Phaser.Scene {
         // --- ENTRANCE EFFECT ---
         this.cameras.main.fadeIn(500, 0, 0, 0);
 
-        // Player who updated the game: show what's new once.
-        // Pending achievements (e.g. story completed) are notified afterwards, without overlapping.
+        // Player who updated the game: show what's new once. Then the "new version" notice,
+        // then pending achievements (e.g. story completed), without overlapping.
         const news = await Onboarding.takeWhatsNew(
             APP_VERSION,
             Onboarding.returningAtLaunch // not hasSeenIntro(): a new player has just seen the intro
@@ -250,10 +252,10 @@ export class MainMenuScene extends Phaser.Scene {
                 this.scene.bringToTop('WhatsNewScene');
                 this.scene
                     .get('WhatsNewScene')
-                    .events.once('shutdown', () => this.sys.isActive() && checkAchievements(this));
+                    .events.once('shutdown', () => this.sys.isActive() && this.showUpdateNotice());
             });
         } else {
-            this.time.delayedCall(800, () => checkAchievements(this));
+            this.time.delayedCall(800, () => this.showUpdateNotice());
         }
 
         // --- DEVELOPER SHORTCUTS: only with ?dev in the URL (never for players) ---
@@ -316,6 +318,21 @@ export class MainMenuScene extends Phaser.Scene {
             ease: 'Back.easeOut',
         });
         return button;
+    }
+
+    /** "New version" window if version.json announces one; achievements come after it. */
+    async showUpdateNotice() {
+        const notice = await UpdateCheck.pendingNotice();
+        if (!this.sys.isActive()) return;
+        if (!notice) {
+            checkAchievements(this);
+            return;
+        }
+        this.scene.launch('UpdateScene', notice);
+        this.scene.bringToTop('UpdateScene');
+        this.scene
+            .get('UpdateScene')
+            .events.once('shutdown', () => this.sys.isActive() && checkAchievements(this));
     }
 
     startDevCampaign(level) {

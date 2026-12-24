@@ -17,6 +17,7 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 - iOS permission prompts (camera, photos, microphone) in English and Spanish.
 - Browser tests for the first launch (language, story intro, profile, menu) and the whole Story mode up to the epilogue.
 - Hyperspace jump at the start of every match: the space background speeds up, the stars stretch into streaks and a flash marks the arrival.
+- "New version" notice in the main menu: the game reads `version.json` from the website and offers UPDATE (Play Store, App Store or page reload) or LATER. Versions below `minimumVersion` get a notice that cannot be closed.
 - LESS MOTION option (OPTIONS): turns off camera shakes, white flashes and the hyperspace jump. On the first launch it follows the system's "reduce motion" setting.
 
 ### Changed

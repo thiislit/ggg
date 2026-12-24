@@ -171,6 +171,14 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 
 `ui/components/OptionRow.js` (with tests): every row of OPTIONS and the ONLINE panel shares the same layout and theme colors. `SwitchRow` (label + ON/OFF), `SelectorRow` (label + ‹ value ›, with optional fixed colors per option) and the base `OptionRow` for custom controls (the ONLINE button). `refreshColors()` on each row recolors it after a theme change.
 
+## New version notice
+
+`managers/UpdateCheck.js` (with tests) + `scenes/UpdateScene.js`. `npm version` writes `www/version.json` (`{ latest, minimum }`) through `scripts/sync-version.mjs`; the main menu reads it (from the page's own site on the web, from `ONLINE_CONFIG.PUBLIC_GAME_URL` in the app) after WHAT'S NEW.
+- Newer `latest`: optional notice, UPDATE or LATER (once per version).
+- Below `minimum` (`minimumVersion` in package.json): notice that cannot be closed. Raise it only when old versions must stop playing, e.g. when the online protocol changes.
+- UPDATE reloads the page on the web and opens Google Play / the App Store in the app. Fill in `STORE_IDS.IOS_APP_STORE_ID` once Apple gives the id; until then iPhone gets no store button.
+- The notice only reaches players who already have this code, so it must ship before the first store release.
+
 ## Screen effects and LESS MOTION
 
 `managers/Motion.js` (with tests): use `shakeCamera(camera, ms, intensity)` and `flashCamera(camera, ms)` instead of `camera.shake` / `camera.flash`. With the LESS MOTION option on (`DataManager.isReducedMotion()`) they do nothing, and `playHyperspaceJump` (`ui/components/HyperspaceJump.js`) is skipped. On the first launch the option follows the system's `prefers-reduced-motion`.

@@ -7,6 +7,13 @@
 [build.environment]
   NODE_VERSION = "22"
 
+# "New version" notice: always fresh, and readable from the native app (another origin)
+[[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Access-Control-Allow-Origin = "*"
+
 # Basic security headers for the whole site
 [[headers]]
   for = "/*"

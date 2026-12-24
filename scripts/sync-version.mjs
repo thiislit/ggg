@@ -4,11 +4,15 @@
  *   - www/src/constants/version.js  (menu text)
  *   - android/app/build.gradle      (versionName / versionCode)
  *   - ios/App/App.xcodeproj         (MARKETING_VERSION / CURRENT_PROJECT_VERSION)
+ *   - www/version.json              ("new version" notice: latest + minimum, see UpdateCheck.js)
  *
  * Usual use: `npm version patch|minor|major` (run by the "version" hook).
  * It can also be run by hand: `npm run version:sync`.
  *
  * versionCode = major*10000 + minor*100 + patch  (1.1.0 -> 10100), always increasing.
+ *
+ * "minimumVersion" in package.json: older games get a required update notice. Raise it only
+ * when old versions must stop playing (e.g. the online protocol changed).
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -18,7 +22,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (path) => readFileSync(join(root, path), 'utf8');
 const write = (path, content) => writeFileSync(join(root, path), content);
 
-const { version } = JSON.parse(read('package.json'));
+const { version, minimumVersion = '1.0.0' } = JSON.parse(read('package.json'));
 const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
 if (!match) {
     console.error(`Unsupported version in package.json: "${version}" (expected X.Y.Z)`);
@@ -55,6 +59,11 @@ replaceOrFail(
     'ios/App/App.xcodeproj/project.pbxproj',
     /CURRENT_PROJECT_VERSION = [^;]+;/g,
     `CURRENT_PROJECT_VERSION = ${versionCode};`
+);
+write(
+    'www/version.json',
+    `${JSON.stringify({ latest: version, minimum: minimumVersion }, null, 2)}
+`
 );
 
 process.stdout.write(`Version ${version} (code ${versionCode}) applied to web, Android and iOS.\n`);
