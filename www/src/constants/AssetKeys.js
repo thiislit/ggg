@@ -30,19 +30,13 @@ export const ASSET_KEYS = {
         UI_BORDER: 'ui_border',
         UI_ROUND: 'ui_round',
         UI_RING: 'ui_ring',
-        BG_V3: 'v3_bg',
+        // Identificadores (ya no son imágenes): temas de color de opciones y niveles de campaña
         BG_GREEN: 'bg_green',
         BG_PURPLE: 'bg_purple',
         BG_BLUE: 'bg_blue',
         BG_CAMPAIGN_EASY: 'bg_campaign_easy',
         BG_CAMPAIGN_MEDIUM: 'bg_campaign_medium',
         BG_CAMPAIGN_HARD: 'bg_campaign_hard',
-        BG_NEW_1: 'bg_new_1',
-        BG_NEW_2: 'bg_new_2',
-        BG_NEW_3: 'bg_new_3',
-        BG_NEW_4: 'bg_new_4',
-        BG_NEW_5: 'bg_new_5',
-        BG_NEW_6: 'bg_new_6',
 
         // Nuevas claves de avatares
         AVATAR_ZORG: 'avatar_zorg', // Actualizado para coincidir con AssetManifest

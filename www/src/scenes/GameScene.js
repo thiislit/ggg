@@ -136,34 +136,17 @@ export class GameScene extends Phaser.Scene {
             this.p2Health = enemy.stats.health;
             this.cpuName = enemy.name;
 
-            // Lógica de backgrounds para Quick Play
-            let selectedBg;
-            const standardBackgrounds = [
-                'bg_purple',
-                'bg_new_1',
-                'bg_new_2',
-                'bg_new_3',
-                'bg_new_4',
-                'bg_new_5',
-                'bg_new_6',
+            // Fondo de Quick Play: el espacio de siempre (con el tema elegido). Con la historia
+            // completada, el 70% de las veces aparece además un escenario épico de campaña.
+            const campaignBackgrounds = [
+                ASSET_KEYS.IMAGES.BG_CAMPAIGN_EASY,
+                ASSET_KEYS.IMAGES.BG_CAMPAIGN_MEDIUM,
+                ASSET_KEYS.IMAGES.BG_CAMPAIGN_HARD,
             ];
-
-            if (DataManager.hasCompletedStory()) {
-                // Al completar la historia, los fondos épicos de campaña tienen 70% de probabilidad
-                const roll = Phaser.Math.Between(1, 100);
-                if (roll <= 70) {
-                    const campaignBackgrounds = [
-                        ASSET_KEYS.IMAGES.BG_CAMPAIGN_EASY,
-                        ASSET_KEYS.IMAGES.BG_CAMPAIGN_MEDIUM,
-                        ASSET_KEYS.IMAGES.BG_CAMPAIGN_HARD,
-                    ];
-                    selectedBg = Phaser.Utils.Array.GetRandom(campaignBackgrounds);
-                } else {
-                    selectedBg = Phaser.Utils.Array.GetRandom(standardBackgrounds);
-                }
-            } else {
-                selectedBg = Phaser.Utils.Array.GetRandom(standardBackgrounds);
-            }
+            const selectedBg =
+                DataManager.hasCompletedStory() && Phaser.Math.Between(1, 100) <= 70
+                    ? Phaser.Utils.Array.GetRandom(campaignBackgrounds)
+                    : null;
 
             const bgScene = /** @type {import('./BackgroundScene.js').BackgroundScene} */ (
                 this.scene.get('BackgroundScene')

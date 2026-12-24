@@ -21,6 +21,8 @@ export class MainMenuScene extends Phaser.Scene {
 
     async create() {
         RoundStreak.reset(); // la racha de rondas es por sesión de juego
+        // Al volver al menú, el fondo es solo el espacio (sin la galaxia o el agujero negro de campaña)
+        /** @type {any} */ (this.scene.get('BackgroundScene'))?.changeBackground?.(null);
         const { width, height } = this.scale;
 
         // Lanzar fondo (Estático)

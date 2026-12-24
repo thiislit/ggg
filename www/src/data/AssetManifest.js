@@ -25,21 +25,6 @@ export const ASSETS = {
         ],
     },
     IMAGES: {
-        BACKGROUNDS: [
-            { key: 'v3_bg', path: 'assets/backgrounds/v3_space.png' },
-            { key: 'bg_green', path: 'assets/backgrounds/bg_green.png' },
-            { key: 'bg_purple', path: 'assets/backgrounds/background2-morado.png' },
-            { key: 'bg_blue', path: 'assets/backgrounds/background3-azul.png' },
-            { key: 'bg_campaign_easy', path: 'assets/backgrounds/bg_campaign_easy.png' },
-            { key: 'bg_campaign_medium', path: 'assets/backgrounds/bg_campaign_medium.png' },
-            { key: 'bg_campaign_hard', path: 'assets/backgrounds/bg_campaign_hard.png' },
-            { key: 'bg_new_1', path: 'assets/backgrounds/bg_new_1.png' },
-            { key: 'bg_new_2', path: 'assets/backgrounds/bg_new_2.png' },
-            { key: 'bg_new_3', path: 'assets/backgrounds/bg_new_3.png' },
-            { key: 'bg_new_4', path: 'assets/backgrounds/bg_new_4.png' },
-            { key: 'bg_new_5', path: 'assets/backgrounds/bg_new_5.png' },
-            { key: 'bg_new_6', path: 'assets/backgrounds/bg_new_6.png' },
-        ],
         AVATARS: [
             { key: 'avatar_human_1', path: 'assets/avatars/human_1.png' },
             { key: 'avatar_human_2', path: 'assets/avatars/human_2.png' },

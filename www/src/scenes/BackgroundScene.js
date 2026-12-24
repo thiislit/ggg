@@ -66,7 +66,7 @@ export class BackgroundScene extends Phaser.Scene {
     /**
      * Ambiente del fondo para una pantalla o nivel. Los temas de color tiñen la nebulosa;
      * los niveles de campaña muestran su galaxia, estrella o agujero negro en el espacio.
-     * @param {string} textureKey
+     * @param {string | null} textureKey null = solo el espacio (quita el escenario de campaña)
      */
     changeBackground(textureKey) {
         if (THEMES.includes(textureKey)) this.parallax?.setTheme(textureKey);
