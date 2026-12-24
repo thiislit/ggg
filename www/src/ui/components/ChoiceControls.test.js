@@ -71,11 +71,11 @@ describe('ChoiceControls', () => {
 
         expect(buttons.playerButtons).toHaveLength(3);
         expect(buttons.cpuButtons).toHaveLength(0);
-        // Fila horizontal bajo el avatar: avatarY (414) + 160
+        // Horizontal row below the avatar: avatarY (414) + 160
         expect(scene.add.container).toHaveBeenCalledWith(90, 574);
         expect(scene.add.container).toHaveBeenCalledWith(200, 574);
         expect(scene.add.container).toHaveBeenCalledWith(310, 574);
-        // Contenedor del rival: mitad derecha, bajo la línea inferior de la grilla
+        // Rival's container: right half, below the grid's bottom line
         expect(buttons.onlineRivalDisplay).not.toBeNull();
         expect(buttons.onlineRivalDisplay.list).toHaveLength(2);
         expect(scene.add.container).toHaveBeenCalledWith(595, 910);

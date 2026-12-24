@@ -33,11 +33,11 @@ export class ProfileScene extends Phaser.Scene {
         const { width, height } = this.scale;
         const colors = CONFIG.THEME;
 
-        // 1. Fondo sólido
+        // 1. Solid background
         this.add.rectangle(0, 0, width, height, colors.BG, 1).setOrigin(0).setDepth(-100);
-        createSpaceParallax(this, DataManager.getBgTheme()); // el espacio deslizándose, debajo de todo
+        createSpaceParallax(this, DataManager.getBgTheme()); // space sliding by, below everything
 
-        // 2. Título Superior
+        // 2. Top title
         const titleText = this.fromStory ? t('PROFILE_TITLE_NEW') : t('PROFILE_TITLE');
         this.add
             .text(width / 2, belowSafeTop(this, height * 0.07), titleText, {
@@ -49,7 +49,7 @@ export class ProfileScene extends Phaser.Scene {
 
         const centerX = width / 2;
 
-        // --- SECCIÓN A: PLANETA (CAMPO CIRCULAR) ---
+        // --- SECTION A: PLANET (CIRCULAR FIELD) ---
         let currentY = height * 0.2;
         const P = GAME_DATA.PLANETS;
         this.planets = [P.EARTH, P.MARS, P.KEPLER, P.NEBULA];
@@ -69,7 +69,7 @@ export class ProfileScene extends Phaser.Scene {
             )
             .setOrigin(0.5);
 
-        // Usando el nuevo componente reutilizable
+        // Using the new reusable component
         new ArrowSelector(
             this,
             centerX,
@@ -115,11 +115,11 @@ export class ProfileScene extends Phaser.Scene {
                     : planetConfigs[initialPlanet].anim
             );
 
-        // --- SECCIÓN B: NOMBRE (TEXTO EDITABLE CON BOTÓN OK) ---
+        // --- SECTION B: NAME (EDITABLE TEXT WITH OK BUTTON) ---
         currentY += 160;
         const name = DataManager.getName();
 
-        // Etiqueta arriba
+        // Label above
         this.add
             .text(centerX, currentY - 50, t('CODENAME'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -128,12 +128,12 @@ export class ProfileScene extends Phaser.Scene {
             })
             .setOrigin(0.5);
 
-        // Contenedor del Input Visual
-        this.nameFieldY = currentY; // para colocar la casilla invisible del teclado
+        // Visual input container
+        this.nameFieldY = currentY; // to place the invisible keyboard field
         const inputContainer = this.add.container(centerX, currentY);
 
-        // Fondo del campo de texto
-        // (la gráfica se queda siempre: es la zona táctil; solo se dibuja sin el panel 16 bits)
+        // Text field background
+        // (the graphic always stays: it is the touch area; it is only drawn without the 16-bit panel)
         const inputFrame = addPixelFrame(
             this,
             PIXEL_SKIN.PANEL,
@@ -152,7 +152,7 @@ export class ProfileScene extends Phaser.Scene {
             inputBg.strokeRoundedRect(-140, -25, 200, 50, 8);
         }
 
-        // Texto del nombre (dentro del fondo)
+        // Name text (inside the background)
         this.nameTxt = this.add
             .text(inputFrame ? -124 : -130, 0, name, {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -161,7 +161,7 @@ export class ProfileScene extends Phaser.Scene {
             })
             .setOrigin(0, 0.5);
 
-        // Botón OK al lado
+        // OK button next to it
         const okBtn = this.add.container(100, 0);
         const okFrame = addPixelFrame(this, PIXEL_SKIN.BUTTON, 0, 0, 72, 54, colors.PRIMARY, 3);
         const okBg = this.add.graphics();
@@ -189,7 +189,7 @@ export class ProfileScene extends Phaser.Scene {
 
         inputContainer.add([inputFrame, inputBg, this.nameTxt, okBtn].filter(Boolean));
 
-        // --- CURSOR PARPADEANTE ---
+        // --- BLINKING CURSOR ---
         this.cursor = this.add
             .text(0, 0, '_', {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -209,7 +209,7 @@ export class ProfileScene extends Phaser.Scene {
             ease: 'Step',
         });
 
-        // Acción al pulsar el botón OK o el fondo del nombre
+        // Action when pressing the OK button or the name background
         const triggerEdit = () => {
             AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
             this.tweens.add({ targets: okBtn, scale: 0.9, duration: 80, yoyo: true });
@@ -223,7 +223,7 @@ export class ProfileScene extends Phaser.Scene {
         );
         inputBg.on('pointerdown', triggerEdit);
 
-        // Limpiar input al salir
+        // Clear the input when leaving
         this.events.on('shutdown', () => {
             if (this.hiddenInput) {
                 this.hiddenInput.remove();
@@ -231,9 +231,9 @@ export class ProfileScene extends Phaser.Scene {
             }
         });
 
-        // --- SECCIÓN C: AVATAR (CAMPO CUADRADO) ---
+        // --- SECTION C: AVATAR (SQUARE FIELD) ---
         currentY += 180;
-        const A = ASSET_KEYS.IMAGES; // Usar ASSET_KEYS.IMAGES directamente
+        const A = ASSET_KEYS.IMAGES; // Use ASSET_KEYS.IMAGES directly
         let allPlayerAvatars = [
             A.PLAYER_AVATAR_ALIEN_2,
             A.PLAYER_AVATAR_ALIEN_3,
@@ -244,27 +244,27 @@ export class ProfileScene extends Phaser.Scene {
             A.PLAYER_AVATAR_JOHN,
         ];
 
-        // Añadir el avatar de Zorg (alien-1) si la historia está completada
+        // Add Zorg's avatar (alien-1) if the story is completed
         if (DataManager.hasCompletedStory()) {
-            allPlayerAvatars.unshift(A.PLAYER_AVATAR_ALIEN_1); // Añadir al principio
+            allPlayerAvatars.unshift(A.PLAYER_AVATAR_ALIEN_1); // Add at the beginning
         }
 
-        // Al final: tu propia foto en pixel art (📷 ADD PHOTO si aún no hay)
+        // At the end: your own pixel art photo (📷 ADD PHOTO if there is none yet)
         allPlayerAvatars.push(CUSTOM_AVATAR_KEY);
         this.avatars = allPlayerAvatars;
         let savedAvatar = DataManager.getAvatar();
 
-        // Asegurarse de que el avatar guardado sea válido para la selección actual
-        // Foto elegida pero borrada: volver al último avatar del juego
+        // Make sure the saved avatar is valid for the current selection
+        // Photo chosen but deleted: go back to the last in-game avatar
         if (savedAvatar === CUSTOM_AVATAR_KEY && !this.textures.exists(CUSTOM_AVATAR_KEY)) {
             savedAvatar = DataManager.getPublicAvatar();
         }
         let initialAvatarIndex = this.avatars.indexOf(savedAvatar);
         if (initialAvatarIndex === -1) {
-            // Si el avatar guardado no está disponible (ej. alien-1 antes de completar historia)
-            // o si es un avatar que no existe, seleccionamos el primer avatar disponible.
+            // If the saved avatar is not available (e.g. alien-1 before completing the story)
+            // or it is an avatar that does not exist, we select the first available avatar.
             initialAvatarIndex = 0;
-            // También actualizamos el DataManager para que refleje el avatar disponible
+            // We also update the DataManager so it reflects the available avatar
             DataManager.setAvatar(this.avatars[initialAvatarIndex]);
         }
         this.avatarIdx = initialAvatarIndex;
@@ -292,8 +292,8 @@ export class ProfileScene extends Phaser.Scene {
             .image(centerX, currentY, '__DEFAULT')
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => this.isPhotoSelected() && this.openPhoto());
-        // Sin foto todavía: invitación a añadirla
-        // (el emoji va aparte: la fuente pixel no tiene emojis)
+        // No photo yet: invitation to add one
+        // (the icon goes separately: the pixel font has no emojis)
         this.photoPlaceholder = this.add.container(centerX, currentY, [
             addIcon(this, 0, -36, ICON.CAMERA, 4),
             this.add
@@ -310,7 +310,7 @@ export class ProfileScene extends Phaser.Scene {
             .setSize(180, 180)
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => this.openPhoto());
-        // Con foto: botón 📷 en la esquina para cambiarla
+        // With a photo: 📷 button in the corner to change it
         this.photoBadge = this.add.container(centerX + 92, currentY - 92);
         const badgeBg =
             addPixelImage(this, PIXEL_SKIN.ROUND, 0, 0, 2, colors.PRIMARY) ||
@@ -333,7 +333,7 @@ export class ProfileScene extends Phaser.Scene {
             );
         }
 
-        // --- SECCIÓN D: ESPECIE (TEXTO CON FLECHAS) ---
+        // --- SECTION D: SPECIES (TEXT WITH ARROWS) ---
         currentY += 200;
         const S = GAME_DATA.SPECIES;
         this.speciesList = [S.CYBORG, S.HUMAN, S.ALIEN];
@@ -360,7 +360,7 @@ export class ProfileScene extends Phaser.Scene {
             this.updateSpecies(dir)
         );
 
-        // --- BOTÓN FINAL (Usando Componente Reutilizable) ---
+        // --- FINAL BUTTON (using a reusable component) ---
         const btnText = this.fromStory ? t('CONFIRM_IDENTITY') : t('CONFIRM_PROFILE');
         const btnAction = () => {
             const finalName = this.nameTxt.text.trim() || 'PLAYER 1';
@@ -384,9 +384,9 @@ export class ProfileScene extends Phaser.Scene {
             this.hiddenInput.autocapitalize = 'characters';
             this.hiddenInput.autocomplete = 'off';
             this.hiddenInput.spellcheck = false;
-            // Invisible pero FIJA arriba, dentro de la pantalla: si quedara fuera (antes iba
-            // debajo del juego), Safari en iPhone desplaza la página para mostrarla al abrir el
-            // teclado y el recuadro del nombre se sale de la vista. 16px evita el zoom de iOS.
+            // Invisible but FIXED at the top, inside the screen: if it were outside (it used to be
+            // below the game), Safari on iPhone scrolls the page to show it when the keyboard
+            // opens and the name box goes out of view. 16px avoids the iOS zoom.
             Object.assign(this.hiddenInput.style, {
                 position: 'fixed',
                 top: `${Math.round((this.nameFieldY / this.scale.height) * 100)}%`,
@@ -425,13 +425,13 @@ export class ProfileScene extends Phaser.Scene {
     }
 
     updateCursorPosition() {
-        // Posicionar el cursor justo después del texto actual
+        // Place the cursor right after the current text
         const textWidth = this.nameTxt.width;
         this.cursor.x = this.nameTxt.x + textWidth + 5;
     }
 
     stopEditingName() {
-        // Por si el navegador desplazó la página al abrir el teclado: volver a su sitio
+        // In case the browser scrolled the page when opening the keyboard: put it back
         window.scrollTo(0, 0);
         this.cursor.setVisible(false);
         const finalName = this.nameTxt.text.trim() || 'PLAYER 1';
@@ -484,7 +484,7 @@ export class ProfileScene extends Phaser.Scene {
         this.avatarIdx = (this.avatarIdx + dir + this.avatars.length) % this.avatars.length;
         const a = this.avatars[this.avatarIdx];
         this.showAvatar(a);
-        // "ADD PHOTO" sin foto no cambia tu avatar: solo invita a añadirla
+        // "ADD PHOTO" without a photo does not change your avatar: it only invites you to add one
         if (a !== CUSTOM_AVATAR_KEY || this.textures.exists(CUSTOM_AVATAR_KEY)) {
             DataManager.setAvatar(a);
         }
@@ -502,7 +502,7 @@ export class ProfileScene extends Phaser.Scene {
         return this.avatars[this.avatarIdx] === CUSTOM_AVATAR_KEY;
     }
 
-    /** Muestra un avatar del juego, tu foto, o la invitación "ADD PHOTO". */
+    /** Shows an in-game avatar, your photo, or the "ADD PHOTO" invitation. */
     showAvatar(key) {
         const isPhoto = key === CUSTOM_AVATAR_KEY;
         const hasPhoto = this.textures.exists(CUSTOM_AVATAR_KEY);
@@ -511,15 +511,15 @@ export class ProfileScene extends Phaser.Scene {
         this.avatarPreview.setVisible(!isPhoto || hasPhoto);
         if (isPhoto && !hasPhoto) return;
         this.avatarPreview.setTexture(key);
-        // Los avatares del juego miden 500 px (x0.4 = 200); la foto, 288 px
+        // In-game avatars are 500 px (x0.4 = 200); the photo, 288 px
         this.avatarBaseScale = isPhoto ? 184 / this.avatarPreview.width : 0.4;
         this.avatarPreview.setScale(this.avatarBaseScale);
     }
 
-    /** Abre YOUR PHOTO (cámara / galería / estilo) y al volver refresca el avatar. */
+    /** Opens YOUR PHOTO (camera / gallery / style) and refreshes the avatar when coming back. */
     openPhoto() {
         AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
-        // Soltar la textura de la foto: el editor puede reemplazarla
+        // Release the photo texture: the editor may replace it
         this.avatarPreview.setTexture('__DEFAULT');
         this.scene.launch('PhotoScene');
         this.scene.bringToTop('PhotoScene');
@@ -527,7 +527,7 @@ export class ProfileScene extends Phaser.Scene {
             const saved = DataManager.getAvatar();
             const index = this.avatars.indexOf(saved);
             if (saved === CUSTOM_AVATAR_KEY || index === -1) {
-                // Se guardó una foto: mostrarla. Se borró: volver al último avatar del juego.
+                // A photo was saved: show it. It was deleted: go back to the last in-game avatar.
                 const hasPhoto = this.textures.exists(CUSTOM_AVATAR_KEY);
                 const key = hasPhoto ? CUSTOM_AVATAR_KEY : DataManager.getPublicAvatar();
                 this.avatarIdx = Math.max(0, this.avatars.indexOf(key));

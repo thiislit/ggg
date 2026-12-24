@@ -1,23 +1,23 @@
 /**
- * Transiciones 16 bits: cuando una pantalla hace fundido (camera.fadeIn / fadeOut),
- * la imagen además se "pixela" por escalones, como en los juegos de SNES.
+ * 16-bit transitions: when a screen fades (camera.fadeIn / fadeOut),
+ * the image also "pixelates" in steps, like in SNES games.
  *
- * Se engancha una sola vez a la cámara de Phaser, así ninguna escena tiene que
- * cambiar. El efecto de pixelado solo existe con WebGL; sin él, el fundido queda
- * igual que antes.
+ * It hooks into the Phaser camera only once, so no scene has to
+ * change. The pixelate effect only exists with WebGL; without it, the fade stays
+ * the same as before.
  */
 
-/** Tamaño máximo de los "píxeles gordos" al principio/final de la transición. */
+/** Maximum size of the "fat pixels" at the start/end of the transition. */
 export const MAX_PIXEL = 24;
-/** Número de escalones (cuantos menos, más "retro" se ve). */
+/** Number of steps (the fewer, the more "retro" it looks). */
 export const STEPS = 6;
 
 /**
- * Anima el pixelado de una cámara.
- * @param {any} camera Cámara de Phaser
+ * Animates a camera's pixelation.
+ * @param {any} camera Phaser camera
  * @param {number} duration ms
- * @param {'in' | 'out'} direction in = de pixelado a nítido, out = de nítido a pixelado
- * @returns {boolean} false si no hay efecto disponible (sin WebGL)
+ * @param {'in' | 'out'} direction in = from pixelated to sharp, out = from sharp to pixelated
+ * @returns {boolean} false if no effect is available (no WebGL)
  */
 export function pixelateCamera(camera, duration, direction) {
     const fx = camera?.postFX?.addPixelate?.(direction === 'in' ? MAX_PIXEL : 0);
@@ -30,7 +30,7 @@ export function pixelateCamera(camera, duration, direction) {
         ease: 'Stepped',
         easeParams: [STEPS],
         onComplete: () => {
-            // Al entrar, quitar el efecto para no gastar nada durante el juego
+            // On entering, remove the effect so nothing is spent during the game
             if (direction === 'in') camera.postFX?.remove?.(fx);
         },
     });
@@ -38,7 +38,7 @@ export function pixelateCamera(camera, duration, direction) {
 }
 
 /**
- * Engancha el pixelado a fadeIn/fadeOut de todas las cámaras (una sola vez).
+ * Hooks the pixelation into fadeIn/fadeOut of every camera (only once).
  * @param {any} CameraClass Phaser.Cameras.Scene2D.Camera
  */
 export function installPixelTransitions(CameraClass) {

@@ -49,7 +49,7 @@ describe('Onboarding', () => {
         await Onboarding.init();
         expect(Onboarding.shouldShowTip(TIPS.MATCH_VOICE)).toBe(true);
         await Onboarding.markTipSeen(TIPS.MATCH_VOICE);
-        await Onboarding.init(); // como al reabrir el juego
+        await Onboarding.init(); // like reopening the game
         expect(Onboarding.shouldShowTip(TIPS.MATCH_VOICE)).toBe(false);
         expect(Onboarding.shouldShowTip(TIPS.LOBBY_SHARE)).toBe(true);
     });

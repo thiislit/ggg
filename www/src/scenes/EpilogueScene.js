@@ -14,7 +14,7 @@ export class EpilogueScene extends Phaser.Scene {
         this.storySteps = [
             {
                 char: 'ZORG',
-                text: 'EPI_ZORG', // clave de traducción (data/i18n)
+                text: 'EPI_ZORG', // translation key (data/i18n)
                 type: 'zorg-speak',
                 image: ASSET_KEYS.IMAGES.AVATAR_ZORG,
             },
@@ -49,7 +49,7 @@ export class EpilogueScene extends Phaser.Scene {
     create() {
         const { width, height } = this.scale;
 
-        // 1. Iniciar música y fondo
+        // 1. Start music and background
         AudioManager.playMusic(this, ASSET_KEYS.AUDIO.MUSIC_BGM);
         const bgScene = /** @type {import('./BackgroundScene.js').BackgroundScene} */ (
             this.scene.get('BackgroundScene')
@@ -58,7 +58,7 @@ export class EpilogueScene extends Phaser.Scene {
             bgScene.changeBackground(ASSET_KEYS.IMAGES.BG_CAMPAIGN_HARD);
         }
 
-        // 2. Personajes
+        // 2. Characters
         this.zorg = this.add
             .image(width / 2, height * 0.45, ASSET_KEYS.IMAGES.AVATAR_ZORG)
             .setScale(CONFIG.UI.EPILOGUE.ZORG_SCALE)
@@ -131,7 +131,7 @@ export class EpilogueScene extends Phaser.Scene {
     }
 
     handleInput() {
-        // Durante los créditos los toques solo aceleran el scroll (antes relanzaban la transición)
+        // During the credits taps only speed up the scroll (before they relaunched the transition)
         if (this.endButton || this.inCredits) return;
         if (this.isTyping) {
             if (this.currentDialogueBox) this.currentDialogueBox.forceComplete();
@@ -195,7 +195,7 @@ export class EpilogueScene extends Phaser.Scene {
     transitionToCredits() {
         if (this.inCredits) return;
         this.inCredits = true;
-        // Ocultar todo antes de la transición
+        // Hide everything before the transition
         if (this.activeCharacter) this.activeCharacter.setAlpha(0);
         this.tweens.killTweensOf(this.tapText);
         this.tapText.setVisible(false);
@@ -214,7 +214,7 @@ export class EpilogueScene extends Phaser.Scene {
             this.heartTimer = null;
         }
 
-        // Velo oscuro: el espacio del fondo se intuye detrás sin restar legibilidad
+        // Dark veil: the background space shows faintly behind without hurting readability
         this.add.rectangle(0, 0, width, height, 0x000000, 0.88).setOrigin(0).setDepth(5000);
         this.cameras.main.fadeIn(800, 0, 0, 0);
 
@@ -240,12 +240,12 @@ export class EpilogueScene extends Phaser.Scene {
             y += 70;
         };
 
-        // Título
+        // Title
         addLine(CREDITS.TITLE, '40px', CONFIG.THEME.primaryStr, 16);
         addLine(CREDITS.VERSION, '12px', CONFIG.PALETTE.MUTED_STR, 60);
         addDivider();
 
-        // Secciones
+        // Sections
         CREDITS.SECTIONS.forEach(({ heading, names }) => {
             addLine(t(heading), '14px', CONFIG.THEME.secondaryStr, 22);
             names.forEach((name, i) =>
@@ -254,11 +254,11 @@ export class EpilogueScene extends Phaser.Scene {
         });
         addDivider();
 
-        // Mensaje del creador
+        // Creator's message
         addLine(t(CREDITS.MESSAGE), '16px', CONFIG.THEME.accentStr, 24);
         addLine(`— ${CREDITS.AUTHOR}`, '12px', CONFIG.PALETTE.SUBTLE_STR, 90);
 
-        // Contacto
+        // Contact
         addLine(t('CONTACT'), '14px', CONFIG.THEME.secondaryStr, 22);
         CREDITS.CONTACT.forEach(({ label, value }, i) => {
             addLine(label, '10px', CONFIG.PALETTE.MUTED_STR, 10);
@@ -266,12 +266,12 @@ export class EpilogueScene extends Phaser.Scene {
         });
         addLine(`© ${CREDITS.YEAR} ${CREDITS.AUTHOR}`, '10px', CONFIG.PALETTE.DIM_STR, 0);
 
-        // Velocidad constante de lectura; mantener pulsado acelera
+        // Constant reading speed; holding down speeds it up
         const distance = height + 60 + y;
         const scroll = this.tweens.add({
             targets: content,
             y: -y - 40,
-            duration: (distance / 75) * 1000, // ~75 px por segundo
+            duration: (distance / 75) * 1000, // ~75 px per second
             ease: 'Linear',
             onComplete: () => this.showCreditsEnd(),
         });
@@ -279,7 +279,7 @@ export class EpilogueScene extends Phaser.Scene {
         this.input.on('pointerup', () => scroll.setTimeScale(1));
     }
 
-    /** Cierre de los créditos: agradecimiento centrado y botón al menú. */
+    /** End of the credits: centered thanks and a button to the menu. */
     showCreditsEnd() {
         const { width, height } = this.scale;
         const thanks = this.add

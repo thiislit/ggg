@@ -1,12 +1,12 @@
 import { AudioManager } from './AudioManager.js';
 
-/** Volumen del despegue respecto al de efectos (es un sonido de fondo: discreto). */
+/** Takeoff volume relative to the effects volume (it is a background sound: discreet). */
 const LEVEL = 0.45;
 
 /**
- * Sonido de despegue generado (sin archivo): ruido grave filtrado.
- * Encendido que chisporrotea → rugido al despegar → se apaga a medida que el cohete se aleja.
- * Respeta el silencio y el volumen de efectos (va por el destino del gestor de sonido de Phaser).
+ * Generated takeoff sound (no file): filtered low noise.
+ * Crackling ignition → roar on takeoff → fades as the rocket moves away.
+ * Respects mute and the effects volume (goes through Phaser's sound manager destination).
  * @param {Phaser.Scene} scene
  * @param {{ ignitionMs: number, flightMs: number, sputter?: boolean }} timing
  */
@@ -22,14 +22,14 @@ export function playRocketLaunch(scene, { ignitionMs, flightMs, sputter = false 
     const flight = flightMs / 1000;
     const total = ignition + flight;
 
-    // Ruido blanco
+    // White noise
     const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (total + 0.2)), ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
 
-    // Filtro: grave al encender, se abre al despegar, se cierra al alejarse
+    // Filter: low on ignition, opens on takeoff, closes as it moves away
     const filter = ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.Q.value = 0.8;
@@ -38,7 +38,7 @@ export function playRocketLaunch(scene, { ignitionMs, flightMs, sputter = false 
     filter.frequency.linearRampToValueAtTime(1400, now + ignition + 0.35);
     filter.frequency.exponentialRampToValueAtTime(260, now + total);
 
-    // Retumbe grave
+    // Low rumble
     const rumble = ctx.createOscillator();
     rumble.type = 'sawtooth';
     rumble.frequency.setValueAtTime(48, now);
@@ -47,12 +47,12 @@ export function playRocketLaunch(scene, { ignitionMs, flightMs, sputter = false 
     const rumbleGain = ctx.createGain();
     rumbleGain.gain.value = 0.25;
 
-    // Volumen general
+    // Overall volume
     const gain = ctx.createGain();
     const g = gain.gain;
     g.setValueAtTime(0.0001, now);
     if (sputter) {
-        // Falso arranque: dos petardeos antes de encender de verdad
+        // False start: two sputters before really igniting
         const step = ignition / 4;
         g.linearRampToValueAtTime(volume * 0.5, now + step * 0.5);
         g.linearRampToValueAtTime(volume * 0.05, now + step);
@@ -60,7 +60,7 @@ export function playRocketLaunch(scene, { ignitionMs, flightMs, sputter = false 
         g.linearRampToValueAtTime(volume * 0.05, now + step * 2.2);
     }
     g.linearRampToValueAtTime(volume * 0.45, now + ignition * 0.95);
-    g.linearRampToValueAtTime(volume, now + ignition + 0.3); // ¡despegue!
+    g.linearRampToValueAtTime(volume, now + ignition + 0.3); // liftoff!
     g.setValueAtTime(volume, now + ignition + 0.9);
     g.exponentialRampToValueAtTime(0.0001, now + total);
 
@@ -73,7 +73,7 @@ export function playRocketLaunch(scene, { ignitionMs, flightMs, sputter = false 
     rumble.stop(now + total + 0.1);
 }
 
-/** Ruido blanco de `seconds` segundos. */
+/** White noise of `seconds` seconds. */
 function noiseSource(ctx, seconds) {
     const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * seconds), ctx.sampleRate);
     const data = buffer.getChannelData(0);
@@ -84,9 +84,9 @@ function noiseSource(ctx, seconds) {
 }
 
 /**
- * Sonido de viaje: el cohete pasa cerca (zumbido de motor + soplido que sube),
- * cruza de un lado al otro del estéreo y se apaga al alejarse hacia el planeta.
- * Al llegar, un "ding" suave.
+ * Voyage sound: the rocket passes close by (engine hum + rising whoosh),
+ * crosses from one side of the stereo field to the other and fades as it heads to the planet.
+ * On arrival, a soft "ding".
  * @param {Phaser.Scene} scene
  * @param {{ durationMs: number, fromLeft: boolean }} options
  */
@@ -99,17 +99,17 @@ export function playRocketVoyage(scene, { durationMs, fromLeft }) {
 
     const now = ctx.currentTime;
     const total = durationMs / 1000;
-    const peak = now + total * 0.3; // momento en que pasa más cerca
+    const peak = now + total * 0.3; // moment when it passes closest
     const out = manager.destination || ctx.destination;
 
-    // Estéreo: de un lado al otro, siguiendo al cohete
+    // Stereo: from one side to the other, following the rocket
     const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
     if (pan) {
         pan.pan.setValueAtTime(fromLeft ? -0.9 : 0.9, now);
         pan.pan.linearRampToValueAtTime(fromLeft ? 0.6 : -0.6, now + total);
     }
 
-    // Soplido: ruido por un filtro de banda que baja de tono al pasar (efecto Doppler)
+    // Whoosh: noise through a band-pass filter that drops in pitch as it passes (Doppler effect)
     const noise = noiseSource(ctx, total + 0.2);
     const band = ctx.createBiquadFilter();
     band.type = 'bandpass';
@@ -118,7 +118,7 @@ export function playRocketVoyage(scene, { durationMs, fromLeft }) {
     band.frequency.linearRampToValueAtTime(1300, peak);
     band.frequency.exponentialRampToValueAtTime(300, now + total);
 
-    // Zumbido del motor
+    // Engine hum
     const hum = ctx.createOscillator();
     hum.type = 'triangle';
     hum.frequency.setValueAtTime(120, now);
@@ -141,7 +141,7 @@ export function playRocketVoyage(scene, { durationMs, fromLeft }) {
     noise.stop(now + total + 0.1);
     hum.stop(now + total + 0.1);
 
-    // Llegada al planeta: "ding" de dos notas, lejano
+    // Arrival at the planet: distant two-note "ding"
     [880, 1320].forEach((freq, i) => {
         const start = now + total + i * 0.12;
         const tone = ctx.createOscillator();

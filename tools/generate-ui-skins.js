@@ -1,14 +1,14 @@
 /**
- * Genera las plantillas 16 bits de la interfaz (www/assets/ui/*.png).
+ * Generates the 16-bit UI templates (www/assets/ui/*.png).
  *
  *   node tools/generate-ui-skins.js
  *
- * Son PNG de 16x16 (los redondos, 24x24) en GRIS: el juego los estira en 9 partes (esquinas de 4 px fijas)
- * y los pinta con el color del tema (tinte = multiplicar). Por eso:
- *   - blanco  = color del tema al 100 %
- *   - grises  = tonos más oscuros del mismo color
- *   - casi negro = contorno (no le afecta el color)
- * Se pueden redibujar a mano (Aseprite, etc.) respetando 16x16 y los cortes de 4 px.
+ * They are 16x16 PNGs (the round ones, 24x24) in GRAY: the game stretches them in 9 parts (fixed 4 px corners)
+ * and paints them with the theme color (tint = multiply). That is why:
+ *   - white  = theme color at 100 %
+ *   - grays  = darker tones of the same color
+ *   - almost black = outline (not affected by the color)
+ * They can be redrawn by hand (Aseprite, etc.) keeping 16x16 and the 4 px cuts.
  */
 import path from 'node:path';
 import fs from 'node:fs';
@@ -20,7 +20,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const GRAY = { K: 28, W: 255, H: 225, F: 185, S: 120, D: 80, i: 30 };
 
 const SKINS = {
-    // Botón: contorno, brillo arriba/izquierda, sombra y relieve abajo
+    // Button: outline, highlight top/left, shadow and bevel at the bottom
     ui_button: [
         '..KKKKKKKKKKKK..',
         '.KWWWWWWWWWWWWK.',
@@ -39,7 +39,7 @@ const SKINS = {
         '.KDDDDDDDDDDDDK.',
         '..KKKKKKKKKKKK..',
     ],
-    // Botón presionado: sin relieve, luz invertida, baja 2 px
+    // Pressed button: no bevel, inverted light, moves down 2 px
     ui_button_down: [
         '................',
         '................',
@@ -58,7 +58,7 @@ const SKINS = {
         '.KHHHHHHHHHHHHK.',
         '..KKKKKKKKKKKK..',
     ],
-    // Panel tipo ventana de RPG: doble borde y fondo oscuro
+    // RPG-window style panel: double border and dark background
     ui_panel: [
         '..KKKKKKKKKKKK..',
         '.KWWWWWWWWWWWWK.',
@@ -80,32 +80,32 @@ const SKINS = {
 };
 
 /**
- * Botones redondos 24x24 dibujados por fórmula (círculo pixel art con luz arriba-izquierda).
- * - ui_round: relleno del color del tema (botón PLAY / NEXT)
- * - ui_ring: aro de color con el centro transparente (piedra, papel, tijera, emojis)
+ * 24x24 round buttons drawn by formula (pixel art circle lit from the top-left).
+ * - ui_round: filled with the theme color (PLAY / NEXT button)
+ * - ui_ring: colored ring with a transparent center (rock, paper, scissors, emojis)
  */
 function drawRound(size, hollow) {
     const rows = [];
-    const c = (size - 1) / 2; // centro entre píxeles
-    const outer = c + 0.5; // radio exterior (perfil de círculo limpio, sin bultos)
+    const c = (size - 1) / 2; // center between pixels
+    const outer = c + 0.5; // outer radius (clean circle profile, no bumps)
     for (let y = 0; y < size; y++) {
         let row = '';
         for (let x = 0; x < size; x++) {
             const dx = x - c;
             const dy = y - c;
             const d = Math.hypot(dx, dy);
-            const light = -(dx + dy) / (Math.SQRT2 * (d || 1)); // 1 = arriba-izquierda
+            const light = -(dx + dy) / (Math.SQRT2 * (d || 1)); // 1 = top-left
             if (d > outer) row += '.';
             else if (d > outer - 1.1)
-                row += 'K'; // contorno
+                row += 'K'; // outline
             else if (d > outer - (hollow ? 2.6 : 3.1))
                 row += light > 0.45 ? 'W' : light > -0.1 ? 'H' : light > -0.6 ? 'S' : 'D';
             else if (hollow && d > outer - 3.5)
-                row += 'K'; // contorno interior
+                row += 'K'; // inner outline
             else if (hollow)
-                row += '.'; // centro transparente
+                row += '.'; // transparent center
             else if (Math.hypot(x - c * 0.65, y - c * 0.65) < size * 0.1)
-                row += 'W'; // brillo
+                row += 'W'; // highlight
             else row += 'F';
         }
         rows.push(row);
@@ -113,10 +113,10 @@ function drawRound(size, hollow) {
     return rows;
 }
 /**
- * Marco de pantalla con ESQUINAS REDONDEADAS (80x80, centro transparente), para que
- * siga la curva de las pantallas de los teléfonos modernos. Borde de 4 px con relieve.
- * Se estira en 9 partes con esquinas de 38 px (BORDER_SLICE en PixelFrame.js).
- * Radio 34 px x 3 = ~102 unidades del juego ≈ 55 px reales: cubre hasta los iPhone Pro.
+ * Screen frame with ROUNDED CORNERS (80x80, transparent center), so it
+ * follows the curve of modern phone screens. 4 px border with bevel.
+ * Stretched in 9 parts with 38 px corners (BORDER_SLICE in PixelFrame.js).
+ * Radius 34 px x 3 = ~102 game units ≈ 55 real px: covers up to iPhone Pro models.
  */
 function drawRoundedBorder(size = 80, radius = 34, thickness = 4) {
     const rows = [];
@@ -148,10 +148,10 @@ function drawRoundedBorder(size = 80, radius = 34, thickness = 4) {
                 nx = ex;
                 ny = ey;
             }
-            const light = -(nx + ny) / Math.SQRT2; // 1 = arriba-izquierda
+            const light = -(nx + ny) / Math.SQRT2; // 1 = top-left
             if (depth < 0 || depth >= thickness) row += '.';
             else if (depth < 1 || depth >= thickness - 1)
-                row += 'K'; // contornos
+                row += 'K'; // outlines
             else if (depth < 2) row += light > 0.2 ? 'W' : light < -0.2 ? 'D' : 'H';
             else row += light > 0.2 ? 'H' : light < -0.2 ? 'S' : 'F';
         }

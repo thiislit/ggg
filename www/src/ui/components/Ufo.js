@@ -1,17 +1,17 @@
 import { playUfoWarble, playUfoBeam, playUfoWarp } from '../../managers/UfoSound.js';
 
 /**
- * Nave alienígena pixel art en el fondo del juego (BackgroundScene: sale en todas las pantallas).
- * Platillo de 23×12 píxeles dibujado en código: cúpula de cristal con un alien verde dentro
- * y luces de colores que giran por el borde (3 fotogramas).
+ * Pixel art alien ship in the game background (BackgroundScene: shows on every screen).
+ * 23×12 pixel saucer drawn in code: glass dome with a green alien inside
+ * and colored lights spinning around the rim (3 frames).
  *
- * Dos escenas al azar, cada 30–55 s:
- *  - PASEO: entra flotando, se para a mirar, sigue y se va (escapa o salta al hiperespacio).
- *  - ABDUCCIÓN: se para, enciende el rayo tractor, absorbe estrellas y escapa.
+ * Two random scenes, every 30–55 s:
+ *  - CRUISE: floats in, stops to look around, moves on and leaves (escapes or jumps to hyperspace).
+ *  - ABDUCTION: stops, turns on the tractor beam, sucks up stars and escapes.
  */
 const TEXTURE = 'fx_ufo';
 const PX = 8;
-const DEPTH = -38; // encima de estrellas y cohete, debajo de todo lo demás
+const DEPTH = -38; // above the stars and the rocket, below everything else
 
 const SHIP = [
     '........KKKKKKK........',
@@ -29,15 +29,15 @@ const SHIP = [
 ];
 
 const COLORS = {
-    K: '#14101e', // contorno
-    C: '#9ff4ff', // cristal
-    c: '#4cb8d8', // cristal sombra
+    K: '#14101e', // outline
+    C: '#9ff4ff', // glass
+    c: '#4cb8d8', // glass shadow
     A: '#5cff5c', // alien
-    S: '#c8c8dc', // casco
-    s: '#7c7c96', // casco sombra
-    M: '#ff4dff', // franja (magenta)
+    S: '#c8c8dc', // hull
+    s: '#7c7c96', // hull shadow
+    M: '#ff4dff', // stripe (magenta)
 };
-/** Las luces 1, 2, 3 van cambiando de color en cada fotograma: parecen girar. */
+/** Lights 1, 2, 3 change color every frame: they seem to spin. */
 const LIGHTS = ['#ff3c3c', '#ffe040', '#40ff80'];
 
 export const UFO_W = SHIP[0].length * PX;
@@ -70,11 +70,11 @@ function ensureUfoTexture(scene) {
     }
 }
 
-/** Crea la nave fuera de la pantalla, con su balanceo de flotar. */
+/** Creates the ship off screen, with its floating sway. */
 function spawnUfo(scene, x, y) {
     ensureUfoTexture(scene);
     const ufo = scene.add.sprite(x, y, TEXTURE, 0).setDepth(DEPTH).play('anim_ufo_lights');
-    // Flota: sube y baja y se inclina un poco
+    // Floats: bobs up and down and tilts a little
     scene.tweens.add({
         targets: ufo,
         angle: { from: -4, to: 4 },
@@ -86,7 +86,7 @@ function spawnUfo(scene, x, y) {
     return ufo;
 }
 
-/** Mover la nave con un pequeño vaivén vertical (flotando). */
+/** Moves the ship with a small vertical sway (floating). */
 function glide(scene, ufo, x, y, duration, ease = 'Sine.easeInOut') {
     return new Promise((resolve) => {
         scene.tweens.add({ targets: ufo, x, y, duration, ease, onComplete: resolve });
@@ -95,7 +95,7 @@ function glide(scene, ufo, x, y, duration, ease = 'Sine.easeInOut') {
 
 const wait = (scene, ms) => new Promise((resolve) => scene.time.delayedCall(ms, resolve));
 
-/** Salto al hiperespacio: se estira, destello y desaparece. */
+/** Jump to hyperspace: stretches, flashes and disappears. */
 function warpOut(scene, ufo) {
     playUfoWarp(scene);
     scene.tweens.killTweensOf(ufo);
@@ -119,7 +119,7 @@ function warpOut(scene, ufo) {
     });
 }
 
-/** Escapa a toda velocidad por un lado (o hacia arriba). */
+/** Escapes at full speed to one side (or upward). */
 async function zoomAway(scene, ufo) {
     const { width } = scene.scale;
     const side = Math.random() < 0.5 ? -1 : 1;
@@ -128,7 +128,7 @@ async function zoomAway(scene, ufo) {
     ufo.destroy();
 }
 
-/** PASEO: entra, se para a mirar, sigue y se va. */
+/** CRUISE: enters, stops to look around, moves on and leaves. */
 export async function launchUfoCruise(scene) {
     const { width, height } = scene.scale;
     const fromLeft = Math.random() < 0.5;
@@ -150,14 +150,14 @@ export async function launchUfoCruise(scene) {
             1800
         );
         if (!ufo.active) return;
-        await wait(scene, Phaser.Math.Between(700, 1300)); // mira alrededor
+        await wait(scene, Phaser.Math.Between(700, 1300)); // looks around
         if (!ufo.active) return;
     }
     if (Math.random() < 0.5) warpOut(scene, ufo);
     else await zoomAway(scene, ufo);
 }
 
-/** ABDUCCIÓN: se para, rayo tractor que sube estrellas, y escapa. */
+/** ABDUCTION: stops, tractor beam that lifts stars, and escapes. */
 export async function launchUfoAbduction(scene) {
     const { width, height } = scene.scale;
     const fromLeft = Math.random() < 0.5;
@@ -168,7 +168,7 @@ export async function launchUfoAbduction(scene) {
     await glide(scene, ufo, x, y, 2000, 'Cubic.easeOut');
     if (!ufo.active) return;
 
-    // Rayo tractor: trapecio en escalones (pixel), verde translúcido que parpadea
+    // Tractor beam: stepped (pixel) trapezoid, translucent green that flickers
     const beamMs = Phaser.Math.Between(2200, 3200);
     const beamH = Phaser.Math.Between(240, 360);
     const top = y + UFO_H / 2 - 6;
@@ -191,7 +191,7 @@ export async function launchUfoAbduction(scene) {
     });
     playUfoBeam(scene, beamMs);
 
-    // Estrellas que suben por el rayo hacia la nave
+    // Stars rising through the beam toward the ship
     const lift = scene.time.addEvent({
         delay: 110,
         loop: true,
@@ -223,7 +223,7 @@ export async function launchUfoAbduction(scene) {
     else await zoomAway(scene, ufo);
 }
 
-/** Programa naves al azar mientras la escena esté activa. ?ufo en la dirección: una cada 10 s. */
+/** Schedules random ships while the scene is active. ?ufo in the URL: one every 10 s. */
 export function scheduleUfos(scene, firstDelay = 18000) {
     const demo = new URLSearchParams(window.location.search).has('ufo');
     let count = 0;

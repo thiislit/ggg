@@ -1,5 +1,5 @@
 {
-  // Solo para comprobar tipos (editor y `npm run typecheck`); no compila nada.
+  // Type checking only (editor and `npm run typecheck`); it compiles nothing.
   "compilerOptions": {
     "target": "es2022",
     "module": "es2022",
@@ -7,9 +7,9 @@
     "allowJs": true,
     "checkJs": true,
     "noEmit": true,
-    // strict desactivado: el código es JavaScript sin anotaciones y el modo estricto
-    // generaba miles de avisos sin valor (any implícitos, null posibles) que tapaban
-    // los errores reales. Se puede ir activando por partes más adelante.
+    // strict disabled: the code is JavaScript without annotations and strict mode
+    // produced thousands of worthless warnings (implicit any, possible null) that hid
+    // the real errors. It can be enabled piece by piece later.
     "strict": false,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,

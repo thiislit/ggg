@@ -1,16 +1,16 @@
 import { CONFIG } from '../../data/config.js';
 import { sparkBurst } from './ClashEffect.js';
 
-/** Sombra oscura del logo (relieve 16 bits). */
+/** Dark shadow of the logo (16-bit bevel). */
 const SHADOW = 0x1a0629;
 
 /**
- * Logo del menú hecho con la fuente pixel: manos ✊ ✋ ✌️ que saltan por turnos,
- * "RPS" dorado con relieve (sombra + capa de color del tema) y "RETRO" debajo.
- * Entra cayendo con rebote; cada pocos segundos pasa un brillo y las manos chocan.
+ * Menu logo made with the pixel font: ✊ ✋ ✌️ hands that jump in turns,
+ * golden "RPS" with bevel (shadow + theme-color layer) and "RETRO" below.
+ * It drops in with a bounce; every few seconds a shine passes and the hands clash.
  * @param {Phaser.Scene} scene
  * @param {number} x
- * @param {number} y centro del texto "RPS"
+ * @param {number} y center of the "RPS" text
  * @returns {Phaser.GameObjects.Container}
  */
 export function createMenuLogo(scene, x, y) {
@@ -26,14 +26,14 @@ export function createMenuLogo(scene, x, y) {
             })
             .setOrigin(0.5);
 
-    // "RPS": sombra profunda + capa del tema + frente dorado
+    // "RPS": deep shadow + theme layer + golden front
     const rpsShadow = layer(10, 10, 'RPS', '112px', '#' + SHADOW.toString(16).padStart(6, '0'), 12);
     const rpsMid = layer(5, 5, 'RPS', '112px', CONFIG.THEME.primaryStr, 12);
     const rps = layer(0, 0, 'RPS', '112px', CONFIG.PALETTE.GOLD_STR, 12);
     const retro = layer(0, 96, 'RETRO', '40px', CONFIG.THEME.primaryStr, 8);
     const retroShadow = layer(5, 101, 'RETRO', '40px', '#000000', 8);
 
-    // Manos encima del título
+    // Hands above the title
     const hands = ['✊', '✋', '✌️'].map((icon, i) =>
         scene.add
             .text((i - 1) * 120, -138 + (i === 1 ? -16 : 0), icon, {
@@ -46,8 +46,8 @@ export function createMenuLogo(scene, x, y) {
     /** @type {Phaser.GameObjects.GameObject[]} */
     const parts = [...hands, rpsShadow, rpsMid, rps, retroShadow, retro];
 
-    // Brillo diagonal que recorre "RPS" (solo con WebGL: usa una máscara)
-    // (fuera del contenedor: las máscaras no funcionan bien dentro; se sincroniza en cada frame)
+    // Diagonal shine that sweeps "RPS" (WebGL only: uses a mask)
+    // (outside the container: masks don't work well inside; it is synced every frame)
     let shine = null;
     const shineState = { x: -340 };
     const logo = scene.add.container(x, y, parts).setDepth(20);
@@ -84,7 +84,7 @@ export function createMenuLogo(scene, x, y) {
         });
     }
 
-    // Entrada: cae desde arriba con rebote
+    // Entrance: drops from the top with a bounce
     logo.y = -200;
     scene.tweens.add({
         targets: logo,
@@ -92,7 +92,7 @@ export function createMenuLogo(scene, x, y) {
         duration: 900,
         ease: 'Bounce.easeOut',
         onComplete: () => {
-            // Flotar suave
+            // Gentle float
             scene.tweens.add({
                 targets: logo,
                 y: y + 8,
@@ -104,7 +104,7 @@ export function createMenuLogo(scene, x, y) {
         },
     });
 
-    // Manos que saltan por turnos (ola)
+    // Hands jumping in turns (wave)
     hands.forEach((hand, i) => {
         scene.tweens.add({
             targets: hand,
@@ -118,7 +118,7 @@ export function createMenuLogo(scene, x, y) {
         });
     });
 
-    // Cada pocos segundos: brillo + choque de ✊ contra ✌️
+    // Every few seconds: shine + ✊ clashing against ✌️
     const [fist, , scissors] = hands;
     const loop = () => {
         if (!logo.active) return;
@@ -149,7 +149,7 @@ export function createMenuLogo(scene, x, y) {
                 duration: 170,
                 yoyo: true,
                 ease: 'Cubic.easeIn',
-                // Chispas a ambos lados de ✋ (✊ y ✌️ chocan contra ella)
+                // Sparks on both sides of ✋ (✊ and ✌️ clash against it)
                 onYoyo: () =>
                     [-58, 58].forEach((dx) =>
                         sparkBurst(scene, logo.x + dx, logo.y + fist.y, CONFIG.PALETTE.GOLD_STR, 12)
@@ -160,7 +160,7 @@ export function createMenuLogo(scene, x, y) {
     scene.time.delayedCall(1200, loop);
     scene.time.addEvent({ delay: 4500, loop: true, callback: loop });
 
-    /** Recolorear al cambiar el tema en OPTIONS. */
+    /** Recolor when the theme changes in OPTIONS. */
     logo.setData('applyTheme', () => {
         rpsMid.setColor(CONFIG.THEME.primaryStr);
         retro.setColor(CONFIG.THEME.primaryStr);

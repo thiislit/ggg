@@ -1,23 +1,23 @@
 import { APP_VERSION } from '../constants/version.js';
 
 /**
- * Contenido de los créditos (final del juego y Opciones → CREDITS).
- * Para añadir o cambiar algo basta con editar este archivo.
+ * Credits content (end of the game and Options → CREDITS).
+ * To add or change something just edit this file.
  */
 export const CREDITS = {
     TITLE: 'RPS RETRO',
     VERSION: `v${APP_VERSION}`,
     AUTHOR: 'AXEL',
-    /** Formas de contacto que se muestran (etiqueta + valor). */
+    /** Contact methods shown (label + value). */
     CONTACT: [{ label: 'TIKTOK', value: '@thiislit_' }],
-    /** Mensaje del creador sobre el proyecto (aparece casi al final). */
-    MESSAGE: 'CREDITS_MESSAGE', // clave de traducción (data/i18n)
+    /** Creator's message about the project (appears near the end). */
+    MESSAGE: 'CREDITS_MESSAGE', // translation key (data/i18n)
     YEAR: 2026,
 
     /**
-     * Secciones en orden. `names` son las líneas bajo cada encabezado.
-     * Recursos de terceros: añade aquí autor y licencia si la licencia lo pide,
-     * p. ej. { heading: 'ADDITIONAL ART', names: ['NOMBRE DEL PACK', 'BY AUTOR'] }.
+     * Sections in order. `names` are the lines under each heading.
+     * Third-party resources: add author and license here if the license requires it,
+     * e.g. { heading: 'ADDITIONAL ART', names: ['PACK NAME', 'BY AUTHOR'] }.
      */
     SECTIONS: [
         { heading: 'CR_A_GAME_BY', names: ['AXEL'] },

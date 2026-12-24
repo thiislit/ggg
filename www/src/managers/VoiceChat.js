@@ -1,25 +1,25 @@
 import { isValidClip } from './VoiceClip.js';
 
-/** Pausa obligatoria entre dos mensajes tuyos. */
+/** Mandatory pause between two of your messages. */
 export const VOICE_COOLDOWN_MS = 3000;
-/** Mínimo entre dos mensajes recibidos (protege de un rival que inunde la sala). */
+/** Minimum between two received messages (protects against a rival flooding the room). */
 export const VOICE_MIN_RECEIVE_GAP_MS = 2000;
 
 /**
- * Reglas de los mensajes de voz en Online Versus (sin dibujo ni micrófono:
- * eso lo inyecta quien lo usa, así se puede probar entero).
+ * Voice message rules in Online Versus (no drawing or microphone:
+ * the caller injects those, so it can be fully tested).
  *
- * Protecciones:
- * - Cada jugador lo activa por su cuenta (apagado por defecto).
- * - Solo puedes enviar si el rival TAMBIÉN lo tiene activado.
- * - Solo oyes al rival si tú lo tienes activado y no lo silenciaste.
- * - Máximo 5 s por mensaje, pausa de 3 s entre mensajes, y se descartan
- *   audios inválidos o demasiado seguidos.
- * - Nada se guarda: el audio va directo al rival por la sala y se reproduce.
+ * Protections:
+ * - Each player turns it on separately (off by default).
+ * - You can only send if the rival ALSO has it on.
+ * - You only hear the rival if you have it on and did not mute them.
+ * - Max 5 s per message, 3 s pause between messages, and invalid or
+ *   too-frequent audio is discarded.
+ * - Nothing is saved: the audio goes straight to the rival through the room and plays.
  *
- * Mensajes por la sala:
- * - 'voice-status' { enabled, reply }  ← estado de cada uno (con respuesta, como la revancha)
- * - 'voice'        { data, rate, ms }  ← el audio
+ * Messages through the room:
+ * - 'voice-status' { enabled, reply }  ← each player's status (with reply, like the rematch)
+ * - 'voice'        { data, rate, ms }  ← the audio
  */
 export class VoiceChat {
     /**
@@ -48,13 +48,13 @@ export class VoiceChat {
         this.unsubscribers = [
             channel.on('voice-status', (data) => this.onStatus(data)),
             channel.on('voice', (clip) => this.onClip(clip)),
-            // El rival volvió tras un corte: volver a decirle nuestro estado
+            // The rival came back after a drop: tell them our status again
             channel.on('rival-joined', () => this.announce()),
         ];
         this.announce();
     }
 
-    /** Estado para dibujar los botones. */
+    /** Status for drawing the buttons. */
     get state() {
         return {
             enabled: this.enabled,
@@ -78,7 +78,7 @@ export class VoiceChat {
 
     onStatus(data) {
         this.rivalEnabled = Boolean(data?.enabled);
-        if (!data?.reply) this.announce(true); // contestar para que el otro sepa el nuestro
+        if (!data?.reply) this.announce(true); // reply so the other one knows ours
         this.changed();
     }
 
@@ -95,7 +95,7 @@ export class VoiceChat {
         return this.rivalMuted;
     }
 
-    /** Empezó a grabar (solo si está permitido). */
+    /** Started recording (only if allowed). */
     beginRecording() {
         if (!this.canSend()) return false;
         this.recording = true;
@@ -103,7 +103,7 @@ export class VoiceChat {
         return true;
     }
 
-    /** Terminó de grabar: envía el audio (o nada si se canceló) y empieza la pausa. */
+    /** Finished recording: sends the audio (or nothing if cancelled) and starts the pause. */
     finishRecording(clip) {
         if (!this.recording) return false;
         this.recording = false;
@@ -114,7 +114,7 @@ export class VoiceChat {
         return sent;
     }
 
-    /** Se canceló la grabación (p. ej. micrófono denegado): sin pausa. */
+    /** Recording was cancelled (e.g. microphone denied): no pause. */
     cancelRecording() {
         if (!this.recording) return;
         this.recording = false;

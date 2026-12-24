@@ -92,7 +92,7 @@ describe('TutorialManager', () => {
                 graphics: jest.fn(() => mockGraphics),
                 image: jest.fn(() => ({ setScale: jest.fn().mockReturnThis() })),
             },
-            textures: { exists: jest.fn(() => true) }, // iconos pixel ya creados
+            textures: { exists: jest.fn(() => true) }, // pixel icons already created
             tweens: {
                 add: jest.fn(),
             },
@@ -202,7 +202,7 @@ BEFORE TIME RUNS OUT!`,
                 expect.any(Number),
                 expect.any(Number),
                 'icon_pointer'
-            ); // mano pixel que señala
+            ); // pixel pointing hand
             expect(mockScene.tweens.add).toHaveBeenCalledTimes(1); // hand animation
         });
 

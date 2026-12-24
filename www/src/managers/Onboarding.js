@@ -1,7 +1,7 @@
 import { Storage } from './Storage.js';
 import { WHATS_NEW } from '../data/WhatsNew.js';
 
-/** Consejos de primera vez (cada uno se muestra una sola vez). */
+/** First-time tips (each one is shown only once). */
 export const TIPS = {
     PROFILE_PHOTO: 'profile-photo',
     LOBBY_SHARE: 'lobby-share',
@@ -10,7 +10,7 @@ export const TIPS = {
 
 const KEYS = { TIPS_SEEN: 'tipsSeen', LAST_VERSION: 'lastSeenVersion' };
 
-/** Compara versiones "1.2.0" (negativo si a < b). */
+/** Compares "1.2.0" versions (negative if a < b). */
 export function compareVersions(a, b) {
     const pa = String(a).split('.').map(Number);
     const pb = String(b).split('.').map(Number);
@@ -22,7 +22,7 @@ export function compareVersions(a, b) {
 }
 
 /**
- * Novedades que no ha visto un jugador que pasó de `previous` a `current`.
+ * What's new that a player who went from `previous` to `current` has not seen.
  * @returns {{ version: string, items: string[] }[]}
  */
 export function whatsNewSince(previous, current, entries = WHATS_NEW) {
@@ -34,9 +34,9 @@ export function whatsNewSince(previous, current, entries = WHATS_NEW) {
 }
 
 /**
- * Recuerda qué consejos vio el jugador y la última versión que abrió.
- * - Jugador nuevo: no ve WHAT'S NEW (todo es nuevo para él); sí los consejos.
- * - Jugador que actualiza: ve WHAT'S NEW una vez.
+ * Remembers which tips the player saw and the last version they opened.
+ * - New player: does not see WHAT'S NEW (everything is new to them); does see the tips.
+ * - Updating player: sees WHAT'S NEW once.
  */
 export const Onboarding = {
     seen: new Set(),
@@ -59,16 +59,16 @@ export const Onboarding = {
     },
 
     /**
-     * Novedades a enseñar ahora (y las da por vistas).
+     * What's new to show now (and marks it as seen).
      * @param {string} currentVersion
-     * @param {boolean} isReturningPlayer el jugador ya había jugado antes
+     * @param {boolean} isReturningPlayer the player had played before
      */
     async takeWhatsNew(currentVersion, isReturningPlayer) {
         const previous = this.lastVersion;
         if (previous === currentVersion) return [];
         this.lastVersion = currentVersion;
         await Storage.set(KEYS.LAST_VERSION, currentVersion);
-        // Sin versión guardada: o es un jugador nuevo, o venía de una versión sin este aviso
+        // No saved version: either a new player, or coming from a version without this notice
         if (!previous && !isReturningPlayer) return [];
         return whatsNewSince(previous, currentVersion);
     },

@@ -4,17 +4,17 @@ import { createEmojiDisplay, paintDisplayBorder } from './EmojiReactions.js';
 import { PIXEL_SKIN, addPixelImage } from './PixelFrame.js';
 import { t } from '../../managers/I18n.js';
 
-/** Aro 16 bits de los botones: 24 px x 3 = 72; el hueco interior mide ~52. */
+/** 16-bit ring of the buttons: 24 px x 3 = 72; the inner hole is ~52. */
 const RING_PIXEL = 3;
 const RING_HOLE_RADIUS = 26;
 const FLAT_RADIUS = 38;
 
 /**
- * Botones de piedra, papel y tijera que pertenecen al jugador y a la CPU.
+ * Rock, paper and scissors buttons belonging to the player and the CPU.
  *
- * En Online Versus los botones del jugador forman una fila horizontal bajo su
- * avatar y la parte inferior del rival muestra un contenedor con su jugada
- * (y sus emojis, que pinta `EmojiReactions`).
+ * In Online Versus the player's buttons form a horizontal row below their
+ * avatar and the rival's bottom area shows a container with their move
+ * (and their emojis, painted by `EmojiReactions`).
  */
 export class ChoiceControls {
     constructor(scene, onPlayerChoice) {
@@ -86,7 +86,7 @@ export class ChoiceControls {
         };
     }
 
-    /** X de cada botón en la fila horizontal online (piedra a la izquierda, tijera a la derecha). */
+    /** X of each button in the online horizontal row (rock on the left, scissors on the right). */
     getOnlineChoiceX(columnX, index) {
         return columnX + (index - 1) * LAYOUT.ONLINE.CHOICE_SPACING;
     }
@@ -129,7 +129,7 @@ export class ChoiceControls {
 
     createButton(x, y, name, emoji, isPlayer, index) {
         const container = this.scene.add.container(x, y).setDepth(500);
-        // Aro 16 bits; sin WebGL, el círculo plano con borde
+        // 16-bit ring; without WebGL, the flat circle with a border
         const ring = addPixelImage(
             this.scene,
             PIXEL_SKIN.RING,
@@ -152,10 +152,10 @@ export class ChoiceControls {
             })
             .setOrigin(0.5);
         container.add([ring, background, emojiText, label].filter(Boolean));
-        // Acceso por nombre (el orden de la lista cambia si hay aro)
+        // Access by name (the list order changes if there is a ring)
         Object.assign(container, { ring, bg: background, label });
         if (isPlayer) {
-            // Con aro, el relleno es solo el hueco: la zona táctil cubre el botón completo
+            // With a ring, the fill is only the hole: the touch area covers the whole button
             background.setInteractive(
                 ring
                     ? {

@@ -4,13 +4,13 @@ import { t } from './I18n.js';
 
 export const CombatManager = {
     /**
-     * Determina el resultado de una ronda de Piedra, Papel o Tijera.
-     * @param {number} playerChoice La elección del jugador (0: Roca, 1: Papel, 2: Tijera, -1: Tiempo fuera).
-     * @param {number} cpuChoice La elección del rival (0: Roca, 1: Papel, 2: Tijera, -1: Tiempo fuera; solo online).
-     * @returns {{result: string, text: string, color: string, sound: string, playerHealthChange: number, cpuHealthChange: number}} El objeto de resultado.
+     * Determines the result of a Rock, Paper, Scissors round.
+     * @param {number} playerChoice The player's choice (0: Rock, 1: Paper, 2: Scissors, -1: Timeout).
+     * @param {number} cpuChoice The rival's choice (0: Rock, 1: Paper, 2: Scissors, -1: Timeout; online only).
+     * @returns {{result: string, text: string, color: string, sound: string, playerHealthChange: number, cpuHealthChange: number}} The result object.
      */
     getRoundResult(playerChoice, cpuChoice) {
-        // Online: si ninguno eligió, nadie pierde vida (mismo resultado en ambos dispositivos)
+        // Online: if neither chose, nobody loses a life (same result on both devices)
         if (playerChoice === -1 && cpuChoice === -1) {
             return {
                 result: 'DRAW',
@@ -33,7 +33,7 @@ export const CombatManager = {
             };
         }
 
-        // Online: el rival no eligió a tiempo
+        // Online: the rival did not choose in time
         if (cpuChoice === -1) {
             return {
                 result: 'WIN',

@@ -1,12 +1,12 @@
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { DataManager } from './DataManager.js';
 
-/** Clave de textura de la foto propia (siempre la misma: se reemplaza al cambiar la foto). */
+/** Texture key of the player's own photo (always the same: replaced when the photo changes). */
 export const CUSTOM_AVATAR_KEY = ASSET_KEYS.IMAGES.PLAYER_CUSTOM_PHOTO;
 
 /**
- * Crea (o reemplaza) una textura de Phaser a partir de un PNG/JPEG en data URL.
- * @returns {Promise<boolean>} true si quedó lista
+ * Creates (or replaces) a Phaser texture from a PNG/JPEG data URL.
+ * @returns {Promise<boolean>} true if it is ready
  */
 export function setTextureFromDataUrl(scene, key, dataUrl) {
     const textures = scene?.textures;
@@ -28,7 +28,7 @@ export function setTextureFromDataUrl(scene, key, dataUrl) {
     });
 }
 
-/** Al arrancar el juego: deja lista la textura de la foto propia, si existe. */
+/** On game start: gets the player's own photo texture ready, if it exists. */
 export function loadCustomAvatarTexture(scene) {
     const photo = DataManager.getCustomPhoto();
     return photo
@@ -37,8 +37,8 @@ export function loadCustomAvatarTexture(scene) {
 }
 
 /**
- * Avatar que debe dibujarse para el jugador. Si eligió su foto pero la textura no
- * existe (p. ej. se borró), usa su último avatar del juego en vez de un "?".
+ * Avatar to draw for the player. If they chose their photo but the texture does not
+ * exist (e.g. it was deleted), uses their last in-game avatar instead of a "?".
  */
 export function resolvePlayerAvatar(scene) {
     const avatar = DataManager.getAvatar();

@@ -1,17 +1,17 @@
 /**
- * Fondo "ventana de nave": el espacio se desliza hacia la izquierda en capas (parallax).
- * Cada capa es una textura pixel art que se repite en horizontal sin costura (TileSprite):
- * las lejanas van lentas y las cercanas rápidas, y todo se mece un poco como si la nave flotara.
+ * "Spaceship window" background: space slides to the left in layers (parallax).
+ * Each layer is a pixel art texture that repeats horizontally without seams (TileSprite):
+ * far layers move slowly and near ones fast, and everything sways a little as if the ship were floating.
  *
- * Las texturas se dibujan en código a 1/4 de resolución (PX = 4) con tramado (dithering)
- * estilo 16 bits. Más adelante se pueden cambiar por imágenes hechas con IA sin tocar el resto:
- * basta con cargar una imagen con la misma clave de textura.
+ * The textures are drawn in code at 1/4 resolution (PX = 4) with 16-bit style
+ * ordered dithering. Later they can be swapped for AI-made images without touching the rest:
+ * just load an image with the same texture key.
  */
-const PX = 4; // cada píxel de la textura ocupa 4×4 en pantalla
-const TEX = 512; // lado de la textura (potencia de 2: se repite sin reescalar) = 2048 px en pantalla
+const PX = 4; // each texture pixel takes 4×4 on screen
+const TEX = 512; // texture side (power of 2: repeats without rescaling) = 2048 px on screen
 
 /**
- * Capas de atrás hacia delante. speed: px de pantalla por segundo. bob: cuánto se mece (texels).
+ * Layers from back to front. speed: screen px per second. bob: how much it sways (texels).
  * @type {{ key: string, speed: number, depth: number, bob: number, draw: Function }[]}
  */
 const LAYERS = [
@@ -21,7 +21,7 @@ const LAYERS = [
     { key: 'px_asteroids', speed: 95, depth: -45, bob: 3, draw: drawAsteroids },
 ];
 
-/** Generador aleatorio con semilla: el paisaje sale siempre igual. */
+/** Seeded random generator: the landscape always comes out the same. */
 function seeded(seed) {
     let s = seed;
     return () => {
@@ -32,14 +32,14 @@ function seeded(seed) {
     };
 }
 
-/** Matriz de Bayer 4×4 (tramado ordenado, como en las consolas de 16 bits). */
+/** 4×4 Bayer matrix (ordered dithering, as on 16-bit consoles). */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const dither = (x, y) => BAYER[(y & 3) * 4 + (x & 3)];
 
 /** @param {number} c */
 const rgb = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 
-/** Lienzo de píxeles que da la vuelta en horizontal (lo que sale por un lado entra por el otro). */
+/** Pixel canvas that wraps horizontally (what leaves on one side enters on the other). */
 class Pixels {
     constructor(w, h) {
         this.w = w;
@@ -59,20 +59,20 @@ class Pixels {
     }
 }
 
-/** Distancia horizontal teniendo en cuenta la vuelta. */
+/** Horizontal distance taking the wrap into account. */
 const wrapDx = (x, bx, w) => {
     const d = Math.abs(x - bx);
     return Math.min(d, w - d);
 };
 
-// ---------------------------------------------------------------- capa 1: nebulosas
+// ---------------------------------------------------------------- layer 1: nebulas
 
 function drawNebula(p, rand, visH) {
     const top = rgb(0x07041a);
     const bottom = rgb(0x170629);
     const tones = [
         [rgb(0x2a0b45), rgb(0x45125e), rgb(0x6a1f78)], // magenta
-        [rgb(0x0b2a3e), rgb(0x124457), rgb(0x1d6470)], // turquesa
+        [rgb(0x0b2a3e), rgb(0x124457), rgb(0x1d6470)], // teal
     ];
     const blobs = [];
     for (let i = 0; i < 10; i++) {
@@ -90,7 +90,7 @@ function drawNebula(p, rand, visH) {
         const k = Math.min(1, y / visH);
         const base = top.map((v, i) => Math.round(v + (bottom[i] - v) * k));
         for (let x = 0; x < p.w; x++) {
-            // Ondas con frecuencias enteras: se repiten justo en el ancho de la textura
+            // Waves with integer frequencies: they repeat exactly across the texture width
             const ripple =
                 1 +
                 0.18 * Math.sin((TAU * 3 * x) / p.w + y * 0.07) +
@@ -108,7 +108,7 @@ function drawNebula(p, rand, visH) {
     }
 }
 
-// ---------------------------------------------------------------- capa 2: estrellas lejanas
+// ---------------------------------------------------------------- layer 2: far stars
 
 const STAR_COLORS = [rgb(0xffffff), rgb(0xcfe0ff), rgb(0xffd6f2), rgb(0xfff1c2)];
 
@@ -119,18 +119,18 @@ function drawFarStars(p, rand, visH) {
     }
 }
 
-// ---------------------------------------------------------------- capa 3: planetas lejanos
+// ---------------------------------------------------------------- layer 3: distant planets
 
 const PLANETS = [
-    // gigante gaseoso con anillo
+    // gas giant with a ring
     {
         tones: [0x2a1440, 0x5a2a6e, 0x9a4a8a, 0xe08ab0],
         ring: 0xc9a0dc,
         bands: true,
     },
-    // planeta helado
+    // ice planet
     { tones: [0x0c2240, 0x1d4f7a, 0x3e8fb8, 0xa8e4f0], bands: false },
-    // luna rojiza
+    // reddish moon
     { tones: [0x2a0f12, 0x5e2224, 0x9a4632, 0xd8865a], bands: false },
 ];
 
@@ -147,7 +147,7 @@ function drawPlanet(p, cx, cy, r, look) {
             const x = cx + Math.cos(a) * rx;
             for (let t = 0; t < 2; t++) {
                 const y = cy + sy * (ry - t);
-                if (!front && (x - cx) ** 2 + (y - cy) ** 2 < r * r) continue; // tapado
+                if (!front && (x - cx) ** 2 + (y - cy) ** 2 < r * r) continue; // hidden behind the planet
                 p.set(x, y, ring, t === 0 ? 255 : 150);
             }
         }
@@ -160,7 +160,7 @@ function drawPlanet(p, cx, cy, r, look) {
             const nx = dx / r;
             const ny = dy / r;
             const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
-            // Luz desde arriba a la izquierda
+            // Light from the top left
             let light = Math.max(0, -0.55 * nx - 0.45 * ny + 0.7 * nz);
             if (look.bands) light += 0.13 * Math.sin(ny * 13 + Math.sin(nx * 3) * 1.4);
             const level = Math.max(0, Math.min(3, Math.floor(light * 3.3 + dither(dx, dy) - 0.3)));
@@ -171,7 +171,7 @@ function drawPlanet(p, cx, cy, r, look) {
 }
 
 function drawPlanets(p, rand, visH) {
-    // Estrellas medianas (algunas con destello en cruz)
+    // Medium stars (some with a cross-shaped twinkle)
     for (let i = 0; i < 45; i++) {
         const c = STAR_COLORS[Math.floor(rand() * STAR_COLORS.length)];
         const x = rand() * p.w;
@@ -186,7 +186,7 @@ function drawPlanets(p, rand, visH) {
             ].forEach(([ox, oy]) => p.set(x + ox, y + oy, c, 120));
         }
     }
-    // Planetas repartidos por el ancho, con mucho espacio entre ellos
+    // Planets spread across the width, with lots of space between them
     const sizes = [26, 13, 8];
     PLANETS.forEach((look, i) => {
         const cx = (p.w / PLANETS.length) * (i + 0.3 + rand() * 0.4);
@@ -195,7 +195,7 @@ function drawPlanets(p, rand, visH) {
     });
 }
 
-// ---------------------------------------------------------------- capa 4: asteroides cercanos
+// ---------------------------------------------------------------- layer 4: near asteroids
 
 const ROCK = [0x221a2e, 0x41354f, 0x675a75, 0x9a8aa6].map(rgb);
 
@@ -225,14 +225,14 @@ function drawAsteroid(p, cx, cy, r, rand) {
 }
 
 function drawAsteroids(p, rand, visH) {
-    // Polvo que pasa rápido: rayitas horizontales que dan sensación de velocidad
+    // Dust passing fast: small horizontal streaks that give a sense of speed
     for (let i = 0; i < 26; i++) {
         const x = rand() * p.w;
         const y = rand() * visH;
         const len = 4 + Math.floor(rand() * 10);
         for (let j = 0; j < len; j++) p.set(x + j, y, rgb(0xcfd8ff), 70 - j * 4);
     }
-    // Pocos asteroides, separados, que no tapen el juego
+    // Few asteroids, spread out, so they don't cover the game
     const count = 6;
     for (let i = 0; i < count; i++) {
         const cx = (p.w / count) * (i + 0.2 + rand() * 0.6);
@@ -241,7 +241,7 @@ function drawAsteroids(p, rand, visH) {
     }
 }
 
-// ---------------------------------------------------------------- montaje
+// ---------------------------------------------------------------- assembly
 
 function ensureLayerTexture(scene, layer, visH, seed) {
     if (scene.textures.exists(layer.key)) return;
@@ -253,30 +253,30 @@ function ensureLayerTexture(scene, layer, visH, seed) {
 }
 
 /**
- * El viaje es uno solo para todo el juego: todas las pantallas que muestran el fondo
- * leen la misma distancia recorrida, así no salta al abrir perfil, opciones, etc.
- * speed: 1 = normal (se puede cambiar para acelerar, frenar o "saltar al hiperespacio").
+ * The voyage is a single one for the whole game: every screen that shows the background
+ * reads the same distance travelled, so it does not jump when opening profile, options, etc.
+ * speed: 1 = normal (can be changed to speed up, slow down or "jump to hyperspace").
  */
 export const voyage = { distance: 0, speed: 1, last: 0 };
 
-/** Avanza el viaje una vez por fotograma, aunque lo pidan varias escenas a la vez. */
+/** Advances the voyage once per frame, even if several scenes ask for it at once. */
 function advanceVoyage(now) {
     if (voyage.last) voyage.distance += Math.min(100, now - voyage.last) * voyage.speed;
     voyage.last = now;
 }
 
-/** Tinte de la nebulosa según el tema elegido en opciones (morado = colores originales). */
+/** Nebula tint according to the theme chosen in options (purple = original colors). */
 const THEME_TINTS = { bg_green: 0x9dffb0, bg_blue: 0x9cc8ff };
 export const themeTint = (themeId) => THEME_TINTS[themeId] ?? 0xffffff;
 
 /**
- * Crea el fondo en movimiento (en cualquier escena: va por debajo de todo).
+ * Creates the moving background (in any scene: it goes below everything).
  * @param {Phaser.Scene} scene
- * @param {string} [themeId] tema de color para teñir la nebulosa
+ * @param {string} [themeId] color theme to tint the nebula
  */
 export function createSpaceParallax(scene, themeId) {
     const { width, height } = scene.scale;
-    const visH = Math.ceil(height / PX); // filas visibles de la textura
+    const visH = Math.ceil(height / PX); // visible texture rows
     const sprites = LAYERS.map((layer, i) => {
         ensureLayerTexture(scene, layer, visH, 1234 + i * 977);
         return scene.add
@@ -291,7 +291,7 @@ export function createSpaceParallax(scene, themeId) {
     const onUpdate = () => {
         const now = performance.now();
         advanceVoyage(now);
-        // Mecerse: solo hacia valores positivos, así nunca asoma el borde de la textura
+        // Sway: only toward positive values, so the texture edge never shows
         const sway = (Math.sin(now * 0.0007) + 1) / 2;
         sprites.forEach((sprite, i) => {
             sprite.tilePositionX = ((voyage.distance * LAYERS[i].speed) / 1000 / PX) % TEX;

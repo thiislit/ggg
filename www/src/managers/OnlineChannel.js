@@ -1,10 +1,10 @@
 /**
- * Canal de comunicación entre los dos jugadores del modo Online Versus.
+ * Communication channel between the two players of Online Versus mode.
  *
- * La escena solo conoce esta interfaz (`send`, `on`, `close`). Hoy se usa
- * `LocalOnlineChannel`, que simula al rival; cuando exista un backend real
- * (WebSocket, Firebase, Supabase Realtime...) basta con crear otra clase que
- * extienda `OnlineChannel` y devolverla desde `createOnlineChannel`.
+ * The scene only knows this interface (`send`, `on`, `close`). Today it uses
+ * `LocalOnlineChannel`, which simulates the rival; when a real backend exists
+ * (WebSocket, Firebase, Supabase Realtime...) it is enough to create another class that
+ * extends `OnlineChannel` and return it from `createOnlineChannel`.
  */
 export class OnlineChannel {
     constructor() {
@@ -12,7 +12,7 @@ export class OnlineChannel {
         this.closed = false;
     }
 
-    /** Registra un listener para mensajes del rival. Devuelve una función para quitarlo. */
+    /** Registers a listener for the rival's messages. Returns a function to remove it. */
     on(type, handler) {
         (this.handlers[type] ||= []).push(handler);
         return () => {
@@ -20,12 +20,12 @@ export class OnlineChannel {
         };
     }
 
-    /** Envía un mensaje al rival. Las subclases implementan el transporte. */
+    /** Sends a message to the rival. Subclasses implement the transport. */
     send(_type, _payload) {
-        throw new Error('OnlineChannel.send() debe implementarse en una subclase');
+        throw new Error('OnlineChannel.send() must be implemented in a subclass');
     }
 
-    /** Entrega un mensaje recibido del rival a los listeners registrados. */
+    /** Delivers a message received from the rival to the registered listeners. */
     receive(type, payload) {
         if (this.closed) return;
         (this.handlers[type] || []).forEach((handler) => handler(payload));
@@ -37,7 +37,7 @@ export class OnlineChannel {
     }
 }
 
-/** Rival simulado: a veces responde a tus emojis con uno propio. */
+/** Simulated rival: sometimes answers your emojis with one of its own. */
 export class LocalOnlineChannel extends OnlineChannel {
     constructor({ emojis = [], replyChance = 0.6, random = Math.random } = {}) {
         super();

@@ -10,7 +10,7 @@ import { t } from '../managers/I18n.js';
 import { playClash, resetClash, CLASH_HIT_MS } from './components/ClashEffect.js';
 import { ICON, addIconButton } from './components/PixelIcons.js';
 
-/** Tamaño de píxel del marco de pantalla 16 bits (borde de 4 píxeles = 12 px). */
+/** Pixel size of the 16-bit screen frame (4-pixel border = 12 px). */
 const BORDER_PIXEL = 3;
 
 export class CombatUI {
@@ -25,7 +25,7 @@ export class CombatUI {
 
     // --- MARGINS & GRID ---
     updateMainMargins(width, height) {
-        // Marco 16 bits (se rehace si cambia el tamaño; el color se repinta)
+        // 16-bit frame (rebuilt if the size changes; the color is repainted)
         const frame = this.elements.mainFrame;
         if (frame && (frame.getData('w') !== width || frame.getData('h') !== height)) {
             frame.destroy();
@@ -41,7 +41,7 @@ export class CombatUI {
                 height,
                 CONFIG.THEME.primary,
                 BORDER_PIXEL,
-                BORDER_SLICE // esquinas redondeadas que siguen la curva de la pantalla
+                BORDER_SLICE // rounded corners that follow the screen curve
             );
             this.elements.mainFrame?.setDepth(1000).setData({ w: width, h: height });
         }
@@ -92,7 +92,7 @@ export class CombatUI {
         this.elements.gridGraphics.strokePath();
     }
 
-    // --- HUD (CARTAS DE PERFIL Y CORAZONES) ---
+    // --- HUD (PROFILE CARDS AND HEARTS) ---
     initHUD(p1X, p2X, baseY, heartsY) {
         this.participants.initHUD(p1X, p2X, baseY, heartsY);
     }
@@ -101,12 +101,12 @@ export class CombatUI {
         this.participants.updateHearts(container, lives);
     }
 
-    // --- AVATARES ---
+    // --- AVATARS ---
     initAvatars(p1X, p2X, y) {
         this.participants.initAvatars(p1X, p2X, y);
     }
 
-    // --- BARRAS DE TIEMPO ---
+    // --- TIME BARS ---
     initTimerBars(width, barY) {
         this.timer.init(width, barY);
     }
@@ -115,7 +115,7 @@ export class CombatUI {
         this.timer.updatePositions(isPlayerRight, width);
     }
 
-    // --- CONTROLES (BOTONES DE ABAJO) ---
+    // --- CONTROLS (BOTTOM BUTTONS) ---
     initControls(width, height, _safeBottom) {
         // const SAFE_BOTTOM = Math.max(safeBottom, 20); // Removed as unused
         const BTN_Y = height - LAYOUT.CONTROLS.BTN_Y_OFFSET;
@@ -160,7 +160,7 @@ export class CombatUI {
             DataManager.setIsMuted(nextState);
         });
 
-        // Indicador de la IA (posición inicial arbitraria, GameScene lo posicionará)
+        // AI indicator (arbitrary initial position, GameScene will place it)
         this.elements.aiIndicator = this.scene.add
             .circle(0, 0, 10, CONFIG.COLORS.AI_THINKING_RED)
             .setDepth(5000)
@@ -196,7 +196,7 @@ export class CombatUI {
             this.scene.tweens.add({ targets: this.elements.switchBtn, scale: 1.0, duration: 200 });
         });
 
-        // Quit (Reducido a escala 0.65 para que no choque)
+        // Quit (scaled down to 0.65 so it doesn't collide)
         this.elements.quitBtn = this.createQuitButton(width / 2, BTN_Y);
         this.elements.quitBtn.setScale(0.65);
         this.elements.quitBtn.setDepth(5000);
@@ -213,7 +213,7 @@ export class CombatUI {
         });
     }
 
-    // --- ELEMENTOS DE RONDA (EMOJIS) ---
+    // --- ROUND ELEMENTS (EMOJIS) ---
     initRoundElements(p1X, p2X, emojiY) {
         const style = { fontSize: '100px', padding: { x: 20, y: 20 } };
         this.elements.p1Emoji = this.scene.add
@@ -239,7 +239,7 @@ export class CombatUI {
     createNextRondaBtn(label, barY) {
         const { width } = this.scene.scale;
         const container = this.scene.add.container(width / 2, barY - 40).setDepth(2000);
-        // Botón redondo 16 bits (24 px x 6 = 144); sin WebGL, el círculo plano
+        // 16-bit round button (24 px x 6 = 144); without WebGL, the flat circle
         const circle =
             addPixelImage(this.scene, PIXEL_SKIN.ROUND, 0, 0, 6, CONFIG.THEME.secondary) ||
             this.scene.add
@@ -279,7 +279,7 @@ export class CombatUI {
         this.updateMainMargins(width, height);
     }
 
-    // --- ANIMACIONES Y LÓGICA VISUAL ---
+    // --- ANIMATIONS AND VISUAL LOGIC ---
 
     animateRoundStart(isPlayerRight, duration, onComplete) {
         const { width } = this.scene.scale;
@@ -294,11 +294,11 @@ export class CombatUI {
         this.elements.p1Emoji.setAngle(isPlayerRight ? -90 : 90).setFlipX(!isPlayerRight);
         this.elements.p2Emoji.setAngle(isPlayerRight ? 90 : -90).setFlipX(isPlayerRight);
 
-        // Posición inicial fuera de pantalla
+        // Initial position off screen
         this.elements.p1Emoji.x = p1TargetX < CENTER_X ? -200 : width + 200;
         this.elements.p2Emoji.x = p2TargetX < CENTER_X ? -200 : width + 200;
 
-        // Animar entrada
+        // Animate entrance
         this.scene.tweens.add({
             targets: [this.elements.p1Emoji, this.elements.p2Emoji],
             x: (target) => (target === this.elements.p1Emoji ? p1TargetX : p2TargetX),
@@ -310,12 +310,12 @@ export class CombatUI {
                 }),
         });
 
-        // Barras de tiempo
+        // Time bars
         [this.elements.timeBar1, this.elements.timeBar2].forEach((bar) => {
             bar.setVisible(true).setFillStyle(CONFIG.THEME.primary).width = width * 0.4;
             bar.alpha = 0;
             bar.scaleX = 1;
-            if (bar.setRemaining) bar.setRemaining(1); // barra 16 bits: todos los bloques
+            if (bar.setRemaining) bar.setRemaining(1); // 16-bit bar: all blocks
         });
         this.elements.timeText1.alpha = 0;
         this.elements.timeText2.alpha = 0;
@@ -366,7 +366,7 @@ export class CombatUI {
 
         this.scene.tweens.add({
             targets: p1Emoji,
-            angle: p1Emoji.flipX ? p1StartAngle - 90 : p1StartAngle + 90, // Ajuste de rotación para flipX
+            angle: p1Emoji.flipX ? p1StartAngle - 90 : p1StartAngle + 90, // Rotation adjustment for flipX
             duration: 150,
             yoyo: true,
             repeat: 2,
@@ -379,7 +379,7 @@ export class CombatUI {
 
         this.scene.tweens.add({
             targets: p2Emoji,
-            angle: p2Emoji.flipX ? p2StartAngle - 90 : p2StartAngle + 90, // Usando la misma lógica condicional que p1Emoji
+            angle: p2Emoji.flipX ? p2StartAngle - 90 : p2StartAngle + 90, // Same conditional logic as p1Emoji
             duration: 150,
             yoyo: true,
             repeat: 2,
@@ -407,7 +407,7 @@ export class CombatUI {
             this.elements.p1Emoji.setText(p1Choice === -1 ? '❌' : icons[p1Choice]);
         if (this.elements.p2Emoji) this.elements.p2Emoji.setText(icons[p2Choice]);
 
-        // Choque de manos: en el impacto, destello + sacudida y se rompen los corazones
+        // Hand clash: on impact, flash + shake and the hearts break
         playClash(this.scene, {
             p1: this.elements.p1Emoji,
             p2: this.elements.p2Emoji,
@@ -423,7 +423,7 @@ export class CombatUI {
         });
         const afterHit = CLASH_HIT_MS + 60;
 
-        // Texto de Resultado
+        // Result text
         this.elements.p1NameTxt.setText(resultText).setFill(color).setScale(0);
         this.scene.tweens.add({
             targets: this.elements.p1NameTxt,
@@ -433,7 +433,7 @@ export class CombatUI {
             ease: 'Bounce.easeOut',
         });
 
-        // Animación específica por resultado (WIN/LOSE/DRAW)
+        // Specific animation per result (WIN/LOSE/DRAW)
         if (p1Result === 'WIN') {
             this.scene.tweens.add({
                 targets: this.elements.p2X,
@@ -468,14 +468,14 @@ export class CombatUI {
         }
     }
 
-    /** Destello corto + sacudida en el momento del choque. */
+    /** Short flash + shake at the moment of the clash. */
     playImpactEffect(intensity) {
         this.scene.cameras.main.flash(120 * intensity, 255, 255, 255);
         this.scene.cameras.main.shake(180 * intensity, 0.012 * intensity);
     }
 
     hideResultText() {
-        // Resetear textos de estado
+        // Reset status texts
         if (this.elements.p1NameTxt)
             this.elements.p1NameTxt
                 .setText(DataManager.getName())
@@ -490,7 +490,7 @@ export class CombatUI {
         this.elements.p2X.setAlpha(0);
     }
 
-    // --- INDICADOR DE IA ---
+    // --- AI INDICATOR ---
     updateAIIndicator(color) {
         if (this.elements.aiIndicator) {
             this.elements.aiIndicator.setFillStyle(color);

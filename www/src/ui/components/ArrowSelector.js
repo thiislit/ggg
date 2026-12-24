@@ -21,7 +21,7 @@ export class ArrowSelector extends Phaser.GameObjects.Container {
         } = options;
 
         // 1. Draw Background (If required)
-        // 16 bits: aro (circular) o ventana (square); sin WebGL, el dibujo plano
+        // 16-bit: ring (circular) or window (square); without WebGL, the flat drawing
         const pixelBg =
             type === 'circular'
                 ? addPixelImage(

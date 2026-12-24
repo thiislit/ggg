@@ -1,10 +1,10 @@
 /**
- * Iconos de la interfaz en pixel art (sustituyen a los emojis, que cada móvil dibuja distinto).
- * Cada icono es una cuadrícula de 16×16 dibujada en código: misma paleta y mismo contorno
- * para todos, así se ven iguales en Android, iPhone y navegador.
+ * Pixel art UI icons (they replace emojis, which each phone draws differently).
+ * Each icon is a 16×16 grid drawn in code: same palette and same outline
+ * for all, so they look the same on Android, iPhone and browser.
  *
- * Uso: addIcon(scene, x, y, ICON.GEAR, 3) → imagen de 16×3 = 48 px.
- * Para cambiar de icono en un botón: image.setTexture(iconKey(ICON.MUTED)).
+ * Usage: addIcon(scene, x, y, ICON.GEAR, 3) → 16×3 = 48 px image.
+ * To change the icon on a button: image.setTexture(iconKey(ICON.SOUND_OFF)).
  */
 export const ICON = {
     GEAR: 'gear',
@@ -18,19 +18,19 @@ export const ICON = {
     POINTER: 'pointer',
 };
 
-/** Paleta común (16 bits). */
+/** Shared palette (16-bit). */
 export const ICON_COLORS = {
-    K: '#14101e', // contorno
-    W: '#ffffff', // blanco
-    L: '#c8c8dc', // gris claro (sombra del blanco)
-    G: '#7c7c96', // gris
-    Y: '#ffd23f', // oro
-    O: '#c8820f', // oro sombra
-    R: '#ff3c3c', // rojo
-    B: '#4cb8d8', // cristal (lente)
+    K: '#14101e', // outline
+    W: '#ffffff', // white
+    L: '#c8c8dc', // light gray (white's shadow)
+    G: '#7c7c96', // gray
+    Y: '#ffd23f', // gold
+    O: '#c8820f', // gold shadow
+    R: '#ff3c3c', // red
+    B: '#4cb8d8', // glass (lens)
 };
 
-/** '.' = transparente. */
+/** '.' = transparent. */
 export const ICON_GRIDS = {
     [ICON.GEAR]: [
         '......KKKK......',
@@ -197,10 +197,10 @@ export const ICON_GRIDS = {
     ],
 };
 
-/** Clave de textura de un icono. */
+/** Texture key of an icon. */
 export const iconKey = (name) => `icon_${name}`;
 
-/** Dibuja (una sola vez) la textura del icono. */
+/** Draws the icon texture (only once). */
 function ensureIcon(scene, name) {
     const key = iconKey(name);
     if (scene.textures.exists(key)) return key;
@@ -219,17 +219,17 @@ function ensureIcon(scene, name) {
     return key;
 }
 
-/** Crea las texturas de todos los iconos (para poder cambiar de uno a otro con setTexture). */
+/** Creates the textures of all icons (so you can switch between them with setTexture). */
 export function ensurePixelIcons(scene) {
     Object.values(ICON).forEach((name) => ensureIcon(scene, name));
 }
 
 /**
- * Añade un icono pixel. scale: tamaño de cada píxel (16 × scale en pantalla).
+ * Adds a pixel icon. scale: size of each pixel (16 × scale on screen).
  * @param {Phaser.Scene} scene
  * @param {number} x
  * @param {number} y
- * @param {string} name uno de ICON
+ * @param {string} name one of ICON
  * @param {number} [scale]
  */
 export function addIcon(scene, x, y, name, scale = 3) {
@@ -238,8 +238,8 @@ export function addIcon(scene, x, y, name, scale = 3) {
 }
 
 /**
- * Botón con icono: contenedor tocable (zona de `hit` px, cómoda para el dedo) con el icono
- * dentro. Se puede escalar y girar como antes los emojis; setIcon(nombre) cambia el dibujo.
+ * Icon button: tappable container (`hit` px area, comfortable for a finger) with the icon
+ * inside. It can be scaled and rotated like the emojis before; setIcon(name) changes the drawing.
  * @param {Phaser.Scene} scene
  * @param {number} x
  * @param {number} y

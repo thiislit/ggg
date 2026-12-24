@@ -1,8 +1,8 @@
 /**
- * Estrellas fugaces: cada 3–7 s cruza una en diagonal por delante del espacio
- * (el fondo en movimiento está en SpaceParallax.js).
+ * Shooting stars: every 3–7 s one crosses diagonally in front of space
+ * (the moving background is in SpaceParallax.js).
  * @param {Phaser.Scene} scene
- * @param {number} [depth] por encima de las capas lejanas del fondo
+ * @param {number} [depth] above the far background layers
  */
 export function scheduleShootingStars(scene, depth = -50) {
     const { width, height } = scene.scale;

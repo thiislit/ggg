@@ -2,7 +2,7 @@ const { OnlineMatch, hashChoice } = require('./OnlineMatch.js');
 const { OnlineChannel } = require('./OnlineChannel.js');
 const { CombatManager } = require('./CombatManager.js');
 
-/** Dos canales unidos: lo que envía uno lo recibe el otro (en cola, como la red). */
+/** Two linked channels: what one sends the other receives (queued, like the network). */
 class LinkedChannel extends OnlineChannel {
     constructor(queue) {
         super();
@@ -67,17 +67,17 @@ describe('OnlineMatch', () => {
         p2.match.markReady();
         flush();
 
-        p1.match.lock(0); // piedra
+        p1.match.lock(0); // rock
         flush();
         expect(p2.events.rivalLocked).toBe(1);
-        expect(p1.events.resolved).toEqual([]); // aún falta el rival
+        expect(p1.events.resolved).toEqual([]); // the rival is still missing
 
-        p2.match.lock(2); // tijera
+        p2.match.lock(2); // scissors
         flush();
         expect(p1.events.resolved).toEqual([[0, 2]]);
         expect(p2.events.resolved).toEqual([[2, 0]]);
 
-        // Y el resultado es coherente: uno gana y el otro pierde
+        // And the result is consistent: one wins and the other loses
         expect(CombatManager.getRoundResult(0, 2).result).toBe('WIN');
         expect(CombatManager.getRoundResult(2, 0).result).toBe('LOSE');
     });
@@ -107,7 +107,7 @@ describe('OnlineMatch', () => {
         p1.match.lock(0);
         flush();
 
-        // El rival se compromete con tijera pero "revela" papel (intento de trampa)
+        // The rival commits to scissors but "reveals" paper (cheating attempt)
         p2.match.myChoice = 2;
         p2.match.mySalt = 's2';
         p2.match.myHash = hashChoice('1:2:s2');
@@ -132,7 +132,7 @@ describe('OnlineMatch', () => {
         expect(p1.events.resolved).toEqual([[-1, 1]]);
         expect(p2.events.resolved).toEqual([[1, -1]]);
 
-        // El rival pulsa NEXT antes que nosotros: su 'ready' se guarda para la ronda 2
+        // The rival presses NEXT before us: their 'ready' is kept for round 2
         p2.match.markReady();
         flush();
         p1.match.markReady();
@@ -159,7 +159,7 @@ describe('OnlineMatch', () => {
         expect(p1.events.rivalLocked).toBe(0);
 
         p1.match.lock(0);
-        p1.match.lock(1); // segundo toque ignorado
+        p1.match.lock(1); // second tap ignored
         flush();
         expect(a.sent.filter((m) => m.type === 'commit')).toHaveLength(1);
     });
@@ -200,8 +200,8 @@ describe('CombatManager online timeouts', () => {
     });
 });
 
-describe('OnlineMatch con red que pierde mensajes', () => {
-    /** Red simulada: `drop(type, data, from)` decide qué mensajes se pierden. */
+describe('OnlineMatch with a network that loses messages', () => {
+    /** Simulated network: `drop(type, data, from)` decides which messages get lost. */
     function createLossyNetwork() {
         const queue = [];
         const log = [];
@@ -247,7 +247,7 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         net.flush();
     }
 
-    it('recupera un commit perdido gracias al reenvío periódico', () => {
+    it('recovers a lost commit thanks to the periodic resend', () => {
         const net = createLossyNetwork();
         const p1 = createLossyPlayer(net.a, 's1');
         const p2 = createLossyPlayer(net.b, 's2');
@@ -261,21 +261,21 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         p1.match.lock(0);
         p2.match.lock(2);
         net.flush();
-        expect(p1.events.resolved).toEqual([]); // el commit de A se perdió
+        expect(p1.events.resolved).toEqual([]); // A's commit was lost
 
-        p1.tick(); // latido: A reenvía su commit
+        p1.tick(); // heartbeat: A resends its commit
         net.flush();
         expect(p1.events.resolved).toEqual([[0, 2]]);
         expect(p2.events.resolved).toEqual([[2, 0]]);
     });
 
-    it('recupera un reveal perdido aunque el otro ya haya resuelto la ronda', () => {
+    it('recovers a lost reveal even if the other already resolved the round', () => {
         const net = createLossyNetwork();
         const p1 = createLossyPlayer(net.a, 's1');
         const p2 = createLossyPlayer(net.b, 's2');
         startRound(net, p1, p2);
 
-        // Se pierde el reveal de B: A queda esperando, B ya resolvió
+        // B's reveal is lost: A keeps waiting, B already resolved
         net.drop = (type, _d, from) => type === 'reveal' && from === 'B';
         p1.match.lock(1);
         p2.match.lock(1);
@@ -283,13 +283,13 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         expect(p2.events.resolved).toEqual([[1, 1]]);
         expect(p1.events.resolved).toEqual([]);
 
-        net.drop = () => false; // la red vuelve
-        p1.tick(); // A reenvía commit -> B ve un duplicado y le responde con su reveal
+        net.drop = () => false; // the network is back
+        p1.tick(); // A resends commit -> B sees a duplicate and replies with its reveal
         net.flush();
         expect(p1.events.resolved).toEqual([[1, 1]]);
     });
 
-    it('recupera un ready perdido cuando el otro ya empezó la ronda', () => {
+    it('recovers a lost ready when the other already started the round', () => {
         const net = createLossyNetwork();
         const p1 = createLossyPlayer(net.a, 's1');
         const p2 = createLossyPlayer(net.b, 's2');
@@ -297,18 +297,18 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         p2.match.markReady();
         net.flush();
         net.drop = (type, _d, from) => type === 'ready' && from === 'A';
-        p1.match.markReady(); // A empieza (B estaba listo) pero su ready no llega
+        p1.match.markReady(); // A starts (B was ready) but its ready does not arrive
         net.flush();
         expect(p1.events.starts).toEqual([1]);
         expect(p2.events.starts).toEqual([]);
 
         net.drop = () => false;
-        p2.tick(); // B reenvía ready -> A responde
+        p2.tick(); // B resends ready -> A replies
         net.flush();
         expect(p2.events.starts).toEqual([1]);
     });
 
-    it('no entra en un bucle de respuestas cuando hay duplicados en vuelo', () => {
+    it('does not enter a reply loop when there are duplicates in flight', () => {
         const net = createLossyNetwork();
         const p1 = createLossyPlayer(net.a, 's1');
         const p2 = createLossyPlayer(net.b, 's2');
@@ -317,7 +317,7 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         p2.match.lock(1);
         net.flush();
 
-        // Duplicados tardíos de ambos lados tras resolver
+        // Late duplicates from both sides after resolving
         net.a.send('commit', { round: 1, hash: p1.match.myHash, reply: false });
         net.b.send('ready', { round: 1, reply: false });
         const before = net.log.length;
@@ -328,7 +328,7 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         expect(net.queue).toHaveLength(0);
     });
 
-    it('no envía nada en el latido si no hay nada pendiente', () => {
+    it('sends nothing on the heartbeat if nothing is pending', () => {
         const net = createLossyNetwork();
         const p1 = createLossyPlayer(net.a, 's1');
         const p2 = createLossyPlayer(net.b, 's2');
@@ -343,7 +343,7 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         expect(net.log.length).toBe(before);
     });
 
-    it('avisa del tiempo agotado una sola vez aunque el visual esté congelado', () => {
+    it('reports the timeout only once even if the visual is frozen', () => {
         jest.useFakeTimers();
         const { a, b, flush } = createPair();
         const onLocalTimeout = jest.fn();
@@ -354,7 +354,7 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         flush();
 
         jest.advanceTimersByTime(5000);
-        expect(onLocalTimeout).not.toHaveBeenCalled(); // margen para el temporizador visual
+        expect(onLocalTimeout).not.toHaveBeenCalled(); // margin for the visual timer
         jest.advanceTimersByTime(1000);
         expect(onLocalTimeout).toHaveBeenCalledTimes(1);
         expect(onLocalTimeout).toHaveBeenCalledWith(1);
@@ -364,7 +364,7 @@ describe('OnlineMatch con red que pierde mensajes', () => {
         jest.useRealTimers();
     });
 
-    it('no avisa del tiempo agotado si el jugador ya eligió', () => {
+    it('does not report the timeout if the player already chose', () => {
         jest.useFakeTimers();
         const { a, b, flush } = createPair();
         const onLocalTimeout = jest.fn();

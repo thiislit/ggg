@@ -10,7 +10,7 @@ const {
     VOICE_MAX_BASE64,
 } = require('./VoiceClip.js');
 
-/** Canal falso: guarda lo enviado y permite simular mensajes del rival. */
+/** Fake channel: stores what was sent and lets you simulate rival messages. */
 function fakeChannel() {
     const handlers = {};
     return {
@@ -97,7 +97,7 @@ describe('VoiceChat protections', () => {
 
         channel.receive('voice-status', { enabled: true, reply: false });
         expect(channel.sent[1].data).toEqual({ enabled: false, reply: true });
-        channel.receive('voice-status', { enabled: true, reply: true }); // una respuesta no se contesta
+        channel.receive('voice-status', { enabled: true, reply: true }); // a reply is not answered
         expect(channel.count('voice-status')).toBe(2);
     });
 
@@ -110,7 +110,7 @@ describe('VoiceChat protections', () => {
     it('sends one clip and then forces a pause before the next one', () => {
         const { voice, channel, advance } = setup();
         expect(voice.beginRecording()).toBe(true);
-        expect(voice.beginRecording()).toBe(false); // ya grabando
+        expect(voice.beginRecording()).toBe(false); // already recording
         expect(voice.finishRecording(clip())).toBe(true);
         expect(channel.count('voice')).toBe(1);
 
@@ -139,7 +139,7 @@ describe('VoiceChat protections', () => {
         on.voice.toggleRivalMute();
         on.advance(VOICE_MIN_RECEIVE_GAP_MS);
         on.channel.receive('voice', clip());
-        expect(on.played).toHaveLength(1); // silenciado
+        expect(on.played).toHaveLength(1); // muted
     });
 
     it('drops invalid clips and floods of clips', () => {
@@ -148,7 +148,7 @@ describe('VoiceChat protections', () => {
         expect(played).toHaveLength(0);
 
         channel.receive('voice', clip());
-        channel.receive('voice', clip()); // demasiado seguido
+        channel.receive('voice', clip()); // too soon after
         expect(played).toHaveLength(1);
         advance(VOICE_MIN_RECEIVE_GAP_MS);
         channel.receive('voice', clip());

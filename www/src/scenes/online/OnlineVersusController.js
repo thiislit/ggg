@@ -12,7 +12,7 @@ import { PIXEL_SKIN, addPixelFrame, addPixelImage } from '../../ui/components/Pi
 import { PhotoShare } from '../../managers/PhotoShare.js';
 import { setTextureFromDataUrl } from '../../managers/CustomAvatar.js';
 
-/** Textura temporal con la foto pixel art del rival (solo dura la partida). */
+/** Temporary texture with the rival's pixel art photo (lasts only for the match). */
 const RIVAL_PHOTO_KEY = 'rival_photo';
 import { VoiceButtons } from '../../ui/components/VoiceButtons.js';
 import { VoiceChat, VOICE_COOLDOWN_MS } from '../../managers/VoiceChat.js';
@@ -31,21 +31,21 @@ import { checkAchievements } from '../../ui/components/AchievementToast.js';
 import { t } from '../../managers/I18n.js';
 
 const RETURN_TO_LOBBY_MS = 3000;
-/** Tiempo que se espera a un rival desconectado antes de dar la partida por terminada. */
+/** How long to wait for a disconnected rival before ending the match. */
 export const RIVAL_GRACE_MS = 20000;
-/** Tiempo que la sala sigue abierta tras el final por si al rival le falta la última jugada. */
+/** How long the room stays open after the end in case the rival is missing the last move. */
 export const LINGER_MS = 15000;
 
 /**
- * Al acabar la partida, quien ve el resultado primero pasa a GAME OVER en unos segundos.
- * Si en ese momento al rival se le había perdido nuestra última jugada (microcorte de red),
- * cerrar la sala lo dejaría en "WAITING FOR RIVAL..." sin forma de recuperarla.
- * Por eso la sala sigue abierta LINGER_MS en segundo plano (sin escena) y OnlineMatch
- * responde a sus reintentos. No se cierra antes aunque el rival "salga" de la sala:
- * ese mismo microcorte suele hacer desaparecer su presencia un momento.
+ * When the match ends, whoever sees the result first moves to GAME OVER within seconds.
+ * If at that moment the rival had lost our last move (brief network drop),
+ * closing the room would leave them on "WAITING FOR RIVAL..." with no way to recover.
+ * That is why the room stays open LINGER_MS in the background (without a scene) and OnlineMatch
+ * answers their retries. It does not close earlier even if the rival "leaves" the room:
+ * that same brief drop often makes their presence disappear for a moment.
  *
- * Si la sala pasó a GAME OVER (revancha), esa escena es su dueña: aquí solo se
- * retira la partida terminada y el canal sigue abierto.
+ * If the room moved to GAME OVER (rematch), that scene owns it: here we only
+ * retire the finished match and the channel stays open.
  */
 function lingerThenClose(match, channel, { closeChannel = true } = {}) {
     match.silence();
@@ -55,23 +55,23 @@ function lingerThenClose(match, channel, { closeChannel = true } = {}) {
     }, LINGER_MS);
 }
 
-/** @typedef {{ me: number, rival: number }} Series Partidas ganadas por cada uno en la sala. */
+/** @typedef {{ me: number, rival: number }} Series Matches won by each player in the room. */
 
 /**
- * Todo lo específico de Online Versus dentro de GameScene:
- * canal con el rival, panel de emojis, sincronización de rondas y desconexión.
+ * Everything specific to Online Versus inside GameScene:
+ * channel with the rival, emoji panel, round sync and disconnection.
  *
- * GameScene solo le avisa de eventos de juego (elegí, pulsé NEXT, cambié de lado...)
- * y el controlador decide qué hacer. Así Quick Play y Story no dependen del online.
+ * GameScene only notifies it of game events (I chose, I pressed NEXT, I switched sides...)
+ * and the controller decides what to do. That way Quick Play and Story don't depend on online.
  *
- * - Con `channel` (venido de OnlineLobbyScene): partida real contra otra persona.
- * - Sin `channel`: práctica (PRACTICE) contra la IA con un rival de emojis simulado.
+ * - With `channel` (coming from OnlineLobbyScene): a real match against another person.
+ * - Without `channel`: practice (PRACTICE) against the AI with a simulated emoji rival.
  */
 export class OnlineVersusController {
     /**
      * @param {any} scene
      * @param {{ channel?: any, rival?: any, series?: Series }} [options]
-     *   `series`: marcador acumulado de las revanchas en esta sala (0-0 en una sala nueva).
+     *   `series`: accumulated rematch score in this room (0-0 in a new room).
      */
     constructor(scene, { channel = null, rival = null, series = { me: 0, rival: 0 } } = {}) {
         this.scene = scene;
@@ -95,17 +95,17 @@ export class OnlineVersusController {
         this.recorder = null;
     }
 
-    /** Oponente que debe mostrar la escena (el otro jugador), o null para usar la CPU. */
+    /** Opponent the scene must show (the other player), or null to use the CPU. */
     getOpponent() {
         return this.isRealMatch && this.rival ? buildRivalOpponent(this.rival) : null;
     }
 
-    /** true si las rondas las coordina la red en vez de la IA local. */
+    /** true if rounds are coordinated by the network instead of the local AI. */
     get controlsRounds() {
         return Boolean(this.match);
     }
 
-    /** Crea el panel de emojis y engancha los mensajes del rival. Llamar tras crear los controles. */
+    /** Creates the emoji panel and hooks the rival's messages. Call after creating the controls. */
     build({ width, footerTop, isPlayerRight }) {
         const scene = this.scene;
 
@@ -123,7 +123,7 @@ export class OnlineVersusController {
         );
 
         this.unsubscribers = [
-            // Los emojis del rival aparecen en su contenedor (el mismo que revela su jugada)
+            // The rival's emojis appear in their container (the same one that reveals their move)
             this.channel.on('emoji', ({ emoji }) => {
                 this.emojiReactions?.showInDisplay(scene.choiceControls?.onlineRivalDisplay, emoji);
             }),
@@ -139,12 +139,12 @@ export class OnlineVersusController {
         if (this.isRealMatch) {
             this.match = new OnlineMatch(this.channel, {
                 roundDurationMs: CONFIG.TIMING.ROUND_DURATION,
-                // Respaldo si el temporizador visual se congeló (app en segundo plano)
+                // Fallback if the visual timer froze (app in the background)
                 onLocalTimeout: () => {
                     if (scene.currentState === GAME_STATE.COUNTDOWN) this.lockChoice(-1);
                 },
                 onRivalReady: () => {
-                    // Aviso visual: el rival ya pulsó PLAY/NEXT
+                    // Visual notice: the rival already pressed PLAY/NEXT
                     if (scene.currentState === GAME_STATE.IDLE) {
                         scene.ui.updateAIIndicator(CONFIG.COLORS.AI_READY_GREEN);
                     }
@@ -159,9 +159,9 @@ export class OnlineVersusController {
         }
     }
 
-    // --- EVENTOS QUE AVISA GameScene ---
+    // --- EVENTS NOTIFIED BY GameScene ---
 
-    /** PLAY/NEXT pulsado: avisar al rival y esperar a que él también esté listo. */
+    /** PLAY/NEXT pressed: tell the rival and wait until they are ready too. */
     requestRound() {
         if (!this.match || this.match.meReady) return;
         const scene = this.scene;
@@ -170,16 +170,16 @@ export class OnlineVersusController {
             scene.nextRondaBtn = null;
         }
         this.showStatus(t('WAITING_RIVAL'));
-        this.match.markReady(); // Si el rival ya estaba listo, la ronda empieza aquí mismo
+        this.match.markReady(); // If the rival was already ready, the round starts right here
     }
 
     onRoundStarted() {
         this.hideStatus();
     }
 
-    /** El jugador eligió (o se le acabó el tiempo: -1). Se resuelve al llegar ambas jugadas. */
+    /** The player chose (or ran out of time: -1). Resolves when both moves arrive. */
     lockChoice(choice) {
-        // Puede llegar dos veces (botón + tiempo límite): solo vale la primera
+        // May arrive twice (button + time limit): only the first one counts
         if (!this.match || this.match.myChoice !== undefined) return;
         const scene = this.scene;
         scene.setState(GAME_STATE.LOCKED);
@@ -188,7 +188,7 @@ export class OnlineVersusController {
         if (!this.match.resolved) this.showStatus(t('WAITING_RIVAL'));
     }
 
-    /** Vuelta a IDLE tras una ronda: el indicador vuelve a rojo hasta que el rival pulse NEXT. */
+    /** Back to IDLE after a round: the indicator turns red until the rival presses NEXT. */
     onBackToIdle() {
         if (this.match && !this.match.rivalReady) this.scene.ui.resetAIIndicator();
     }
@@ -198,7 +198,7 @@ export class OnlineVersusController {
         this.seriesScoreText?.setText(this.formatSeries(isPlayerRight));
     }
 
-    /** "2 - 1" con cada número del lado de la pantalla donde está cada jugador. */
+    /** "2 - 1" with each number on the side of the screen where each player is. */
     formatSeries(isPlayerRight) {
         const { me, rival } = this.series;
         return isPlayerRight ? `${rival} - ${me}` : `${me} - ${rival}`;
@@ -208,13 +208,13 @@ export class OnlineVersusController {
         this.emojiReactions?.applyTheme();
     }
 
-    // --- MENSAJES DE VOZ ---
+    // --- VOICE MESSAGES ---
 
-    /** Botones de voz en las esquinas de los avatares + reglas de VoiceChat. */
+    /** Voice buttons on the avatar corners + VoiceChat rules. */
     setupVoice() {
         const scene = this.scene;
         const { p1Avatar, p2Avatar } = scene.ui?.elements || {};
-        if (!p1Avatar || !p2Avatar) return; // sin avatares no hay dónde poner los botones
+        if (!p1Avatar || !p2Avatar) return; // without avatars there is nowhere to put the buttons
         this.voiceButtons = new VoiceButtons(scene, {
             myAvatar: p1Avatar,
             rivalAvatar: p2Avatar,
@@ -232,7 +232,7 @@ export class OnlineVersusController {
         });
         this.voiceButtons.render(this.voice.state);
 
-        // Primera partida online: enseñar dónde está el micrófono
+        // First online match: show where the microphone is
         scene.time.delayedCall(1500, () => {
             if (this.destroyed) return;
             showTip(scene, {
@@ -244,14 +244,14 @@ export class OnlineVersusController {
             });
         });
 
-        // Si lo apaga/enciende en OPTIONS durante la partida
+        // If they turn it off/on in OPTIONS during the match
         const settings = scene.scene.get('SettingsScene');
         const syncSetting = () => this.voice?.setEnabled(DataManager.isVoiceChatOn());
         settings?.events?.on('settings-closed', syncSetting);
         this.unsubscribers.push(() => settings?.events?.off('settings-closed', syncSetting));
     }
 
-    /** Tu botón: activar la voz, o grabar/enviar un mensaje de hasta 5 s. */
+    /** Your button: turn voice on, or record/send a message of up to 5 s. */
     async onMicTap() {
         const voice = this.voice;
         const buttons = this.voiceButtons;
@@ -263,9 +263,9 @@ export class OnlineVersusController {
             voice.setEnabled(true);
             return buttons.hint(t('VOICE_ON_HINT'));
         }
-        if (voice.recording) return this.recorder?.stop(); // tocar otra vez: enviar ya
+        if (voice.recording) return this.recorder?.stop(); // tap again: send now
         if (!voice.rivalEnabled) return buttons.hint(t('RIVAL_VOICE_OFF'));
-        if (!voice.beginRecording()) return; // en pausa entre mensajes
+        if (!voice.beginRecording()) return; // in the pause between messages
 
         const context = getAudioContext(this.scene);
         if (!context) {
@@ -284,7 +284,7 @@ export class OnlineVersusController {
                 StatsManager.recordVoiceSent();
                 checkAchievements(this.scene);
             } else buttons.hint(t('NOT_SENT'));
-            // Al acabar la pausa el botón vuelve a estar listo
+            // When the pause ends the button is ready again
             this.scene.time.delayedCall(VOICE_COOLDOWN_MS + 50, () =>
                 this.voiceButtons?.render(this.voice.state)
             );
@@ -312,9 +312,9 @@ export class OnlineVersusController {
         this.voiceButtons?.speak('rival', clip.ms);
     }
 
-    // --- FOTO DEL RIVAL ---
+    // --- RIVAL PHOTO ---
 
-    /** Intercambio mutuo de fotos pixel art (PHOTO SHARING en ambos). */
+    /** Mutual exchange of pixel art photos (PHOTO SHARING on for both). */
     setupPhotoShare() {
         const scene = this.scene;
         if (!scene.ui?.elements?.p2Avatar) return;
@@ -330,15 +330,15 @@ export class OnlineVersusController {
     }
 
     /**
-     * Pone la foto del rival en su marco, o su avatar del juego si `data` es null.
-     * El botón 🙈/👁️ se queda mientras haya foto (`info.available`), aunque esté oculta.
+     * Puts the rival's photo in their frame, or their in-game avatar if `data` is null.
+     * The 🙈/👁️ button stays while there is a photo (`info.available`), even if hidden.
      */
     async showRivalPhoto(data, { available = Boolean(data), hidden = false } = {}) {
         const scene = this.scene;
         const container = scene.ui?.elements?.p2Avatar;
         const participants = scene.ui?.participants;
         if (!container || !participants) return;
-        // Volver primero a la imagen original: así se puede reemplazar la textura
+        // Go back to the original image first: that way the texture can be replaced
         participants.setAvatarTexture(container);
         if (available) this.updatePhotoToggle(container, hidden);
         else this.hidePhotoButton?.setVisible(false);
@@ -353,14 +353,14 @@ export class OnlineVersusController {
         participants.setAvatarTexture(container, RIVAL_PHOTO_KEY);
     }
 
-    /** Botón visible, con 🙈 (foto a la vista: tocar para ocultar) o 👁️ (oculta: tocar para ver). */
+    /** Visible button, with 🙈 (photo shown: tap to hide) or 👁️ (hidden: tap to see). */
     updatePhotoToggle(container, hidden) {
         const button = this.getHidePhotoButton(container);
         button.setVisible(true);
         button.icon.setText(hidden ? '👁️' : '🙈');
     }
 
-    /** 🙈/👁️ en la esquina superior izquierda del avatar del rival: ocultar o volver a ver su foto. */
+    /** 🙈/👁️ in the top-left corner of the rival's avatar: hide or show their photo again. */
     getHidePhotoButton(container) {
         if (this.hidePhotoButton) return this.hidePhotoButton;
         const scene = this.scene;
@@ -385,7 +385,7 @@ export class OnlineVersusController {
         return button;
     }
 
-    // --- INTERNOS ---
+    // --- INTERNALS ---
 
     showStatus(text) {
         const scene = this.scene;
@@ -416,7 +416,7 @@ export class OnlineVersusController {
         this.statusText?.setVisible(false);
     }
 
-    /** Aviso grande en el centro (conexión propia o del rival). */
+    /** Big notice in the center (own connection or the rival's). */
     showAlert(text) {
         const scene = this.scene;
         if (!this.alertText) {
@@ -438,14 +438,14 @@ export class OnlineVersusController {
     }
 
     /**
-     * Marcador de la serie ("SERIES 1 - 0") en el centro, entre los corazones de ambos.
-     * Solo en revanchas: en la primera partida siempre sería 0 - 0.
+     * Series score ("SERIES 1 - 0") in the center, between both players' hearts.
+     * Only in rematches: in the first match it would always be 0 - 0.
      */
     createSeriesBadge(width, isPlayerRight) {
         const { me, rival } = this.series;
         if (me + rival === 0) return;
         const scene = this.scene;
-        const y = LAYOUT.getHeartsY(scene.scale.height); // misma línea que los corazones
+        const y = LAYOUT.getHeartsY(scene.scale.height); // same line as the hearts
 
         const label = (text, dy, size, color) =>
             scene.add
@@ -461,14 +461,14 @@ export class OnlineVersusController {
                 label(t('SERIES'), -14, '10px', CONFIG.PALETTE.MUTED_STR),
                 this.seriesScoreText,
             ])
-            .setDepth(1500); // por encima de la cuadrícula
+            .setDepth(1500); // above the grid
     }
 
     hideAlert() {
         this.alertText?.setVisible(false);
     }
 
-    /** Muestra el aviso más importante que siga vigente (o ninguno). */
+    /** Shows the most important notice still active (or none). */
     refreshAlert() {
         if (this.connectionLost) this.showAlert(t('CONNECTION_LOST'));
         else if (this.rivalGraceTimer) this.showAlert(t('RIVAL_DISCONNECTED'));
@@ -486,11 +486,11 @@ export class OnlineVersusController {
     }
 
     /**
-     * El rival desapareció de la sala. Puede ser un corte breve (túnel, cambio de red,
-     * app en segundo plano): se le da RIVAL_GRACE_MS para volver antes de terminar.
+     * The rival disappeared from the room. It may be a brief drop (tunnel, network change,
+     * app in the background): they get RIVAL_GRACE_MS to come back before ending.
      */
     onRivalLeft() {
-        // Al terminar la partida ambos salen de la sala: eso no es un abandono
+        // When the match ends both leave the room: that is not abandoning
         if (this.isMatchOver()) return;
         if (!this.isRealMatch) return this.endMatchRivalGone();
         if (this.rivalGraceTimer) return;
@@ -501,14 +501,14 @@ export class OnlineVersusController {
         this.refreshAlert();
     }
 
-    /** El rival volvió dentro del periodo de gracia: la partida sigue donde estaba. */
+    /** The rival came back within the grace period: the match continues where it was. */
     onRivalRejoined(rival) {
         if (!this.rivalGraceTimer) return;
-        if (this.rival?.id && rival?.id && rival.id !== this.rival.id) return; // otra persona
+        if (this.rival?.id && rival?.id && rival.id !== this.rival.id) return; // another person
         this.rivalGraceTimer.remove(false);
         this.rivalGraceTimer = null;
         this.refreshAlert();
-        // Los reenvíos de OnlineMatch recuperan cualquier mensaje perdido durante el corte
+        // OnlineMatch resends recover any message lost during the drop
     }
 
     endMatchRivalGone() {
@@ -537,10 +537,10 @@ export class OnlineVersusController {
     }
 
     /**
-     * Al terminar la partida: entrega la sala (canal + rival + marcador de la serie, ya
-     * actualizado con esta partida) a GAME OVER para ofrecer revancha.
-     * Devuelve null si no hay sala que entregar (práctica, abandono, rival ido).
-     * @param {boolean} isWin ¿Ganó este jugador la partida?
+     * When the match ends: hands the room (channel + rival + series score, already
+     * updated with this match) to GAME OVER to offer a rematch.
+     * Returns null if there is no room to hand over (practice, abandon, rival gone).
+     * @param {boolean} isWin Did this player win the match?
      * @returns {{ channel: import('../../managers/OnlineChannel.js').OnlineChannel, rival: any, series: Series } | null}
      */
     releaseRoom(isWin) {
@@ -555,10 +555,10 @@ export class OnlineVersusController {
     }
 
     /**
-     * Cierra la sala y libera todo. GameScene lo llama al apagarse.
-     * Si la partida terminó normalmente, la partida sigue respondiendo un rato en segundo
-     * plano (ver `lingerThenClose`); si se abandona a mitad, se cierra ya para que el rival
-     * lo sepa. Si la sala se entregó a GAME OVER (`releaseRoom`), no se cierra aquí.
+     * Closes the room and frees everything. GameScene calls it when shutting down.
+     * If the match ended normally, it keeps answering for a while in the
+     * background (see `lingerThenClose`); if abandoned midway, it closes now so the rival
+     * knows. If the room was handed to GAME OVER (`releaseRoom`), it is not closed here.
      */
     destroy() {
         if (this.destroyed) return;
@@ -589,7 +589,7 @@ export class OnlineVersusController {
         this.photoShare?.destroy();
         this.photoShare = null;
         this.hidePhotoButton = null;
-        // La foto del rival no se guarda: se borra al acabar la partida
+        // The rival's photo is not saved: it is deleted when the match ends
         if (this.scene?.textures?.exists(RIVAL_PHOTO_KEY)) {
             this.scene.ui?.participants?.setAvatarTexture(this.scene.ui.elements.p2Avatar);
             this.scene.textures.remove(RIVAL_PHOTO_KEY);

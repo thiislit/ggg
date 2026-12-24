@@ -1,8 +1,8 @@
 export class OpponentAI {
     /**
-     * Predice el movimiento de la CPU basado en estadísticas y dificultad.
+     * Predicts the CPU move based on stats and difficulty.
      * @param {string} difficulty - 'EASY', 'MEDIUM', 'HARD'
-     * @param {number[]} playerStats - Array con conteo de [Rock, Paper, Scissors] usados por el jugador
+     * @param {number[]} playerStats - Array with the count of [Rock, Paper, Scissors] used by the player
      * @returns {number} 0, 1 o 2
      */
     static getChoice(difficulty, playerStats) {
@@ -10,7 +10,7 @@ export class OpponentAI {
         const totalPlays = playerStats.reduce((a, b) => a + b, 0);
         const randomChoice = Math.floor(Math.random() * 3);
 
-        // Primeras rondas siempre aleatorias
+        // First rounds always random
         if (totalPlays < 3) return randomChoice;
 
         let smartChance = 0;
@@ -18,23 +18,23 @@ export class OpponentAI {
         else if (diff === 'MEDIUM') smartChance = 0.4;
         else if (diff === 'HARD') smartChance = 0.7;
 
-        // Tirada de inteligencia vs azar
+        // Intelligence vs chance roll
         if (Math.random() < smartChance) {
-            const mostUsed = playerStats.indexOf(Math.max(...playerStats)); // Lo que el jugador usa más
-            const winningMove = (mostUsed + 1) % 3; // Lo que gana al más usado
-            const losingMove = (mostUsed + 2) % 3; // Lo que pierde contra el más usado
-            const tyingMove = mostUsed; // Lo que empata con el más usado
+            const mostUsed = playerStats.indexOf(Math.max(...playerStats)); // What the player uses the most
+            const winningMove = (mostUsed + 1) % 3; // What beats the most used
+            const losingMove = (mostUsed + 2) % 3; // What loses against the most used
+            const tyingMove = mostUsed; // What ties with the most used
 
             let smartStrategy = [];
             if (diff === 'MEDIUM') {
-                // 60% ganar, 20% empatar, 20% perder (simular variabilidad)
+                // 60% win, 20% tie, 20% lose (simulate variability)
                 smartStrategy = [winningMove, winningMove, winningMove, tyingMove, losingMove];
             } else if (diff === 'HARD') {
-                // 80% ganar, 20% perder (más agresiva, con faroles ocasionales)
+                // 80% win, 20% lose (more aggressive, with occasional bluffs)
                 smartStrategy = [winningMove, winningMove, winningMove, winningMove, losingMove];
             } else {
-                // EASY u otros, aunque debería ser solo random
-                smartStrategy = [randomChoice]; // Fallback, aunque EASY es siempre random
+                // EASY or others, although it should be random only
+                smartStrategy = [randomChoice]; // Fallback, although EASY is always random
             }
             const strategyRandomValue = Math.random();
             const chosenIndex = Math.floor(strategyRandomValue * smartStrategy.length);

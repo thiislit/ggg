@@ -1,37 +1,37 @@
 import { ASSET_KEYS } from '../../constants/AssetKeys.js';
 
 /**
- * Marcos 16 bits (botones y paneles) a partir de las plantillas de www/assets/ui.
+ * 16-bit frames (buttons and panels) from the templates in www/assets/ui.
  *
- * Cada plantilla es un PNG gris de 16x16 que se estira en 9 partes (nine-slice):
- * las esquinas de 4 px no se deforman y el resto se estira. Se dibuja con
- * "píxeles grandes" (`pixel`) para que se vea pixel art, y se pinta con el color
- * del tema (tinte).
+ * Each template is a 16x16 gray PNG stretched in 9 parts (nine-slice):
+ * the 4 px corners do not deform and the rest stretches. It is drawn with
+ * "big pixels" (`pixel`) so it looks like pixel art, and painted with the
+ * theme color (tint).
  *
- * El nine-slice de Phaser solo existe con WebGL (lo normal en móviles). Si no está
- * disponible, `addPixelFrame` devuelve null y quien lo llama dibuja el diseño antiguo.
+ * Phaser's nine-slice only exists with WebGL (the norm on phones). If it is not
+ * available, `addPixelFrame` returns null and the caller draws the old design.
  */
 
-// (|| {}: algunos tests sustituyen ASSET_KEYS por una versión mínima sin IMAGES)
+// (|| {}: some tests replace ASSET_KEYS with a minimal version without IMAGES)
 const IMAGES = ASSET_KEYS.IMAGES || /** @type {typeof ASSET_KEYS.IMAGES} */ ({});
 
 export const PIXEL_SKIN = {
     BUTTON: IMAGES.UI_BUTTON,
     BUTTON_DOWN: IMAGES.UI_BUTTON_DOWN,
     PANEL: IMAGES.UI_PANEL,
-    /** Marco de pantalla (centro transparente) */
+    /** Screen frame (transparent center) */
     BORDER: IMAGES.UI_BORDER,
-    /** Círculo relleno 24x24 (botón PLAY / NEXT) */
+    /** Filled 24x24 circle (PLAY / NEXT button) */
     ROUND: IMAGES.UI_ROUND,
-    /** Aro 24x24 con centro transparente (piedra, papel, tijera, emojis) */
+    /** 24x24 ring with a transparent center (rock, paper, scissors, emojis) */
     RING: IMAGES.UI_RING,
 };
 
-/** Tamaño de las esquinas de la plantilla, en píxeles de la imagen. */
+/** Template corner size, in image pixels. */
 const SLICE = 4;
-/** Esquinas del marco de pantalla redondeado (plantilla de 80x80, radio 34). */
+/** Corners of the rounded screen frame (80x80 template, radius 34). */
 export const BORDER_SLICE = 38;
-/** Tamaño de cada píxel de la plantilla en pantalla (unidades del juego). */
+/** Size of each template pixel on screen (game units). */
 export const DEFAULT_PIXEL = 4;
 
 /** @param {Phaser.Scene} scene */
@@ -45,16 +45,16 @@ export function canUsePixelFrames(scene, key = PIXEL_SKIN.BUTTON) {
 }
 
 /**
- * Crea un marco 16 bits centrado en (x, y).
+ * Creates a 16-bit frame centered at (x, y).
  * @param {Phaser.Scene} scene
  * @param {string} key Plantilla (PIXEL_SKIN.*)
  * @param {number} x
  * @param {number} y
- * @param {number} width Ancho final en unidades del juego
- * @param {number} height Alto final en unidades del juego
+ * @param {number} width Final width in game units
+ * @param {number} height Final height in game units
  * @param {number} tint Color (0xRRGGBB)
- * @param {number} [pixel] Tamaño de cada píxel de la plantilla
- * @param {number} [slice] Tamaño de las esquinas fijas, en píxeles de la plantilla
+ * @param {number} [pixel] Size of each template pixel
+ * @param {number} [slice] Size of the fixed corners, in template pixels
  * @returns {Phaser.GameObjects.NineSlice | null}
  */
 export function addPixelFrame(
@@ -88,8 +88,8 @@ export function addPixelFrame(
 }
 
 /**
- * Plantilla que NO se estira (los círculos): se agranda un número entero de veces
- * para que los píxeles queden cuadrados.
+ * Template that does NOT stretch (the circles): it is enlarged a whole number of times
+ * so the pixels stay square.
  * @returns {Phaser.GameObjects.Image | null}
  */
 export function addPixelImage(scene, key, x, y, pixel, tint) {
@@ -97,19 +97,19 @@ export function addPixelImage(scene, key, x, y, pixel, tint) {
     return scene.add.image(x, y, key).setScale(pixel).setTint(tint);
 }
 
-/** Colorea una pieza que puede ser imagen 16 bits (tinte) o forma plana (relleno). */
+/** Colors a piece that can be a 16-bit image (tint) or a flat shape (fill). */
 export function paintPiece(piece, color) {
     if (!piece) return;
     if (typeof piece.setFillStyle === 'function') piece.setFillStyle(color);
     else piece.setTint?.(color);
 }
 
-/** Grosor del borde de un panel (para dejar margen al texto de dentro). */
+/** Border thickness of a panel (to leave margin for the text inside). */
 export function panelBorder(pixel = DEFAULT_PIXEL) {
     return SLICE * pixel;
 }
 
-/** Texto negro sobre botones claros y blanco (con sombra) sobre botones oscuros. */
+/** Black text on light buttons and white (with shadow) on dark buttons. */
 export function labelStyleFor(color) {
     const r = (color >> 16) & 255;
     const g = (color >> 8) & 255;
@@ -119,8 +119,8 @@ export function labelStyleFor(color) {
 }
 
 /**
- * Encoge un texto si no cabe en `maxWidth` (p. ej. traducciones más largas que el inglés).
- * @returns {any} el mismo texto (encadenable)
+ * Shrinks a text if it does not fit in `maxWidth` (e.g. translations longer than English).
+ * @returns {any} the same text (chainable)
  */
 export function fitText(text, maxWidth) {
     if (!text?.setScale) return text;

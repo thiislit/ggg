@@ -1,24 +1,24 @@
 /**
- * Sincroniza las rondas de una partida Online Versus entre los dos jugadores.
+ * Syncs the rounds of an Online Versus match between both players.
  *
- * Protocolo por ronda (mensajes por el OnlineChannel):
- *   1. 'ready'  { round }        → la ronda empieza cuando ambos están listos.
- *   2. 'commit' { round, hash }  → al elegir se envía solo la huella de la jugada.
- *   3. 'reveal' { round, choice, salt } → cuando ambos se comprometieron, se revela.
- * Cada lado verifica que la jugada revelada coincide con la huella recibida,
- * así nadie puede cambiar su jugada después de ver la del rival.
+ * Per-round protocol (messages over the OnlineChannel):
+ *   1. 'ready'  { round }        → the round starts when both are ready.
+ *   2. 'commit' { round, hash }  → when choosing, only the move's fingerprint is sent.
+ *   3. 'reveal' { round, choice, salt } → once both have committed, it is revealed.
+ * Each side checks that the revealed move matches the received fingerprint,
+ * so nobody can change their move after seeing the rival's.
  *
- * Tolerancia a fallos de red (los mensajes broadcast pueden perderse en un corte):
- *   - Mientras algo propio está pendiente se reenvía cada RESEND_MS (ready, o commit+reveal).
- *   - Si llega un mensaje repetido del rival es que no recibió lo nuestro: se le reenvía.
- *   - Todos los mensajes son idempotentes (los duplicados se ignoran).
- *   - Tiempo límite propio (setTimeout): si el temporizador visual se congela (app en
- *     segundo plano), la ronda igualmente se cierra como "no eligió a tiempo".
+ * Network fault tolerance (broadcast messages can be lost during a drop):
+ *   - While something of ours is pending it is resent every RESEND_MS (ready, or commit+reveal).
+ *   - If a repeated message arrives from the rival, they did not get ours: it is resent.
+ *   - All messages are idempotent (duplicates are ignored).
+ *   - Own time limit (setTimeout): if the visual timer freezes (app in the
+ *     background), the round still closes as "did not choose in time".
  *
- * Elección -1 = no eligió a tiempo.
+ * Choice -1 = did not choose in time.
  */
 
-/** Hash determinista (cyrb53). Igual en todos los dispositivos y sin depender de HTTPS. */
+/** Deterministic hash (cyrb53). Same on every device and without depending on HTTPS. */
 export function hashChoice(text) {
     let h1 = 0xdeadbeef;
     let h2 = 0x41c6ce57;
@@ -41,18 +41,18 @@ function randomSalt() {
 
 const VALID_CHOICES = [-1, 0, 1, 2];
 export const RESEND_MS = 2000;
-/** Margen sobre la duración de la ronda antes de cerrar por tiempo (el visual suele llegar antes). */
+/** Margin over the round duration before closing on time (the visual one usually arrives first). */
 export const TIMEOUT_GRACE_MS = 750;
 
 /**
  * @typedef {Object} OnlineMatchOptions
- * @property {() => void} [onRivalReady] El rival pulsó PLAY/NEXT
- * @property {(round: number) => void} [onRoundStart] Ambos listos: empieza la ronda
- * @property {() => void} [onRivalLocked] El rival ya eligió (sin saber qué)
+ * @property {() => void} [onRivalReady] The rival pressed PLAY/NEXT
+ * @property {(round: number) => void} [onRoundStart] Both ready: the round starts
+ * @property {() => void} [onRivalLocked] The rival already chose (without knowing what)
  * @property {(myChoice: number, rivalChoice: number, round: number) => void} [onRoundResolved]
- * @property {(round: number) => void} [onLocalTimeout] Se acabó nuestro tiempo sin elegir
- * @property {number} [roundDurationMs] Duración de la ronda (activa el tiempo límite propio)
- * @property {() => string} [salt] Generador de sal (inyectable para tests)
+ * @property {(round: number) => void} [onLocalTimeout] Our time ran out without choosing
+ * @property {number} [roundDurationMs] Round duration (enables the own time limit)
+ * @property {() => string} [salt] Salt generator (injectable for tests)
  * @property {(fn: () => void, ms: number) => any} [setInterval]
  * @property {(id: any) => void} [clearInterval]
  * @property {(fn: () => void, ms: number) => any} [setTimeout]
@@ -104,7 +104,7 @@ export class OnlineMatch {
             channel.on('commit', (data) => this.onCommit(data)),
             channel.on('reveal', (data) => this.onReveal(data)),
         ];
-        // Un único "latido" que reenvía lo que esté pendiente (no envía nada si no hay nada)
+        // A single "heartbeat" that resends whatever is pending (sends nothing if nothing is)
         this.pulse = setIntervalFn(() => this.resendPending(), RESEND_MS);
     }
 
@@ -118,10 +118,10 @@ export class OnlineMatch {
         this.resolved = false;
     }
 
-    // --- ENVÍOS ---
+    // --- SENDING ---
 
-    // `reply: true` marca una respuesta a un duplicado: las respuestas nunca generan
-    // otra respuesta, así dos clientes no pueden quedar rebotándose mensajes.
+    // `reply: true` marks a reply to a duplicate: replies never trigger
+    // another reply, so two clients can never keep bouncing messages back and forth.
 
     sendReady(round, reply = false) {
         this.channel.send('ready', { round, reply });
@@ -139,7 +139,7 @@ export class OnlineMatch {
         });
     }
 
-    /** Reenvía lo que el rival podría no haber recibido. */
+    /** Resends what the rival may not have received. */
     resendPending() {
         if (this.destroyed) return;
         if (this.meReady) {
@@ -150,7 +150,7 @@ export class OnlineMatch {
         }
     }
 
-    // --- LISTO PARA LA SIGUIENTE RONDA ---
+    // --- READY FOR THE NEXT ROUND ---
 
     markReady() {
         if (this.meReady || this.destroyed) return;
@@ -161,8 +161,8 @@ export class OnlineMatch {
 
     onReady(data) {
         const round = data?.round;
-        // El rival sigue esperando a que empiece una ronda que nosotros ya empezamos:
-        // no le llegó nuestro 'ready'. Se lo repetimos.
+        // The rival is still waiting for a round to start that we already started:
+        // our 'ready' did not reach them. We repeat it.
         if (round === this.round && this.round > 0) {
             if (!data.reply) this.sendReady(this.round, true);
             return;
@@ -199,7 +199,7 @@ export class OnlineMatch {
         this.roundTimer = null;
     }
 
-    // --- ELEGIR (COMPROMISO) ---
+    // --- CHOOSE (COMMITMENT) ---
 
     lock(choice) {
         if (this.destroyed || this.round === 0 || this.myChoice !== undefined) return;
@@ -214,7 +214,7 @@ export class OnlineMatch {
     onCommit(data) {
         if (data?.round !== this.round) return;
         if (this.rivalHash) {
-            // Duplicado: el rival sigue reenviando porque le falta algo nuestro
+            // Duplicate: the rival keeps resending because they are missing something of ours
             if (data.reply) return;
             if (this.myHash) this.sendCommit(true);
             if (this.revealed) this.sendReveal();
@@ -225,7 +225,7 @@ export class OnlineMatch {
         this.maybeReveal();
     }
 
-    // --- REVELAR ---
+    // --- REVEAL ---
 
     maybeReveal() {
         if (this.revealed || !this.myHash || !this.rivalHash) return;
@@ -240,7 +240,7 @@ export class OnlineMatch {
         const matches =
             VALID_CHOICES.includes(choice) &&
             hashChoice(`${this.round}:${choice}:${data.salt}`) === this.rivalHash;
-        // Si no coincide con su compromiso, la jugada no vale (cuenta como no elegida)
+        // If it does not match their commitment, the move is invalid (counts as not chosen)
         this.rivalChoice = matches ? choice : -1;
         this.maybeResolve();
     }
@@ -252,8 +252,8 @@ export class OnlineMatch {
     }
 
     /**
-     * Deja de avisar a la escena (ya cerrada) pero sigue respondiendo al rival:
-     * reenvía nuestra jugada si sus reintentos indican que no le llegó.
+     * Stops notifying the scene (already closed) but keeps answering the rival:
+     * resends our move if their retries show it did not reach them.
      */
     silence() {
         this.clearRoundTimer();

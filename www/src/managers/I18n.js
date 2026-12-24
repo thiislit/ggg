@@ -2,12 +2,12 @@ import { EN } from '../data/i18n/en.js';
 import { ES } from '../data/i18n/es.js';
 
 /**
- * Idiomas del juego. Para añadir uno: crear data/i18n/xx.js con las mismas claves que en.js
- * y sumarlo a DICTIONARIES y LANGUAGES. Lo que falte en un idioma se muestra en inglés.
+ * Game languages. To add one: create data/i18n/xx.js with the same keys as en.js
+ * and add it to DICTIONARIES and LANGUAGES. Anything missing in a language is shown in English.
  */
 const DICTIONARIES = { EN, ES };
 
-/** Idiomas que se pueden elegir (name en su propio idioma). */
+/** Selectable languages (name in its own language). */
 export const LANGUAGES = [
     { code: 'EN', name: 'ENGLISH' },
     { code: 'ES', name: 'ESPAÑOL' },
@@ -16,10 +16,10 @@ export const LANGUAGES = [
 let current = 'EN';
 
 /**
- * La fuente pixel (Press Start 2P) dibuja Á É Í Ó Ú Ü en pequeño, como minúsculas.
- * Al mostrar, las mayúsculas acentuadas pasan a su letra sin tilde (como en los juegos
- * retro). Se mantienen la Ñ, ¡ ¿ y las minúsculas con tilde, que sí se ven bien.
- * El diccionario guarda la ortografía correcta: si se cambia de fuente, basta con quitar esto.
+ * The pixel font (Press Start 2P) draws Á É Í Ó Ú Ü small, like lowercase letters.
+ * When shown, accented capitals become their unaccented letter (as in retro
+ * games). Ñ, ¡ ¿ and accented lowercase letters are kept, since they look fine.
+ * The dictionary keeps the correct spelling: if the font changes, just remove this.
  */
 const PLAIN_CAPITALS = { Á: 'A', É: 'E', Í: 'I', Ó: 'O', Ú: 'U', Ü: 'U' };
 export function forPixelFont(text) {
@@ -35,15 +35,15 @@ export function getLanguage() {
     return current;
 }
 
-/** Idioma sugerido según el teléfono (español si el sistema está en español). */
+/** Suggested language from the phone (Spanish if the system is in Spanish). */
 export function detectDeviceLanguage(nav = globalThis.navigator) {
     const languages = [...(nav?.languages || []), nav?.language].filter(Boolean);
     return languages.some((lang) => /^es\b/i.test(lang)) ? 'ES' : 'EN';
 }
 
 /**
- * Texto traducido. `{NOMBRE}` se reemplaza con params.NOMBRE.
- * Si la clave no existe en ningún idioma, devuelve la propia clave (fácil de detectar).
+ * Translated text. `{NAME}` is replaced with params.NAME.
+ * If the key does not exist in any language, returns the key itself (easy to spot).
  * @param {string} key
  * @param {Record<string, string | number>} [params]
  * @returns {string}
@@ -59,13 +59,13 @@ export function t(key, params = {}) {
     );
 }
 
-/** Lista traducida (frases de los rivales, pasos de la historia...). */
+/** Translated list (rivals' lines, story steps...). */
 export function tList(key) {
     const value = DICTIONARIES[current][key] ?? EN[key];
     return Array.isArray(value) ? value.map(forPixelFont) : [];
 }
 
-/** Traduce un valor interno (p. ej. 'HUMAN' con prefijo 'SPECIES') o lo deja igual si no hay traducción. */
+/** Translates an internal value (e.g. 'HUMAN' with prefix 'SPECIES') or leaves it as is if there is no translation. */
 export function tValue(prefix, value) {
     const key = `${prefix}_${value}`;
     const text = t(key);

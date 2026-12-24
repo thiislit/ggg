@@ -1,27 +1,27 @@
 /**
- * Mensajes de voz cortos (walkie-talkie) para Online Versus.
+ * Short voice messages (walkie-talkie) for Online Versus.
  *
- * Formato: audio sin comprimir (PCM de 16 bits, mono) a 8 kHz, en base64.
- * - 5 s = 40.000 muestras = 80 KB → ~107 KB en base64 (Supabase Free admite 256 KB).
- * - Se reproduce igual en iPhone, Android y navegador (sin depender de códecs
- *   que cada sistema graba distinto).
- * - 8 kHz suena a radio / walkie-talkie: encaja con el estilo retro.
+ * Format: uncompressed audio (16-bit PCM, mono) at 8 kHz, in base64.
+ * - 5 s = 40,000 samples = 80 KB → ~107 KB in base64 (Supabase Free allows 256 KB).
+ * - Plays the same on iPhone, Android and browser (without depending on codecs
+ *   that each system records differently).
+ * - 8 kHz sounds like a radio / walkie-talkie: fits the retro style.
  *
- * La grabación y la reproducción usan Web Audio. Para reproducir se usa el
- * contexto de audio del juego (Phaser), que ya está desbloqueado por el primer
- * toque: así iPhone no bloquea el audio que llega sin que el jugador toque nada.
+ * Recording and playback use Web Audio. Playback uses the
+ * game's audio context (Phaser), which is already unlocked by the first
+ * tap: that way iPhone does not block audio that arrives without the player tapping anything.
  */
 
 export const VOICE_SAMPLE_RATE = 8000;
 export const VOICE_MAX_MS = 5000;
-/** Margen al validar lo recibido (redondeos de la grabación). */
+/** Margin when validating what is received (recording rounding). */
 const MAX_ACCEPTED_MS = VOICE_MAX_MS + 500;
-/** Tamaño máximo en base64 que se acepta (5,5 s a 8 kHz en 16 bits). */
+/** Maximum accepted base64 size (5.5 s at 8 kHz in 16 bits). */
 export const VOICE_MAX_BASE64 =
     Math.ceil((((VOICE_SAMPLE_RATE * MAX_ACCEPTED_MS) / 1000) * 2 * 4) / 3) + 8;
 
 /**
- * Reduce la frecuencia de muestreo promediando (sirve de filtro paso bajo simple).
+ * Lowers the sample rate by averaging (works as a simple low-pass filter).
  * @param {Float32Array} input
  * @param {number} inputRate
  * @param {number} [outputRate]
@@ -43,8 +43,8 @@ export function downsample(input, inputRate, outputRate = VOICE_SAMPLE_RATE) {
 }
 
 /**
- * Sube la frecuencia de muestreo (interpolación lineal) para reproducir en el contexto
- * de audio del juego (algunos navegadores no aceptan buffers de 8 kHz).
+ * Raises the sample rate (linear interpolation) to play in the game's
+ * audio context (some browsers do not accept 8 kHz buffers).
  * @param {Float32Array} input
  * @param {number} inputRate
  * @param {number} outputRate
@@ -84,7 +84,7 @@ const fromBase64 = (text) => {
 };
 
 /**
- * Float [-1, 1] → PCM 16 bits little-endian → base64.
+ * Float [-1, 1] → 16-bit little-endian PCM → base64.
  * @param {Float32Array} samples
  */
 export function encodePcm16(samples) {
@@ -97,7 +97,7 @@ export function encodePcm16(samples) {
 }
 
 /**
- * base64 → PCM 16 bits → Float [-1, 1].
+ * base64 → 16-bit PCM → Float [-1, 1].
  * @param {string} data
  * @returns {Float32Array}
  */
@@ -110,7 +110,7 @@ export function decodePcm16(data) {
 }
 
 /**
- * ¿Es un mensaje de voz aceptable? (protege de audios gigantes o mal formados)
+ * Is it an acceptable voice message? (protects against huge or malformed audio)
  * @param {any} clip { data, rate, ms }
  */
 export function isValidClip(clip) {
@@ -126,14 +126,14 @@ export function isValidClip(clip) {
     );
 }
 
-/** Pico de volumen de un trozo de audio (0 = silencio, 1 = saturado). */
+/** Volume peak of an audio chunk (0 = silence, 1 = clipped). */
 export function peakLevel(samples) {
     let peak = 0;
     for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]));
     return Math.min(1, peak);
 }
 
-/** Contexto de audio: el del juego (ya desbloqueado) o uno nuevo. */
+/** Audio context: the game's (already unlocked) or a new one. */
 export function getAudioContext(scene) {
     const shared = scene?.sound?.context;
     if (shared) return shared;
@@ -141,7 +141,7 @@ export function getAudioContext(scene) {
     return AudioCtx ? new AudioCtx() : null;
 }
 
-/** ¿Este dispositivo puede grabar voz? */
+/** Can this device record voice? */
 export function canRecordVoice() {
     return Boolean(
         globalThis.navigator?.mediaDevices?.getUserMedia &&
@@ -150,15 +150,15 @@ export function canRecordVoice() {
 }
 
 /**
- * Graba un mensaje de voz de hasta VOICE_MAX_MS.
- * Pide el micrófono solo al llamarla y lo suelta al terminar.
+ * Records a voice message of up to VOICE_MAX_MS.
+ * Asks for the microphone only when called and releases it when done.
  */
 export class VoiceRecorder {
     /**
      * @param {AudioContext} context
      * @param {{ gain?: number, onLevel?: (peak: number) => void }} [options]
-     *   gain: ganancia del micrófono (1 = normal). onLevel: pico 0–1 de cada trozo grabado
-     *   (para el medidor de "TEST MIC"; 1 = saturado).
+     *   gain: microphone gain (1 = normal). onLevel: 0–1 peak of each recorded chunk
+     *   (for the "TEST MIC" meter; 1 = clipped).
      */
     constructor(context, { gain = 1, onLevel = null } = {}) {
         this.context = context;
@@ -173,13 +173,13 @@ export class VoiceRecorder {
     }
 
     /**
-     * Empieza a grabar. Se resuelve al terminar (límite de tiempo o `stop()`).
-     * Rechaza si el jugador niega el micrófono.
+     * Starts recording. Resolves when finished (time limit or `stop()`).
+     * Rejects if the player denies the microphone.
      * @returns {Promise<{ data: string, rate: number, ms: number }>}
      */
     async record(maxMs = VOICE_MAX_MS) {
         const context = this.context;
-        // iPhone: el contexto puede estar pausado; reanudar dentro del toque
+        // iPhone: the context may be suspended; resume inside the tap
         const resumed = context.state === 'suspended' ? context.resume() : null;
         this.stream = await navigator.mediaDevices.getUserMedia({
             audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
@@ -188,10 +188,10 @@ export class VoiceRecorder {
 
         const source = context.createMediaStreamSource(this.stream);
         const level = context.createGain();
-        level.gain.value = this.gain; // ajuste MIC LEVEL
+        level.gain.value = this.gain; // MIC LEVEL setting
         const processor = context.createScriptProcessor(4096, 1, 1);
         const silent = context.createGain();
-        silent.gain.value = 0; // hay que conectarlo a la salida para que funcione, pero sin sonar
+        silent.gain.value = 0; // it must be connected to the output to work, but without sound
         processor.onaudioprocess = (event) => {
             const chunk = new Float32Array(event.inputBuffer.getChannelData(0));
             this.chunks.push(chunk);
@@ -222,14 +222,14 @@ export class VoiceRecorder {
         });
     }
 
-    /** Termina antes del límite. */
+    /** Stops before the limit. */
     stop() {
         const finish = this.finish;
         this.finish = null;
         finish?.();
     }
 
-    /** Suelta el micrófono (el indicador de grabación del teléfono se apaga). */
+    /** Releases the microphone (the phone's recording indicator turns off). */
     release() {
         clearTimeout(this.timer);
         this.timer = null;
@@ -237,7 +237,7 @@ export class VoiceRecorder {
             try {
                 node.disconnect();
             } catch {
-                // ya desconectado
+                // already disconnected
             }
         });
         this.nodes = [];
@@ -248,7 +248,7 @@ export class VoiceRecorder {
 }
 
 /**
- * Reproduce un mensaje de voz recibido.
+ * Plays a received voice message.
  * @param {AudioContext} context
  * @param {{ data: string, rate: number }} clip
  * @param {number} [volume] 1 = normal
@@ -263,7 +263,7 @@ export function playVoiceClip(context, clip, volume = 1) {
     const source = context.createBufferSource();
     source.buffer = buffer;
     const gain = context.createGain();
-    gain.gain.value = volume; // ajuste RIVAL VOLUME
+    gain.gain.value = volume; // RIVAL VOLUME setting
     source.connect(gain);
     gain.connect(context.destination);
     if (context.state === 'suspended') context.resume();

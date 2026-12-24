@@ -1,4 +1,4 @@
-// @ts-nocheck -- utilidad de tests (usa la global `jest`)
+// @ts-nocheck -- test utility (uses the global `jest`)
 // www/src/managers/__mocks__/localStorageMock.js
 export const localStorageMock = {
     store: Object.create(null),

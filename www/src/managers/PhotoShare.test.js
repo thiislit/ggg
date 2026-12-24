@@ -89,7 +89,7 @@ describe('PhotoShare protections', () => {
         channel.receive('photo', { data: 'data:image/png;base64,bad!' });
         expect(shown).toEqual([]);
         channel.receive('photo', { data: PORTRAIT });
-        channel.receive('photo', { data: PORTRAIT }); // reenvío: no se repite
+        channel.receive('photo', { data: PORTRAIT }); // resend: not repeated
         expect(shown).toEqual([PORTRAIT]);
     });
 

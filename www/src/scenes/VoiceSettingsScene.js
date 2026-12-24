@@ -25,21 +25,21 @@ const METER_COLORS = {
     OFF: 0x333333,
 };
 
-/** Slider (0–1, centro = normal) ↔ nivel guardado (0–2, 1 = normal). */
+/** Slider (0–1, center = normal) ↔ saved level (0–2, 1 = normal). */
 export const levelToSlider = (level) => Math.min(1, Math.max(0, level / 2));
 export const sliderToLevel = (value, min = 0) => Math.max(min, Math.round(value * 20) / 10);
 
-/** Cuántos bloques del medidor se encienden para un pico 0–1. */
+/** How many meter blocks light up for a 0–1 peak. */
 export function meterBlocks(peak) {
     return Math.min(METER_BLOCKS, Math.ceil(Math.max(0, peak) * METER_BLOCKS));
 }
 
 /**
- * Panel de ajustes de los mensajes de voz (se abre desde OPTIONS):
- * - VOICE CHAT encendido/apagado
- * - MIC LEVEL: ganancia del micrófono
- * - TEST MIC: graba 3 s con medidor de nivel y te lo reproduce tal como lo oiría el rival
- * - RIVAL VOLUME: a qué volumen oyes al rival
+ * Voice message settings panel (opened from OPTIONS):
+ * - VOICE CHAT on/off
+ * - MIC LEVEL: microphone gain
+ * - TEST MIC: records 3 s with a level meter and plays it back as the rival would hear it
+ * - RIVAL VOLUME: how loud you hear the rival
  */
 export class VoiceSettingsScene extends Phaser.Scene {
     constructor() {
@@ -56,18 +56,18 @@ export class VoiceSettingsScene extends Phaser.Scene {
         this.playback = null;
         this.testing = false;
 
-        // Fondo que bloquea lo de abajo (OPTIONS)
+        // Background that blocks what is below (OPTIONS)
         this.add
             .rectangle(0, 0, width, height, colors.BG, 0.97)
             .setOrigin(0)
             .setDepth(-100)
             .setInteractive()
             .on('pointerdown', (p, x, y, event) => event?.stopPropagation());
-        createSpaceParallax(this, DataManager.getBgTheme()); // el espacio deslizándose, debajo de todo
+        createSpaceParallax(this, DataManager.getBgTheme()); // space sliding by, below everything
 
         text(width / 2, height * 0.1, t('ONLINE'), '28px');
 
-        // 1. Encendido / apagado
+        // 1. On / off
         this.add
             .text(width / 2 - 140, height * 0.2, t('VOICE_CHAT'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -79,7 +79,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
             DataManager.setVoiceChat(on)
         ).setX(width / 2 + 30);
 
-        // 2. Nivel del micrófono
+        // 2. Microphone level
         text(width / 2, height * 0.29, t('MIC_LEVEL'), '12px');
         this.micValue = text(width / 2, height * 0.375, '', '12px', '#ffffff');
         this.showLevel(this.micValue, DataManager.getMicGain());
@@ -96,7 +96,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
             }
         );
 
-        // 3. Prueba con medidor
+        // 3. Test with meter
         new RetroButton(this, width / 2, height * 0.47, t('TEST_MIC'), colors.PRIMARY, () =>
             this.testMic()
         );
@@ -109,7 +109,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
             CONFIG.PALETTE.SUBTLE_STR
         );
 
-        // 4. Volumen del rival
+        // 4. Rival volume
         text(width / 2, height * 0.69, t('RIVAL_VOLUME'), '12px');
         this.volumeValue = text(width / 2, height * 0.775, '', '12px', '#ffffff');
         this.showLevel(this.volumeValue, DataManager.getVoiceVolume());
@@ -126,7 +126,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
             }
         );
 
-        // 5. Fotos pixel art con el rival (mutuo, apagado por defecto)
+        // 5. Pixel art photos with the rival (mutual, off by default)
         this.add
             .text(width / 2 - 140, height * 0.83, t('PHOTO_SHARING'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -139,7 +139,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
         ).setX(width / 2 + 30);
         text(width / 2, height * 0.865, t('PHOTO_SHARING_HINT'), '9px', CONFIG.PALETTE.MUTED_STR);
 
-        // 6. Volver
+        // 6. Back
         text(width / 2, height * 0.92, t('BACK'), '18px')
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', (p, x, y, event) => {
@@ -156,7 +156,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
         label.setText(level <= 0 ? t('OFF') : `x${level.toFixed(1)}`);
     }
 
-    /** Medidor de 10 bloques: tema (bien), amarillo (ideal/fuerte), rojo (saturado). */
+    /** 10-block meter: theme (good), yellow (ideal/loud), red (clipping). */
     createMeter(x, y) {
         const blockW = 30;
         const gap = 6;
@@ -182,7 +182,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
         });
     }
 
-    /** Graba 3 s mostrando el nivel y lo reproduce tal como lo oiría el rival. */
+    /** Records 3 s showing the level and plays it back as the rival would hear it. */
     async testMic() {
         if (this.testing) return;
         if (!canRecordVoice()) return this.status.setText(t('NO_MIC'));
@@ -230,7 +230,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
         try {
             this.playback?.stop();
         } catch {
-            // ya terminó
+            // already finished
         }
         this.playback = null;
         this.endTest();

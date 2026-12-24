@@ -1,6 +1,6 @@
 /**
- * Textos del juego en INGLÉS (idioma base: si falta una clave en otro idioma, se usa esta).
- * {NOMBRE} se reemplaza al mostrar. Textos en la fuente pixel: sin emojis salvo donde ya había.
+ * Game texts in ENGLISH (base language: if a key is missing in another language, this one is used).
+ * {NAME} is replaced when shown. Texts in the pixel font: no emojis except where there already were.
  */
 export const EN = {
     // --- General ---
@@ -15,19 +15,19 @@ export const EN = {
     MAIN_MENU: 'MAIN MENU',
     WAITING_RIVAL: 'WAITING FOR RIVAL...',
 
-    // --- Idioma (primera vez y OPTIONS) ---
+    // --- Language (first launch and OPTIONS) ---
     LANGUAGE: 'LANGUAGE',
     LANG_TITLE: 'CHOOSE YOUR\nLANGUAGE',
     LANG_HINT: 'YOU CAN CHANGE IT LATER\nIN OPTIONS',
 
-    // --- Inicio ---
+    // --- Start ---
     SPLASH_ROCK: 'ROCK.',
     SPLASH_PAPER: 'PAPER.',
     SPLASH_SCISSORS: 'SCISSORS.',
     TAP_TO_START: 'TAP TO START',
     TAP_TO_CONTINUE: 'TAP TO CONTINUE ►',
 
-    // --- Menú principal ---
+    // --- Main menu ---
     HELLO: 'HELLO, {NAME}',
     STORY_MODE: 'STORY MODE',
     ONLINE_VERSUS: 'ONLINE VERSUS',
@@ -36,7 +36,7 @@ export const EN = {
     OPTIONS: 'OPTIONS',
     RECORD: 'RECORD: {N} WINS',
 
-    // --- Perfil ---
+    // --- Profile ---
     PROFILE_TITLE: 'PLAYER PROFILE',
     PROFILE_TITLE_NEW: 'IDENTIFY YOURSELF',
     HOME: 'HOME: {PLANET}',
@@ -76,7 +76,7 @@ export const EN = {
     CREDITS: 'CREDITS',
     CREDITS_BY: 'A GAME BY {AUTHOR}',
 
-    // --- Panel ONLINE (voz y fotos) ---
+    // --- ONLINE panel (voice and photos) ---
     VOICE_CHAT: 'VOICE CHAT',
     MIC_LEVEL: 'MIC LEVEL',
     TEST_MIC: 'TEST MIC',
@@ -115,7 +115,7 @@ export const EN = {
     PH_SUMMARY: '{DETAIL} PX · {COLORS} COLORS',
     PH_CUSTOM: 'CUSTOM',
 
-    // --- Sala online ---
+    // --- Online room ---
     LOBBY_INTRO: 'PLAY WITH A FRIEND\nUSING A ROOM CODE',
     LOBBY_NOT_CONFIGURED: 'ONLINE NOT CONFIGURED YET\nYOU CAN PRACTICE VS A SIMULATED RIVAL',
     CREATE_ROOM: 'CREATE ROOM',
@@ -135,14 +135,14 @@ export const EN = {
     ROOM_FULL: 'ROOM IS FULL',
     RIVAL_FOUND: 'RIVAL FOUND!\n\n{NAME}',
 
-    // --- Invitación (mensaje que recibe el amigo) ---
+    // --- Invite (message the friend receives) ---
     INVITE_TITLE: 'RPS Retro: Duel Invite',
     INVITE_DIALOG: 'Invite a friend',
     INVITE_CHALLENGE: '⚔️ I challenge you to a RPS Retro duel!',
     INVITE_CODE: '🔑 Room code: {CODE}',
     INVITE_JOIN: '👉 Tap to join: {LINK}',
 
-    // --- Combate ---
+    // --- Combat ---
     PLAY: 'PLAY',
     NEXT: 'NEXT',
     PAUSED: 'PAUSED',
@@ -168,7 +168,7 @@ export const EN = {
     SERIES: 'SERIES',
     RIVAL: 'RIVAL',
 
-    // --- Online en partida ---
+    // --- Online in a match ---
     RIVAL_VOICE_OFF: 'RIVAL VOICE IS OFF',
     RIVAL_MUTED: 'RIVAL MUTED',
     RIVAL_UNMUTED: 'RIVAL UNMUTED',
@@ -212,7 +212,7 @@ export const EN = {
     RIVAL_LEFT: 'RIVAL LEFT THE ROOM',
     NEW_ROOM: 'NEW ROOM',
 
-    // --- STATS y logros ---
+    // --- STATS and achievements ---
     STATS_TITLE: 'STATS',
     ST_MATCHES: 'MATCHES',
     ST_WINS: 'WINS',
@@ -259,7 +259,7 @@ export const EN = {
         'CHOOSE YOUR LANGUAGE: ENGLISH OR SPANISH (OPTIONS)',
     ],
 
-    // --- Historia (Capitán Robert) ---
+    // --- Story (Captain Robert) ---
     STORY_STEPS: [
         'INCOMING TRANSMISSION...\nIs anyone there? Do you copy?',
         "My name is Captain Robert. I'm transmitting on all emergency frequencies.",
@@ -272,7 +272,7 @@ export const EN = {
         'Please, save her. Good luck, pilot. Over and out.',
     ],
 
-    // --- Epílogo y créditos finales ---
+    // --- Epilogue and final credits ---
     EPI_ZORG: "This isn't over, terran! By the stars, I swear I will return!",
     EPI_PRINCESS_1:
         'You did it, {PLAYER_NAME}! I knew you would save me! Thank you, thank you so much.',
@@ -293,7 +293,7 @@ export const EN = {
     CR_THANKS_1: 'EVERY PLAYER WHO',
     CR_THANKS_2: 'MADE IT THIS FAR',
 
-    // --- Frases de combate ---
+    // --- Combat lines ---
     P1_WIN: [
         'Hahaha! EZ clap',
         'Lol, No cap 🧢',

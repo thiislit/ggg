@@ -1,7 +1,7 @@
 const { RematchHandshake, RESEND_MS, LINGER_MS } = require('./RematchHandshake.js');
 const { OnlineChannel } = require('./OnlineChannel.js');
 
-/** Dos canales unidos con cola; `drop` permite perder mensajes de un lado. */
+/** Two linked channels with a queue; `drop` lets one side lose messages. */
 function createLinkedChannels() {
     const queue = [];
     class Linked extends OnlineChannel {
@@ -59,14 +59,14 @@ describe('RematchHandshake', () => {
         ha.request();
         flush();
 
-        // La aceptación de B se pierde: B ya empezó, A sigue esperando
+        // B's acceptance is lost: B already started, A keeps waiting
         b.drop = () => true;
         hb.request();
         flush();
         expect(events.b).toContain('start');
         expect(events.a).not.toContain('start');
 
-        // Vuelve la red: el reintento de A recibe la respuesta de B (que sigue escuchando)
+        // The network returns: A's retry receives B's reply (B is still listening)
         b.drop = null;
         jest.advanceTimersByTime(RESEND_MS);
         flush();

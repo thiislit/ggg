@@ -1,15 +1,15 @@
 import { DataManager } from './DataManager.js';
 
 export const CampaignManager = {
-    // Estado de la campaña
+    // Campaign state
     state: {
-        isActive: false, // ¿Estamos jugando modo historia?
+        isActive: false, // Are we playing story mode?
         currentLevel: 1, // 1: Easy, 2: Medium, 3: Hard
-        winsInRow: 0, // Victorias consecutivas actuales
-        targetWins: 1, // Meta para pasar de nivel
+        winsInRow: 0, // Current consecutive wins
+        targetWins: 1, // Goal to pass the level
     },
 
-    // Definición de Niveles
+    // Level definitions
     LEVELS: {
         1: { name: 'OUTER RIM', difficulty: 'EASY', bg: 'bg_campaign_easy' },
         2: { name: 'ASTEROID BELT', difficulty: 'MEDIUM', bg: 'bg_campaign_medium' },
@@ -17,8 +17,8 @@ export const CampaignManager = {
     },
 
     init() {
-        // Cargar progreso guardado (opcional, por ahora reinicia al abrir app)
-        // Si quisiéramos persistencia entre sesiones:
+        // Load saved progress (optional, for now it resets when the app opens)
+        // If we wanted persistence between sessions:
         // this.state.currentLevel = await Storage.get('campaign_level', 1);
         this.reset();
     },
@@ -38,11 +38,11 @@ export const CampaignManager = {
         this.state.isActive = false;
         this.state.currentLevel = 1; // Reset currentLevel to 1 for a full campaign reset
         this.state.winsInRow = 0;
-        // El comentario original indicaba no resetear currentLevel, pero para un reinicio completo de campaña
-        // y para que los tests pasen, es necesario que vuelva al Nivel 1.
+        // The original comment said not to reset currentLevel, but for a full campaign reset
+        // and for the tests to pass, it must go back to Level 1.
     },
 
-    // --- LÓGICA DE PROGRESO ---
+    // --- PROGRESS LOGIC ---
 
     registerWin() {
         if (!this.state.isActive) return null;
@@ -59,7 +59,7 @@ export const CampaignManager = {
     registerLoss() {
         if (!this.state.isActive) return null;
 
-        this.state.winsInRow = 0; // Reiniciar racha del nivel actual
+        this.state.winsInRow = 0; // Reset the current level's streak
         return { status: 'RETRY_LEVEL', level: this.state.currentLevel };
     },
 
@@ -82,7 +82,7 @@ export const CampaignManager = {
     // --- GETTERS ---
 
     getCurrentConfig() {
-        if (!this.state.isActive) return null; // Retorna null si no es campaña
+        if (!this.state.isActive) return null; // Returns null if it isn't the campaign
         return this.LEVELS[this.state.currentLevel];
     },
 

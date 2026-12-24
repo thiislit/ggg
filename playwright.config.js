@@ -1,4 +1,4 @@
-// Pruebas en navegador real (Chromium) del juego servido desde www/.
+// Real browser (Chromium) tests of the game served from www/.
 // Ejecutar: npm run test:e2e
 import { defineConfig, devices } from '@playwright/test';
 
@@ -13,7 +13,7 @@ export default defineConfig({
     reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
     use: {
         baseURL: `http://localhost:${PORT}`,
-        // Mismo formato vertical que un teléfono
+        // Same vertical format as a phone
         ...devices['Pixel 7'],
         trace: 'retain-on-failure',
         screenshot: 'only-on-failure',

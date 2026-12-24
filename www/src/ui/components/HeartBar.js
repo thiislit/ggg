@@ -1,6 +1,6 @@
 import { CONFIG } from '../../data/config.js';
 /**
- * Componente de Barra de Vida (Corazones) - Versión Optimizada
+ * Life bar component (hearts) - optimized version
  */
 export class HeartBar extends Phaser.GameObjects.Container {
     constructor(scene, x, y, maxHealth = 3) {
@@ -14,7 +14,7 @@ export class HeartBar extends Phaser.GameObjects.Container {
 
         this.init();
         this.scene.add.existing(this);
-        this.setDepth(1500); // Profundidad máxima para asegurar visibilidad
+        this.setDepth(1500); // Maximum depth to ensure visibility
     }
 
     init() {
@@ -24,7 +24,7 @@ export class HeartBar extends Phaser.GameObjects.Container {
 
         for (let i = 0; i < this.maxHealth; i++) {
             const gfx = this.scene.add.graphics();
-            // Dibujamos en (0,0) relativo al objeto gráfico, pero el objeto gráfico se posiciona en startX
+            // We draw at (0,0) relative to the graphics object, but the graphics object is placed at startX
             gfx.setPosition(startX + i * spacing, 0);
 
             this.drawHeartShape(gfx, this.HEART_RED, 0xffffff);
@@ -32,7 +32,7 @@ export class HeartBar extends Phaser.GameObjects.Container {
             this.add(gfx);
             this.hearts.push(gfx);
 
-            // Animación de latido
+            // Heartbeat animation
             this.scene.tweens.add({
                 targets: gfx,
                 scale: 1.15,
@@ -51,7 +51,7 @@ export class HeartBar extends Phaser.GameObjects.Container {
         gfx.fillStyle(fillColor, 1);
         gfx.lineStyle(2, strokeColor, 1);
 
-        // Dibujar forma de corazón centrada en (0,0)
+        // Draw a heart shape centered at (0,0)
         gfx.fillCircle(-size, -size / 2, size);
         gfx.strokeCircle(-size, -size / 2, size);
         gfx.fillCircle(size, -size / 2, size);
@@ -98,7 +98,7 @@ export class HeartBar extends Phaser.GameObjects.Container {
         });
     }
 
-    /** El corazón perdido salta en pedacitos pixelados. */
+    /** The lost heart bursts into little pixelated pieces. */
     shatter(gfx) {
         const x = this.x + gfx.x;
         const y = this.y + gfx.y;

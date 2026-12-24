@@ -1,16 +1,16 @@
 /**
- * Obtener una foto para el avatar: cámara (selfie) o galería.
- * - App (Capacitor): plugin oficial @capacitor/camera (cámara y galería nativas).
- * - Web: selector de archivos del navegador (en el teléfono ofrece cámara o galería).
+ * Getting a photo for the avatar: camera (selfie) or gallery.
+ * - App (Capacitor): official @capacitor/camera plugin (native camera and gallery).
+ * - Web: the browser's file picker (on a phone it offers camera or gallery).
  *
- * Devuelve una dirección que se puede cargar en una <img> (o null si el jugador cancela).
+ * Returns an address that can be loaded in an <img> (or null if the player cancels).
  */
 
 const isCancel = (error) => /cancel/i.test(String(error?.message || error));
 
 /**
  * @param {'camera' | 'gallery'} source
- * @param {{ capacitor?: any, doc?: Document }} [env] Inyectable para tests
+ * @param {{ capacitor?: any, doc?: Document }} [env] Injectable for tests
  * @returns {Promise<string | null>}
  */
 export async function pickPhoto(
@@ -39,7 +39,7 @@ export async function pickPhoto(
     return pickWithInput(source, doc);
 }
 
-/** Web: <input type="file"> invisible. `capture` pide la cámara frontal en el teléfono. */
+/** Web: invisible <input type="file">. `capture` asks for the front camera on a phone. */
 function pickWithInput(source, doc) {
     return new Promise((resolve) => {
         const input = doc.createElement('input');
@@ -59,7 +59,7 @@ function pickWithInput(source, doc) {
             const file = input.files?.[0];
             finish(file ? URL.createObjectURL(file) : null);
         });
-        input.addEventListener('cancel', () => finish(null)); // navegadores que lo avisan
+        input.addEventListener('cancel', () => finish(null)); // browsers that report it
         doc.body.appendChild(input);
         input.click();
     });

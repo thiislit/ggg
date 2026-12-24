@@ -1,6 +1,6 @@
 /**
- * Novedades por versión (pantalla WHAT'S NEW). La más nueva al principio.
- * Texto en la fuente pixel: sin emojis (no los tiene).
+ * What's new per version (WHAT'S NEW screen). The newest first.
+ * Text in the pixel font: no emojis (it doesn't have them).
  */
 export const WHATS_NEW = [
     {

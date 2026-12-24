@@ -16,7 +16,7 @@ import { ICON, addIcon } from '../ui/components/PixelIcons.js';
 
 const GOLD_STR = CONFIG.PALETTE.GOLD_STR;
 
-/** Números de la parte de arriba (etiqueta, valor). */
+/** Numbers at the top (label, value). */
 export function statRows(stats, bestStreak) {
     const winRate = stats.matches ? Math.round((stats.wins / stats.matches) * 100) : 0;
     const fav = favoriteChoice(stats);
@@ -33,8 +33,8 @@ export function statRows(stats, bestStreak) {
 }
 
 /**
- * STATS: estadísticas del jugador y lista de logros (con su progreso).
- * Se abre tocando el récord del menú principal.
+ * STATS: player stats and the achievements list (with their progress).
+ * Opened by tapping the record in the main menu.
  */
 export class StatsScene extends Phaser.Scene {
     constructor() {
@@ -55,12 +55,12 @@ export class StatsScene extends Phaser.Scene {
             .setOrigin(0)
             .setDepth(-100)
             .setInteractive();
-        createSpaceParallax(this, DataManager.getBgTheme()); // el espacio deslizándose, debajo de todo
+        createSpaceParallax(this, DataManager.getBgTheme()); // space sliding by, below everything
         this.add
             .text(width / 2, height * 0.07, t('STATS_TITLE'), font('28px', colors.PRIMARY_STR))
             .setOrigin(0.5);
 
-        // --- Números: 2 columnas x 4 filas dentro de una ventana ---
+        // --- Numbers: 2 columns x 4 rows inside a window ---
         const rows = statRows(StatsManager.stats, DataManager.getBestStreak());
         const gridTop = height * 0.13;
         const rowH = height * 0.052;
@@ -81,9 +81,9 @@ export class StatsScene extends Phaser.Scene {
             this.add.text(x, y + 20, String(value), font('16px')).setOrigin(0.5);
         });
 
-        // --- Logros ---
+        // --- Achievements ---
         const context = achievementContext();
-        StatsManager.check(context); // por si se cumplió alguno sin pasar por un aviso
+        StatsManager.check(context); // in case one was completed without going through a notice
         this.add
             .text(
                 width / 2,

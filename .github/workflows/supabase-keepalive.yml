@@ -1,14 +1,14 @@
-# Evita que Supabase (plan Free) pause el proyecto por inactividad.
-# Supabase pausa los proyectos sin actividad en la base de datos durante ~7 días; el juego
-# solo usa Realtime (sin tablas), así que cada 3 días se lee una fila de `keep_alive`.
-# La tabla es de solo lectura para la clave pública (ver docs/supabase-keepalive.md).
-# Si falla (proyecto pausado o tabla borrada), GitHub avisa por correo del job fallido.
+# Keeps Supabase (Free plan) from pausing the project for inactivity.
+# Supabase pauses projects with no database activity for ~7 days; the game
+# only uses Realtime (no tables), so every 3 days one row of `keep_alive` is read.
+# The table is read-only for the public key (see docs/supabase-keepalive.md).
+# If it fails (project paused or table deleted), GitHub emails about the failed job.
 name: Supabase keep-alive
 
 on:
     schedule:
-        - cron: '17 12 */3 * *' # cada 3 días a las 12:17 UTC
-    workflow_dispatch: # botón "Run workflow" para probarlo a mano
+        - cron: '17 12 */3 * *' # every 3 days at 12:17 UTC
+    workflow_dispatch: # "Run workflow" button to test it by hand
 
 permissions:
     contents: read
@@ -18,7 +18,7 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 5
         env:
-            # Valores públicos por diseño (los mismos que lleva el juego en onlineConfig.js)
+            # Public values by design (the same ones the game ships in onlineConfig.js)
             SUPABASE_URL: https://tqsbidpyjpwptyinywap.supabase.co
             SUPABASE_PUBLISHABLE_KEY: sb_publishable_RjgoYecwk5upX8dTEfrriw_bU1PFv49
         steps:
@@ -29,6 +29,6 @@ jobs:
                     "$SUPABASE_URL/rest/v1/keep_alive?select=id&limit=1")
                   echo "HTTP $status: $(cat body.json)"
                   if [ "$status" != "200" ] || ! grep -q '"id"' body.json; then
-                    echo "::error::Supabase no respondió con la fila keep_alive (¿proyecto pausado o tabla borrada?)"
+                    echo "::error::Supabase did not answer with the keep_alive row (project paused or table deleted?)"
                     exit 1
                   fi

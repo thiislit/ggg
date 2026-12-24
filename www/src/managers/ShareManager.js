@@ -2,24 +2,24 @@ import { ONLINE_CONFIG } from '../data/onlineConfig.js';
 import { t } from './I18n.js';
 
 /**
- * Compartir el código de una sala online.
- * - App (Capacitor): menú nativo de compartir (WhatsApp, Telegram, SMS...).
- * - Navegador con Web Share (móviles): menú del sistema.
- * - Si no hay ninguno: copia la invitación al portapapeles.
+ * Sharing the code of an online room.
+ * - App (Capacitor): native share menu (WhatsApp, Telegram, SMS...).
+ * - Browser with Web Share (phones): system menu.
+ * - If there is neither: copies the invite to the clipboard.
  *
- * La invitación lleva un link `…/?room=12345`: al abrirlo, el juego entra directo
- * a la sala, y WhatsApp/iMessage muestran la tarjeta de vista previa (etiquetas
- * og: de index.html).
+ * The invite carries a `…/?room=12345` link: opening it, the game goes straight
+ * to the room, and WhatsApp/iMessage show the preview card (og: tags
+ * in index.html).
  */
 
 const ROOM_PARAM = 'room';
 const ROOM_CODE_RE = /^\d{5}$/;
 
 /**
- * Dirección pública del juego.
- * - En la web: la propia página (funciona en Netlify y en cualquier otro dominio).
- * - En la app nativa (o en localhost): `ONLINE_CONFIG.PUBLIC_GAME_URL`.
- * @returns {string} '' si no hay ninguna (la invitación va sin link)
+ * Public address of the game.
+ * - On the web: the page itself (works on Netlify and on any other domain).
+ * - In the native app (or on localhost): `ONLINE_CONFIG.PUBLIC_GAME_URL`.
+ * @returns {string} '' if there is none (the invite goes without a link)
  */
 export function getGameUrl({
     location = globalThis.location,
@@ -37,13 +37,13 @@ export function getGameUrl({
     return base.replace(/index\.html$/, '').replace(/\/?$/, '/');
 }
 
-/** Link que abre el juego directamente en la sala. */
+/** Link that opens the game straight in the room. */
 export function buildInviteLink(code, env) {
     const url = getGameUrl(env);
     return url ? `${url}?${ROOM_PARAM}=${code}` : '';
 }
 
-/** Texto que recibe el amigo invitado. */
+/** Text the invited friend receives. */
 export function buildInviteText(code, env) {
     const link = buildInviteLink(code, env);
     const lines = [t('INVITE_CHALLENGE'), t('INVITE_CODE', { CODE: code })];
@@ -52,7 +52,7 @@ export function buildInviteText(code, env) {
 }
 
 /**
- * Código de sala que viene en el link de invitación (`?room=12345`), o null.
+ * Room code that comes in the invite link (`?room=12345`), or null.
  * @param {string} [search] window.location.search
  */
 export function readInviteCode(search = globalThis.location?.search || '') {
@@ -64,8 +64,8 @@ const isCancel = (error) =>
     error?.name === 'AbortError' || /cancel/i.test(String(error?.message || error));
 
 /**
- * @param {string} code Código de 5 dígitos
- * @param {{ capacitor?: any, nav?: any, location?: any }} [env] Inyectable para tests
+ * @param {string} code 5-digit code
+ * @param {{ capacitor?: any, nav?: any, location?: any }} [env] Injectable for tests
  * @returns {Promise<'shared' | 'copied' | 'cancelled' | 'unavailable'>}
  */
 export async function shareRoomCode(
@@ -90,7 +90,7 @@ export async function shareRoomCode(
         }
     } catch (error) {
         if (isCancel(error)) return 'cancelled';
-        // Si el menú falla, se intenta copiar
+        // If the menu fails, try copying
     }
     try {
         if (nav?.clipboard?.writeText) {
@@ -98,7 +98,7 @@ export async function shareRoomCode(
             return 'copied';
         }
     } catch {
-        // Sin permiso de portapapeles
+        // No clipboard permission
     }
     return 'unavailable';
 }

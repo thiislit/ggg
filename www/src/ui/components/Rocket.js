@@ -2,29 +2,29 @@ import { ASSET_KEYS } from '../../constants/AssetKeys.js';
 import { playRocketLaunch, playRocketVoyage } from '../../managers/RocketSound.js';
 
 /**
- * Cohete pixel art en el fondo del juego (lo usa BackgroundScene, así sale en todas las pantallas).
- * Dibujado a mano píxel a píxel: 15×21 de cuerpo + 5 filas de fuego (3 fotogramas que parpadean).
+ * Pixel art rocket in the game background (used by BackgroundScene, so it shows on every screen).
+ * Hand-drawn pixel by pixel: 15×21 body + 5 rows of fire (3 flickering frames).
  *
- * Dos escenas de vuelo, al azar cada 25–45 s:
- *  - DESPEGUE: asoma por abajo, tiembla entre humo y sale disparado hacia arriba alejándose.
- *  - VIAJE: entra por un lado y vuela en curva hacia un planeta lejano hasta perderse en él.
+ * Two flight scenes, at random every 25–45 s:
+ *  - TAKEOFF: peeks from the bottom, shakes in smoke and shoots upward into the distance.
+ *  - VOYAGE: enters from one side and flies in a curve toward a distant planet until lost in it.
  */
 const TEXTURE = 'fx_rocket';
-const PX = 8; // cada píxel del dibujo = 8 px del juego
-const DEPTH = -40; // encima de las estrellas, debajo de todo lo demás
+const PX = 8; // each drawing pixel = 8 game px
+const DEPTH = -40; // above the stars, below everything else
 
 const PALETTE = {
-    K: '#1a1028', // contorno
-    W: '#f0f0f8', // cuerpo
-    G: '#b4b4c8', // sombra del cuerpo
-    D: '#6a6a80', // motor
-    R: '#e83040', // rojo
-    r: '#a01828', // rojo sombra
-    B: '#48d0ff', // ventana
-    b: '#1870a0', // ventana sombra
-    Y: '#fff070', // fuego amarillo
-    O: '#ff9020', // fuego naranja
-    F: '#ff3c20', // fuego rojo
+    K: '#1a1028', // outline
+    W: '#f0f0f8', // body
+    G: '#b4b4c8', // body shadow
+    D: '#6a6a80', // engine
+    R: '#e83040', // red
+    r: '#a01828', // red shadow
+    B: '#48d0ff', // window
+    b: '#1870a0', // window shadow
+    Y: '#fff070', // yellow fire
+    O: '#ff9020', // orange fire
+    F: '#ff3c20', // red fire
 };
 
 const BODY = [
@@ -62,7 +62,7 @@ const ROWS = BODY.length + FLAMES[0].length;
 export const ROCKET_W = COLS * PX;
 export const ROCKET_H = ROWS * PX;
 
-/** Crea la textura (3 fotogramas en una tira) la primera vez. */
+/** Creates the texture (3 frames in a strip) the first time. */
 function ensureRocketTexture(scene) {
     if (scene.textures.exists(TEXTURE)) return;
     const canvas = scene.textures.createCanvas(TEXTURE, ROCKET_W * FLAMES.length, ROCKET_H);
@@ -88,7 +88,7 @@ function ensureRocketTexture(scene) {
     }
 }
 
-/** Bocanada de humo pixelado en (x, y). */
+/** Pixelated smoke puff at (x, y). */
 function puff(scene, x, y, size, drift = 0, rise = 0) {
     const shade = Phaser.Math.Between(150, 220);
     const smoke = scene.add
@@ -106,13 +106,13 @@ function puff(scene, x, y, size, drift = 0, rise = 0) {
 }
 
 /**
- * Hace volar el cohete por una curva (Bézier cuadrática), apuntando hacia donde va,
- * achicándose (se aleja) y dejando humo.
+ * Flies the rocket along a curve (quadratic Bézier), pointing where it goes,
+ * shrinking (moving away) and leaving smoke.
  * @param {Phaser.Scene} scene
  * @param {Phaser.GameObjects.Sprite} rocket
  * @param {Phaser.Curves.QuadraticBezier} curve
  * @param {{ duration: number, scaleFrom: number, scaleTo: number, ease: string,
- *   wobble?: number, onDone?: () => void }} options wobble: grados de bamboleo (0 = recto)
+ *   wobble?: number, onDone?: () => void }} options wobble: wobble degrees (0 = straight)
  */
 function fly(scene, rocket, curve, { duration, scaleFrom, scaleTo, ease, wobble = 0, onDone }) {
     const state = { t: 0 };
@@ -133,7 +133,7 @@ function fly(scene, rocket, curve, { duration, scaleFrom, scaleTo, ease, wobble 
             const now = scene.time.now;
             if (now - lastPuff > 45) {
                 lastPuff = now;
-                // Humo detrás de la tobera
+                // Smoke behind the nozzle
                 const back = (ROCKET_H / 2) * scale;
                 puff(
                     scene,
@@ -151,16 +151,16 @@ function fly(scene, rocket, curve, { duration, scaleFrom, scaleTo, ease, wobble 
 }
 
 /**
- * DESPEGUE desde abajo de la pantalla. Cada despegue es distinto:
- * sitio, tiempo de encendido, falso arranque (petardea y da saltitos), cuánto humo,
- * trayectoria (recta, en curva o cruzando la pantalla), velocidad y bamboleo.
+ * TAKEOFF from the bottom of the screen. Every takeoff is different:
+ * spot, ignition time, false start (sputters and hops), how much smoke,
+ * path (straight, curved or crossing the screen), speed and wobble.
  */
 export function launchTakeoff(scene) {
     ensureRocketTexture(scene);
     const { width, height } = scene.scale;
     const rnd = Phaser.Math;
     const x = width * rnd.FloatBetween(0.15, 0.85);
-    const groundY = height - ROCKET_H * 0.2; // casi entero a la vista; la tobera, justo bajo el borde
+    const groundY = height - ROCKET_H * 0.2; // almost fully visible; the nozzle just below the edge
     const ignitionMs = rnd.Between(600, 1500);
     const flightMs = rnd.Between(2400, 4400);
     const sputter = Math.random() < 0.35;
@@ -172,7 +172,7 @@ export function launchTakeoff(scene) {
         .play('anim_rocket_flame');
     playRocketLaunch(scene, { ignitionMs, flightMs, sputter });
 
-    // Encendido: tiembla entre una nube de humo (más fuerte cuanto más humo)
+    // Ignition: shakes inside a smoke cloud (stronger the more smoke)
     const shake = scene.tweens.add({
         targets: rocket,
         x: x + 1 + smokiness * 2,
@@ -181,7 +181,7 @@ export function launchTakeoff(scene) {
         repeat: -1,
     });
     if (sputter) {
-        // Falso arranque: dos saltitos que vuelven a caer
+        // False start: two little hops that fall back down
         scene.tweens.add({
             targets: rocket,
             y: groundY - 26,
@@ -196,7 +196,7 @@ export function launchTakeoff(scene) {
         delay: 35,
         loop: true,
         callback: () => {
-            // Nube que se abre a los lados y sube un poco desde la base
+            // Cloud that spreads to the sides and rises a little from the base
             const puffs = Math.random() < smokiness - 0.4 ? 3 : 2;
             for (let i = 0; i < puffs; i++) {
                 puff(
@@ -216,8 +216,8 @@ export function launchTakeoff(scene) {
         smokeTimer.remove();
         rocket.y = groundY;
 
-        // Trayectoria al azar
-        const style = rnd.Between(0, 2); // 0 = casi recta, 1 = curva suave, 2 = cruza la pantalla
+        // Random path
+        const style = rnd.Between(0, 2); // 0 = almost straight, 1 = gentle curve, 2 = crosses the screen
         const side = Math.random() < 0.5 ? -1 : 1;
         const endX =
             style === 0
@@ -240,7 +240,7 @@ export function launchTakeoff(scene) {
             duration: flightMs,
             scaleFrom: 1,
             scaleTo: rnd.FloatBetween(0.2, 0.5),
-            ease: Math.random() < 0.5 ? 'Quad.easeIn' : 'Cubic.easeIn', // acelera al despegar
+            ease: Math.random() < 0.5 ? 'Quad.easeIn' : 'Cubic.easeIn', // accelerates on takeoff
             wobble: Math.random() < 0.35 ? rnd.Between(3, 7) : 0,
         });
     });
@@ -252,13 +252,13 @@ const DESTINATIONS = [
     [ASSET_KEYS.SPRITESHEETS.PLANET_ZORG, ASSET_KEYS.ANIMATIONS.ANIM_ZORG_PLANET],
 ];
 
-/** VIAJE: cruza la pantalla hacia un planeta lejano y se pierde en él. */
+/** VOYAGE: crosses the screen toward a distant planet and gets lost in it. */
 export function launchVoyage(scene) {
     ensureRocketTexture(scene);
     const { width, height } = scene.scale;
     const fromLeft = Math.random() < 0.5;
 
-    // Planeta destino, pequeño y tenue (lejos), en la mitad superior del lado contrario
+    // Destination planet, small and faint (far away), in the upper half of the opposite side
     const [texture, anim] = Phaser.Utils.Array.GetRandom(DESTINATIONS);
     const target = new Phaser.Math.Vector2(
         fromLeft ? width * 0.78 : width * 0.22,
@@ -296,11 +296,11 @@ export function launchVoyage(scene) {
     fly(scene, rocket, new Phaser.Curves.QuadraticBezier(start, control, target), {
         duration: VOYAGE_MS,
         scaleFrom: 0.9,
-        scaleTo: 0.05, // llega a lo lejos, al planeta
+        scaleTo: 0.05, // reaches the distance, the planet
         ease: 'Sine.easeInOut',
         onDone: () => {
             if (!planet) return;
-            // Destello de llegada y el planeta se desvanece
+            // Arrival flash and the planet fades away
             const flash = scene.add
                 .circle(target.x, target.y, 10, 0xffffff, 0.9)
                 .setDepth(DEPTH - 1);
@@ -323,9 +323,9 @@ export function launchVoyage(scene) {
     });
 }
 
-/** Programa cohetes al azar mientras la escena esté activa. */
+/** Schedules random rockets while the scene is active. */
 export function scheduleRockets(scene, firstDelay = 6000) {
-    // ?rocket en la dirección: uno cada 9 s, alternando (para verlo y ajustarlo)
+    // ?rocket in the URL: one every 9 s, alternating (to see and tweak it)
     const demo = new URLSearchParams(window.location.search).has('rocket');
     let count = 0;
     const next = (delay) =>

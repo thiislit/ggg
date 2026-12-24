@@ -58,7 +58,7 @@ class FakeObject {
     }
 }
 
-/** Canales unidos: lo que envía uno lo recibe el otro (en cola, como la red). */
+/** Linked channels: what one sends the other receives (queued, like the network). */
 class LinkedChannel extends OnlineChannel {
     constructor(queue) {
         super();
@@ -158,20 +158,20 @@ describe('OnlineVersusController', () => {
         guest.build({ ...BUILD, isPlayerRight: true });
         expect(host.controlsRounds).toBe(true);
 
-        // A pulsa PLAY: espera al rival
+        // A presses PLAY: waits for the rival
         host.requestRound();
         flush();
         expect(sceneA.nextRondaBtn).toBeNull();
         expect(sceneA.startRound).not.toHaveBeenCalled();
-        expect(sceneB.ui.updateAIIndicator).toHaveBeenCalled(); // B ve que A está listo
+        expect(sceneB.ui.updateAIIndicator).toHaveBeenCalled(); // B sees that A is ready
 
-        // B pulsa PLAY: la ronda arranca en ambos
+        // B presses PLAY: the round starts on both
         guest.requestRound();
         flush();
         expect(sceneA.startRound).toHaveBeenCalledTimes(1);
         expect(sceneB.startRound).toHaveBeenCalledTimes(1);
 
-        // A elige papel, B no elige a tiempo
+        // A chooses paper, B does not choose in time
         host.lockChoice(1);
         guest.lockChoice(-1);
         flush();
@@ -206,12 +206,12 @@ describe('OnlineVersusController', () => {
 
         a.receive('rival-left');
 
-        // Periodo de gracia: aviso visible, la partida sigue
+        // Grace period: notice visible, the match goes on
         expect(controller.alertText.text).toBe('RIVAL DISCONNECTED\nWAITING FOR THEM...');
         expect(scene.currentState).toBe(GAME_STATE.IDLE);
         expect(scene.activeBubbles).toHaveLength(0);
 
-        findTimer(scene, RIVAL_GRACE_MS)[1](); // no volvió a tiempo
+        findTimer(scene, RIVAL_GRACE_MS)[1](); // did not come back in time
         expect(scene.activeBubbles[0].text).toBe('YOUR RIVAL LEFT THE ROOM');
         expect(scene.currentState).toBe(GAME_STATE.GAME_OVER);
         findTimer(scene, 3000)[1]();
@@ -260,7 +260,7 @@ describe('OnlineVersusController', () => {
         flush();
         expect(sceneA.currentState).toBe(GAME_STATE.COUNTDOWN);
 
-        jest.advanceTimersByTime(10000); // ningún toque, Phaser congelado
+        jest.advanceTimersByTime(10000); // no taps, Phaser frozen
 
         expect(sceneA.currentState).toBe(GAME_STATE.LOCKED);
         expect(host.match.myChoice).toBe(-1);
@@ -291,7 +291,7 @@ describe('OnlineVersusController', () => {
         guest.requestRound();
         flush();
 
-        // Microcorte: al invitado no le llega la revelación del anfitrión
+        // Micro-drop: the host's reveal does not reach the guest
         const send = a.send.bind(a);
         let dropReveal = true;
         a.send = (type, data) => {
@@ -306,17 +306,17 @@ describe('OnlineVersusController', () => {
         expect(sceneB.resolveRound).not.toHaveBeenCalled();
         expect(guest.statusText.text).toBe('WAITING FOR RIVAL...');
 
-        // El anfitrión ganó la partida y se va a GAME OVER (su escena se cierra)
+        // The host won the match and goes to GAME OVER (their scene closes)
         sceneA.currentState = GAME_STATE.GAME_OVER;
         host.destroy();
         expect(a.closed).toBe(false);
 
-        // Vuelve la red: el reintento del invitado recibe la jugada que le faltaba
+        // The network returns: the guest's retry receives the move it was missing
         dropReveal = false;
         jest.advanceTimersByTime(2000);
         flush();
         expect(sceneB.resolveRound).toHaveBeenCalledWith(2, 0);
-        expect(sceneA.resolveRound).toHaveBeenCalledTimes(1); // la escena cerrada no se toca
+        expect(sceneA.resolveRound).toHaveBeenCalledTimes(1); // the closed scene isn't touched
 
         jest.advanceTimersByTime(LINGER_MS);
         expect(a.closed).toBe(true);
@@ -331,7 +331,7 @@ describe('OnlineVersusController', () => {
         });
         controller.build(BUILD);
 
-        // A mitad de partida no se entrega nada
+        // Nothing is handed over mid-match
         expect(controller.releaseRoom()).toBeNull();
 
         scene.currentState = GAME_STATE.GAME_OVER;
@@ -344,7 +344,7 @@ describe('OnlineVersusController', () => {
 
         controller.destroy();
         jest.advanceTimersByTime(LINGER_MS);
-        expect(a.closed).toBe(false); // ahora la sala es de GAME OVER
+        expect(a.closed).toBe(false); // now the room belongs to GAME OVER
     });
 
     it('keeps the series score across rematches', () => {
@@ -377,7 +377,7 @@ describe('OnlineVersusController', () => {
         expect(rematch.seriesBadge).toBeDefined();
         expect(rematch.seriesScoreText.text).toBe('1 - 0');
 
-        // Si el jugador se cambia a la derecha, sus victorias pasan al lado derecho
+        // If the player switches to the right, their wins move to the right side
         rematch.onSwitchSides(720, true);
         expect(rematch.seriesScoreText.text).toBe('0 - 1');
     });
@@ -408,7 +408,7 @@ describe('OnlineVersusController', () => {
         controller.build(BUILD);
 
         controller.destroy();
-        controller.destroy(); // idempotente
+        controller.destroy(); // idempotent
 
         expect(a.closed).toBe(true);
         expect(controller.controlsRounds).toBe(false);

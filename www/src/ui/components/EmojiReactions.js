@@ -2,16 +2,16 @@ import { CONFIG } from '../../data/config.js';
 import { LAYOUT } from '../../data/Layout.js';
 import { PIXEL_SKIN, addPixelImage, paintPiece } from './PixelFrame.js';
 
-/** Aro 16 bits del contenedor grande (24 px x 8 = 192, como el círculo de radio 95). */
+/** 16-bit ring of the big container (24 px x 8 = 192, like the radius-95 circle). */
 const DISPLAY_RING_PIXEL = 8;
-/** Radio del hueco interior del aro grande. */
+/** Radius of the big ring's inner hole. */
 const DISPLAY_HOLE_RADIUS = 68;
-/** Aro de cada emoji de la barra (24 px x 2 = 48, como el círculo de radio 24). */
+/** Ring of each emoji in the bar (24 px x 2 = 48, like the radius-24 circle). */
 const SLOT_RING_PIXEL = 2;
 
 /**
- * Colorea el borde de un contenedor de emoji: el aro 16 bits si lo tiene,
- * o el trazo del círculo plano.
+ * Colors the border of an emoji container: the 16-bit ring if it has one,
+ * or the flat circle's stroke.
  */
 export function paintDisplayBorder(display, color) {
     if (display?.ring) display.ring.setTint(color);
@@ -21,8 +21,8 @@ export function paintDisplayBorder(display, color) {
 export const REACTION_EMOJIS = ['😂', '😡', '😎', '👍', '💀'];
 
 /**
- * Contenedor circular para mostrar un emoji grande (jugada o reacción).
- * Lo usan tanto el contenedor del rival como el tuyo, para que sean idénticos.
+ * Circular container to show a big emoji (move or reaction).
+ * Used by both the rival's container and yours, so they are identical.
  */
 export function createEmojiDisplay(
     scene,
@@ -36,7 +36,7 @@ export function createEmojiDisplay(
 ) {
     const radius = LAYOUT.ONLINE.DISPLAY_RADIUS;
     const container = scene.add.container(x, y).setDepth(500);
-    // Aro 16 bits encima (centro transparente); el círculo queda como relleno del hueco
+    // 16-bit ring on top (transparent center); the circle stays as the hole's fill
     const ring = addPixelImage(scene, PIXEL_SKIN.RING, 0, 0, DISPLAY_RING_PIXEL, strokeColor);
     const background = scene.add.circle(0, 0, ring ? DISPLAY_HOLE_RADIUS : radius, 0x000000, 0.45);
     if (!ring) background.setStrokeStyle(4, strokeColor);
@@ -48,16 +48,16 @@ export function createEmojiDisplay(
             padding: { x: 16, y: 16 },
         })
         .setOrigin(0.5);
-    // El orden importa: list[0] = fondo y list[1] = emoji (los usan otras piezas)
+    // Order matters: list[0] = background and list[1] = emoji (other pieces use them)
     container.add([background, icon, ring].filter(Boolean));
     container.ring = ring;
     return container;
 }
 
 /**
- * Panel de comunicación del jugador en Online Versus (parte inferior):
- * un contenedor donde se ven tus emojis y, debajo, la barra para elegirlos.
- * Con `showInDisplay` también se pintan los emojis del rival en su contenedor.
+ * Player communication panel in Online Versus (bottom part):
+ * a container where your emojis show and, below, the bar to choose them.
+ * With `showInDisplay` the rival's emojis are also painted in their container.
  */
 export class EmojiReactions {
     /**
@@ -81,7 +81,7 @@ export class EmojiReactions {
         this.displayTimers = new Map();
     }
 
-    /** Crea el panel en la columna `x`: contenedor en `displayY` y barra en `barY`. */
+    /** Creates the panel in column `x`: container at `displayY` and bar at `barY`. */
     create(x, displayY, barY) {
         const { SLOT_RADIUS, SPACING } = LAYOUT.EMOJI_BAR;
         this.panel = this.scene.add.container(x, 0).setDepth(600);
@@ -116,7 +116,7 @@ export class EmojiReactions {
         return this.panel;
     }
 
-    /** Envía el emoji `index` y lo muestra en tu contenedor. Devuelve false si está en enfriamiento. */
+    /** Sends emoji `index` and shows it in your container. Returns false if on cooldown. */
     send(index) {
         const emoji = this.emojis[index];
         if (this.onCooldown || !emoji) return false;
@@ -145,9 +145,9 @@ export class EmojiReactions {
     }
 
     /**
-     * Muestra `emoji` dentro de un contenedor (el tuyo o el del rival) durante
-     * `holdMs` y luego restaura lo que había (placeholder o la jugada revelada).
-     * Si mientras tanto el contenido cambió (p. ej. se reveló la jugada), no lo pisa.
+     * Shows `emoji` inside a container (yours or the rival's) for
+     * `holdMs` and then restores what was there (placeholder or the revealed move).
+     * If the content changed meanwhile (e.g. the move was revealed), it does not overwrite it.
      */
     showInDisplay(display, emoji) {
         const icon = display?.list?.[1];
@@ -174,7 +174,7 @@ export class EmojiReactions {
         return true;
     }
 
-    /** Sigue al jugador cuando se cambia de lado. */
+    /** Follows the player when switching sides. */
     move(x) {
         if (!this.panel) return;
         this.scene.tweens.add({ targets: this.panel, x, duration: 400, ease: 'Back.easeOut' });

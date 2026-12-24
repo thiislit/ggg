@@ -24,15 +24,15 @@ import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
 
 const PREVIEW_KEY = 'player_custom_photo_preview';
 const PREVIEW_SIZE = 320;
-/** Lado del recorte que se guarda (para cambiar de estilo sin repetir la foto). */
+/** Side of the saved crop (to change style without retaking the photo). */
 const SOURCE_SIZE = 256;
 const STYLE_KEYS = Object.keys(PORTRAIT_STYLES);
 const CUSTOM = 'CUSTOM';
 const CONFIRM_COLOR = CONFIG.PALETTE.CONFIRM;
-/** Espera tras mover un control antes de volver a pixelar (evita trabajo de más). */
+/** Wait after moving a control before pixelating again (avoids extra work). */
 const PREVIEW_DELAY_MS = 70;
 
-/** Controles finos (ADJUST FILTER). */
+/** Fine controls (ADJUST FILTER). */
 const SLIDERS = [
     { key: 'detail', label: 'PH_DETAIL', format: (v) => t('PH_PX', { N: v }) },
     { key: 'colors', label: 'PH_COLORS', format: (v) => String(v) },
@@ -40,7 +40,7 @@ const SLIDERS = [
     { key: 'contrast', label: 'PH_CONTRAST', format: (v) => `${Math.round(v * 100)}%` },
 ];
 
-/** Slider 0–1 ↔ valor real del control (con su paso). */
+/** Slider 0–1 ↔ real control value (with its step). */
 export function sliderToValue(key, t) {
     const { min, max, step } = PORTRAIT_LIMITS[key];
     const value = min + Math.min(1, Math.max(0, t)) * (max - min);
@@ -52,15 +52,15 @@ export function valueToSlider(key, value) {
 }
 
 /**
- * YOUR PHOTO: hacer una selfie o elegir una foto, verla convertida en pixel art y
- * ajustarla:
- * - Estilos rápidos RETRO / SNES / HD.
- * - ADJUST FILTER: detalle, colores, saturación, contraste, tramado y contorno
- *   (como la página de prueba). Al tocar un control el estilo pasa a CUSTOM.
- * La foto se queda en este teléfono; los rivales online ven tu avatar del juego.
+ * YOUR PHOTO: take a selfie or pick a photo, see it turned into pixel art and
+ * adjust it:
+ * - Quick styles RETRO / SNES / HD.
+ * - ADJUST FILTER: detail, colors, saturation, contrast, dithering and outline
+ *   (like the test page). Touching a control switches the style to CUSTOM.
+ * The photo stays on this phone; online rivals see your in-game avatar.
  *
- * Se abre desde PlayerProfile (que se duerme mientras tanto) y al cerrar emite
- * 'photo-closed' y despierta al perfil.
+ * Opened from PlayerProfile (which sleeps meanwhile) and on close it emits
+ * 'photo-closed' and wakes the profile.
  */
 export class PhotoScene extends Phaser.Scene {
     constructor() {
@@ -77,7 +77,7 @@ export class PhotoScene extends Phaser.Scene {
         this.previewTimer = null;
         this.adjustItems = [];
 
-        // Ajustes: los guardados con la foto, o el estilo por defecto
+        // Settings: the ones saved with the photo, or the default style
         if (saved?.settings) {
             this.settings = resolvePortraitSettings(saved.settings);
             this.styleKey = PORTRAIT_STYLES[saved.style] ? saved.style : CUSTOM;
@@ -91,10 +91,10 @@ export class PhotoScene extends Phaser.Scene {
             .setOrigin(0)
             .setDepth(-100)
             .setInteractive();
-        createSpaceParallax(this, DataManager.getBgTheme()); // el espacio deslizándose, debajo de todo
+        createSpaceParallax(this, DataManager.getBgTheme()); // space sliding by, below everything
         this.label(width / 2, height * 0.08, t('PH_TITLE'), '26px');
 
-        // Vista previa: textura de canvas que se redibuja al instante
+        // Preview: canvas texture that redraws instantly
         const previewY = height * 0.27;
         addPixelFrame(
             this,
@@ -138,12 +138,12 @@ export class PhotoScene extends Phaser.Scene {
         return pixelText(this, x, y, value, { size, color });
     }
 
-    // --- VISTA BÁSICA: foto, estilo rápido, confirmar ---
+    // --- BASIC VIEW: photo, quick style, confirm ---
 
     buildBasicView(width, height) {
         const colors = CONFIG.THEME;
         const items = [];
-        // Dos botones lado a lado (al 72 % de tamaño para que quepan)
+        // Two buttons side by side (at 72 % size so they fit)
         items.push(
             new RetroButton(
                 this,
@@ -188,7 +188,7 @@ export class PhotoScene extends Phaser.Scene {
         );
         items.push(this.adjustBtn);
 
-        // Compartir con el rival online (mutuo, apagado por defecto)
+        // Share with the online rival (mutual, off by default)
         const shareLabel = this.add
             .text(width / 2 - 150, height * 0.705, t('PH_SHARE'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -233,7 +233,7 @@ export class PhotoScene extends Phaser.Scene {
         this.basicItems = items;
     }
 
-    // --- VISTA ADJUST FILTER: controles finos ---
+    // --- ADJUST FILTER VIEW: fine controls ---
 
     openAdjust() {
         if (!this.hasPortrait) {
@@ -329,7 +329,7 @@ export class PhotoScene extends Phaser.Scene {
         this.refreshButtons();
     }
 
-    /** Un control cambió: el estilo pasa a CUSTOM y se repinta la vista previa. */
+    /** A control changed: the style switches to CUSTOM and the preview is repainted. */
     markCustom() {
         this.styleKey = CUSTOM;
         this.schedulePreview();
@@ -343,9 +343,9 @@ export class PhotoScene extends Phaser.Scene {
         );
     }
 
-    // --- FOTO ---
+    // --- PHOTO ---
 
-    /** Foto ya guardada: se recupera su recorte para poder cambiar el estilo. */
+    /** Photo already saved: its crop is recovered so the style can be changed. */
     async loadSaved(saved) {
         try {
             const img = await loadImage(saved.source || saved.portrait);
@@ -382,7 +382,7 @@ export class PhotoScene extends Phaser.Scene {
         }
     }
 
-    /** Recorte cuadrado de la foto, reducido a 256 px (de ahí sale cualquier estilo). */
+    /** Square crop of the photo, reduced to 256 px (any style comes from it). */
     toSourceCanvas(img) {
         const square = cropSquare(img);
         const small = document.createElement('canvas');
@@ -393,7 +393,7 @@ export class PhotoScene extends Phaser.Scene {
         return small;
     }
 
-    /** Pixela con los ajustes actuales y lo dibuja en la vista previa (al instante). */
+    /** Pixelates with the current settings and draws it in the preview (instantly). */
     renderPreview() {
         if (!this.square) return;
         const portrait = renderPortraitCanvas(this.square, this.settings);
@@ -409,7 +409,7 @@ export class PhotoScene extends Phaser.Scene {
 
     changeStyle(dir) {
         AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
-        // Desde CUSTOM, las flechas vuelven al primero / último estilo rápido
+        // From CUSTOM, the arrows go back to the first / last quick style
         const index = STYLE_KEYS.indexOf(this.styleKey);
         const next =
             index === -1

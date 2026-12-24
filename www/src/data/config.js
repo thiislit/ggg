@@ -2,29 +2,29 @@ export const CONFIG = {
     WIDTH: 720,
     HEIGHT: 1280,
 
-    // Configuración de Tiempos (Milisegundos)
+    // Timing settings (milliseconds)
     TIMING: {
-        ROUND_DURATION: 5000, // Tiempo para elegir
-        RESULT_DELAY: 2000, // Tiempo antes de mostrar resultado final
-        FADE_DURATION: 500, // Transición entre escenas
-        BUTTON_BOUNCE: 50, // Duración del efecto de clic
+        ROUND_DURATION: 5000, // Time to choose
+        RESULT_DELAY: 2000, // Time before showing the final result
+        FADE_DURATION: 500, // Transition between scenes
+        BUTTON_BOUNCE: 50, // Click effect duration
     },
 
-    // --- SISTEMA DE COLORES CENTRALIZADO ---
+    // --- CENTRALIZED COLOR SYSTEM ---
     PALETTES: {
-        bg_green: { PRIMARY: 0x00ff41, SECONDARY: 0x008f11 }, // Verde Clásico
-        bg_purple: { PRIMARY: 0xdf00ff, SECONDARY: 0x7a008c }, // Morado Neón
-        bg_blue: { PRIMARY: 0x00d2ff, SECONDARY: 0x005c70 }, // Azul Cyber
+        bg_green: { PRIMARY: 0x00ff41, SECONDARY: 0x008f11 }, // Classic green
+        bg_purple: { PRIMARY: 0xdf00ff, SECONDARY: 0x7a008c }, // Neon purple
+        bg_blue: { PRIMARY: 0x00d2ff, SECONDARY: 0x005c70 }, // Cyber blue
     },
 
     THEME: {
-        // Valores actuales (se actualizan dinámicamente)
+        // Current values (updated dynamically)
         PRIMARY: 0x00ff41,
         SECONDARY: 0x008f11,
         ACCENT: 0xffffff,
         BG: 0x1a1a1a,
 
-        // Generadores automáticos
+        // Automatic generators
         get PRIMARY_STR() {
             return '#' + this.PRIMARY.toString(16).padStart(6, '0');
         },
@@ -41,14 +41,14 @@ export const CONFIG = {
         TEXT_DARK: '#000000',
         TEXT_MUTED: '#005f0a',
 
-        // Método para cambiar el tema en tiempo real
+        // Method to change the theme in real time
         setFromPalette(paletteId) {
             const colors = CONFIG.PALETTES[paletteId] || CONFIG.PALETTES.bg_green;
             this.PRIMARY = colors.PRIMARY;
             this.SECONDARY = colors.SECONDARY;
         },
 
-        // Aliases para compatibilidad
+        // Aliases for compatibility
         get primary() {
             return this.PRIMARY;
         },
@@ -69,7 +69,7 @@ export const CONFIG = {
         },
     },
 
-    // Mapeo de compatibilidad (Para no romper código antiguo que use CONFIG.COLORS)
+    // Compatibility mapping (so old code that uses CONFIG.COLORS does not break)
     get COLORS() {
         return {
             P1_BLUE: this.THEME.PRIMARY,
@@ -82,38 +82,38 @@ export const CONFIG = {
             TEXT_DARK: '#1a1a1a',
             BG_DARK: this.THEME.BG,
             UI_OVERLAY: 0x000000,
-            AI_THINKING_RED: 0xff0000, // Rojo para cuando la IA está "pensando"
-            AI_READY_GREEN: 0x00ff00, // Verde para cuando la IA ya ha elegido
+            AI_THINKING_RED: 0xff0000, // Red while the AI is "thinking"
+            AI_READY_GREEN: 0x00ff00, // Green when the AI has already chosen
         };
     },
 
     /**
-     * Colores fijos con nombre (no cambian con el tema verde/morado/azul).
-     * Número (0x...) para formas y marcos; *_STR ('#...') para textos.
+     * Fixed named colors (they do not change with the green/purple/blue theme).
+     * Number (0x...) for shapes and frames; *_STR ('#...') for texts.
      */
     PALETTE: {
-        GOLD: 0xffd700, // modo historia, logros
+        GOLD: 0xffd700, // story mode, achievements
         GOLD_STR: '#ffd700',
-        CONFIRM: 0x22dd44, // botones de confirmar (OK, USAR FOTO, ENTENDIDO)
-        WIN_STR: '#33ff66', // victoria, logro completado
-        LOSE_STR: '#ff0000', // derrota en combate
-        DANGER_STR: '#ff5555', // errores, borrar, rival se fue
-        MUTED_STR: '#888888', // texto secundario
-        SUBTLE_STR: '#aaaaaa', // pistas y texto terciario
-        DIM_STR: '#666666', // enlaces discretos (PRIVACY, CREDITS)
-        OFF: 0x888888, // controles apagados
-        OFF_DARK: 0x666666, // botones redondos apagados
-        REC: 0xff2222, // grabando / silenciado
+        CONFIRM: 0x22dd44, // confirm buttons (OK, USE PHOTO, GOT IT)
+        WIN_STR: '#33ff66', // victory, achievement completed
+        LOSE_STR: '#ff0000', // defeat in combat
+        DANGER_STR: '#ff5555', // errors, delete, rival left
+        MUTED_STR: '#888888', // secondary text
+        SUBTLE_STR: '#aaaaaa', // hints and tertiary text
+        DIM_STR: '#666666', // discreet links (PRIVACY, CREDITS)
+        OFF: 0x888888, // switched-off controls
+        OFF_DARK: 0x666666, // switched-off round buttons
+        REC: 0xff2222, // recording / muted
         DIFF_EASY_STR: '#2ecc71',
         DIFF_MEDIUM_STR: '#f1c40f',
         DIFF_HARD_STR: '#e74c3c',
     },
 
-    // Estilos de Fuente
+    // Font styles
     FONTS: {
-        MAIN: '"Press Start 2P"', // Fuente Pixel Art
+        MAIN: '"Press Start 2P"', // Pixel art font
         SIZES: {
-            SMALL: '12px', // mínimo legible en teléfono (el juego se ve a ~55 % de su tamaño)
+            SMALL: '12px', // minimum readable on a phone (the game shows at ~55 % of its size)
             NORMAL: '14px',
             LARGE: '20px',
             TITLE: '40px',
@@ -122,10 +122,10 @@ export const CONFIG = {
         },
     },
 
-    // Configuración de UI
+    // UI settings
     UI: {
-        BUTTON_RADIUS: 15, // Redondeo de esquinas
-        BORDER_WIDTH: 3, // Grosor de bordes
+        BUTTON_RADIUS: 15, // Corner rounding
+        BORDER_WIDTH: 3, // Border thickness
 
         EPILOGUE: {
             ZORG_SCALE: 1.2,

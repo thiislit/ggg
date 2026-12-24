@@ -1,20 +1,20 @@
 /**
- * Configuración del modo Online Versus (Supabase Realtime).
+ * Online Versus mode settings (Supabase Realtime).
  *
- * Copia estos dos valores desde tu proyecto de Supabase:
- *   Project Settings → API → "Project URL" y la clave "anon public".
+ * Copy these two values from your Supabase project:
+ *   Project Settings → API → "Project URL" and the "anon public" key.
  *
- * La clave "anon" está pensada para ir dentro de apps web/móviles (es pública),
- * así que puede vivir en el código. NUNCA pongas aquí la clave "service_role".
+ * The "anon" key is meant to ship inside web/mobile apps (it is public),
+ * so it can live in the code. NEVER put the "service_role" key here.
  *
- * Mientras estén vacíos, ONLINE VERSUS solo ofrece la práctica contra un rival simulado.
+ * While they are empty, ONLINE VERSUS only offers practice against a simulated rival.
  */
 export const ONLINE_CONFIG = {
     SUPABASE_URL: 'https://tqsbidpyjpwptyinywap.supabase.co',
     SUPABASE_ANON_KEY: 'sb_publishable_RjgoYecwk5upX8dTEfrriw_bU1PFv49',
     /**
-     * Dirección pública del juego (Netlify). La usa la app nativa para el link de
-     * invitación (en la web se usa la propia página). Vacía = invitación sin link.
+     * Public address of the game (Netlify). The native app uses it for the invite
+     * link (on the web the page itself is used). Empty = invite without a link.
      */
     PUBLIC_GAME_URL: 'https://flourishing-conkies-0716c6.netlify.app',
 };

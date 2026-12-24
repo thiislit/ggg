@@ -16,7 +16,7 @@ describe('computeGameHeight', () => {
     });
 
     it('grows the height on modern tall phones so there are no black bars', () => {
-        expect(computeGameHeight(427, 952)).toBe(1605); // Pixel 9 Pro (20:9 aprox.)
+        expect(computeGameHeight(427, 952)).toBe(1605); // Pixel 9 Pro (approx. 20:9)
         expect(computeGameHeight(390, 844)).toBe(1558); // iPhone 14/15 (19.5:9)
     });
 
@@ -36,9 +36,9 @@ describe('computeGameHeight', () => {
 describe('safe area helpers', () => {
     it('pushes elements below the camera notch only when needed', () => {
         const scene = sceneWith({ safeTop: 108 });
-        expect(belowSafeTop(scene, 109)).toBe(148); // tapado: debajo del notch + margen
-        expect(belowSafeTop(scene, 300)).toBe(300); // ya estaba libre
-        expect(belowSafeTop(sceneWith({}), 20)).toBe(40); // sin notch: margen mínimo
+        expect(belowSafeTop(scene, 109)).toBe(148); // covered: below the notch + margin
+        expect(belowSafeTop(scene, 300)).toBe(300); // already clear
+        expect(belowSafeTop(sceneWith({}), 20)).toBe(40); // no notch: minimum margin
     });
 
     it('lifts bottom elements above the home indicator only when needed', () => {

@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="theme-color" content="#000000">
-    <!-- iPhone: al abrirse desde la pantalla de inicio, pantalla completa y dibujando
-         también detrás de la barra de estado / Dynamic Island (la zona segura la respeta el juego) -->
+    <!-- iPhone: when opened from the home screen, full screen and drawing
+     behind the status bar / Dynamic Island too (the game respects the safe area) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -13,8 +13,8 @@
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <title>RPS Retro</title>
     <meta name="description" content="Retro Rock, Paper, Scissors: story mode and 1 vs 1 online duels with friends.">
-    <!-- Tarjeta de vista previa al compartir el link (WhatsApp, iMessage, Telegram...).
-         og:image debe ser una dirección completa (https://...) para que la muestren. -->
+    <!-- Link preview card when sharing (WhatsApp, iMessage, Telegram...).
+     og:image must be a full address (https://...) for them to show it. -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="RPS Retro">
     <meta property="og:title" content="⚔️ You've been challenged to a duel!">
@@ -37,11 +37,11 @@
       src="https://js.sentry-cdn.com/1ab37109c5fb81ca208cb6bdf47caeb1.min.js"
       crossorigin="anonymous"
     ></script>
-    <!-- Librería Phaser -->
+    <!-- Phaser library -->
     <script src="assets/js/phaser.min.js"></script>
-    <!-- Supabase (Online Versus): copiado de node_modules/@supabase/supabase-js/dist/umd -->
+    <!-- Supabase (Online Versus): copied from node_modules/@supabase/supabase-js/dist/umd -->
     <script src="assets/js/supabase.min.js"></script>
-    <!-- Import Map para resolver "phaser" como módulo -->
+    <!-- Import Map to resolve "phaser" as a module -->
     <script type="importmap">
         {
             "imports": {
@@ -51,7 +51,7 @@
     </script>
 </head>
 <body>
-    <!-- Punto de entrada modular (ES6) -->
+    <!-- Modular entry point (ES6) -->
     <script type="module" src="src/main.js"></script>
 </body>
 </html>

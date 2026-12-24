@@ -1,6 +1,6 @@
 import { CONFIG } from '../../data/config.js';
 
-/** Tamaños de texto con nombre (fuente pixel). En teléfono, menos de 10 px no se lee. */
+/** Named text sizes (pixel font). On a phone, less than 10 px is unreadable. */
 export const TEXT_SIZES = {
     TITLE: '28px',
     HEADING: '18px',
@@ -11,7 +11,7 @@ export const TEXT_SIZES = {
 };
 
 /**
- * Texto con la fuente pixel del juego, centrado por defecto.
+ * Text with the game's pixel font, centered by default.
  * @param {Phaser.Scene} scene
  * @param {number} x
  * @param {number} y
@@ -24,7 +24,7 @@ export const TEXT_SIZES = {
  *   originY?: number,
  *   lineSpacing?: number,
  *   wordWrap?: number,
- * }} [options] size: nombre (TITLE, BODY...) o tamaño en px ('16px')
+ * }} [options] size: name (TITLE, BODY...) or size in px ('16px')
  */
 export function pixelText(scene, x, y, text, options = {}) {
     const {

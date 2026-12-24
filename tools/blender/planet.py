@@ -1,11 +1,11 @@
 """
-Planeta 3D girando -> fotogramas PNG con fondo transparente (para pasar a pixel art).
+Spinning 3D planet -> PNG frames with a transparent background (to turn into pixel art).
 
-Uso (Blender 4.x, sin abrir la ventana):
-  blender --background --factory-startup --python tools/blender/planet.py -- <carpeta_salida> [semilla] [estilo]
+Usage (Blender 4.x, without opening the window):
+  blender --background --factory-startup --python tools/blender/planet.py -- <output_folder> [seed] [style]
 
-estilo: earth (tierra) | mars (rojo) | ice (helado)
-Genera <carpeta_salida>/frame_00.png ... frame_15.png (256x256).
+style: earth | mars (red) | ice (icy)
+Generates <output_folder>/frame_00.png ... frame_15.png (256x256).
 """
 import bpy
 import math
@@ -20,7 +20,7 @@ FRAMES = 16
 SIZE = 256
 
 STYLES = {
-    #        océano/bajo           costa                tierra               alto/montaña         nubes  hielo
+    #        ocean/low              coast                land                 high/mountain        clouds ice
     "earth": [(0.02, 0.10, 0.35), (0.05, 0.35, 0.60), (0.15, 0.45, 0.12), (0.45, 0.35, 0.18), True, True],
     "mars":  [(0.30, 0.08, 0.03), (0.55, 0.18, 0.06), (0.75, 0.35, 0.12), (0.90, 0.60, 0.35), False, True],
     "ice":   [(0.10, 0.25, 0.45), (0.35, 0.60, 0.80), (0.75, 0.90, 0.98), (1.00, 1.00, 1.00), True, False],
@@ -31,7 +31,7 @@ os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 
-# --- Render: Eevee, fondo transparente, sin suavizado extra (luego se pixela) ---
+# --- Render: Eevee, transparent background, no extra antialiasing (it is pixelated later) ---
 scene.render.engine = "BLENDER_EEVEE_NEXT"
 scene.render.resolution_x = SIZE
 scene.render.resolution_y = SIZE
@@ -51,7 +51,7 @@ def node(tree, kind, x=0, y=0, **values):
     return n
 
 
-# --- Planeta ---
+# --- Planet ---
 bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1)
 planet = bpy.context.object
 bpy.ops.object.shade_smooth()
@@ -81,7 +81,7 @@ t.links.new(noise.outputs["Fac"], ramp.inputs["Fac"])
 
 color = ramp.outputs["Color"]
 if has_ice:
-    # Casquetes polares: |z| alto -> blanco
+    # Polar caps: high |z| -> white
     sep = node(t, "ShaderNodeSeparateXYZ", -650, -300)
     absz = node(t, "ShaderNodeMath", -450, -300)
     absz.operation = "ABSOLUTE"
@@ -101,7 +101,7 @@ t.links.new(color, bsdf.inputs["Base Color"])
 t.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 planet.data.materials.append(mat)
 
-# --- Nubes (esfera algo mayor, gira más rápido) ---
+# --- Clouds (slightly bigger sphere, spins faster) ---
 clouds = None
 if has_clouds:
     bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.025)
@@ -134,7 +134,7 @@ if has_clouds:
     ct.links.new(mixs.outputs[0], o.inputs["Surface"])
     clouds.data.materials.append(cm)
 
-# --- Atmósfera: brillo en el borde (fresnel) ---
+# --- Atmosphere: rim glow (fresnel) ---
 bpy.ops.mesh.primitive_uv_sphere_add(segments=96, ring_count=48, radius=1.07)
 atmo = bpy.context.object
 bpy.ops.object.shade_smooth()
@@ -160,7 +160,7 @@ at.links.new(aem.outputs[0], amix.inputs[2])
 at.links.new(amix.outputs[0], ao.inputs["Surface"])
 atmo.data.materials.append(am)
 
-# --- Luz y cámara ---
+# --- Light and camera ---
 bpy.ops.object.light_add(type="SUN", rotation=(math.radians(60), math.radians(-35), math.radians(-40)))
 sun = bpy.context.object
 sun.data.energy = 4.0
@@ -170,17 +170,17 @@ cam.data.type = "ORTHO"
 cam.data.ortho_scale = 2.3
 scene.camera = cam
 
-# Eje inclinado como la Tierra: primero gira sobre su eje (Z) y luego se inclina (X)
+# Tilted axis like the Earth: first it spins on its axis (Z) and then it tilts (X)
 for obj in (planet, clouds):
     if obj:
         obj.rotation_mode = "ZXY"
 
-# --- Render de cada fotograma (vuelta completa = 16 fotogramas, sin salto al repetir) ---
+# --- Render each frame (full turn = 16 frames, no jump when looping) ---
 for i in range(FRAMES):
     angle = 2 * math.pi * i / FRAMES
     planet.rotation_euler = (math.radians(15), 0, angle)
     if clouds:
-        clouds.rotation_euler = (math.radians(15), 0, angle * 2)  # 2 vueltas: también enlaza
+        clouds.rotation_euler = (math.radians(15), 0, angle * 2)  # 2 turns: also loops
     scene.render.filepath = os.path.join(OUT, f"frame_{i:02d}.png")
     bpy.ops.render.render(write_still=True)
 

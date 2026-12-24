@@ -1,8 +1,8 @@
-/** Tamaño máximo aceptado del retrato recibido (base64). Un retrato real ronda 8–15 KB. */
+/** Maximum accepted size of the received portrait (base64). A real portrait is around 8–15 KB. */
 export const MAX_PORTRAIT_CHARS = 60_000;
 const PNG_PREFIX = 'data:image/png;base64,';
 
-/** ¿Es un retrato aceptable? (solo PNG en data URL y de tamaño razonable) */
+/** Is it an acceptable portrait? (PNG data URL only and of reasonable size) */
 export function isValidPortrait(data) {
     return (
         typeof data === 'string' &&
@@ -14,19 +14,19 @@ export function isValidPortrait(data) {
 }
 
 /**
- * Reglas para ver la foto pixel art del rival en Online Versus (sin dibujo:
- * quien lo usa inyecta qué hacer con la foto, así se prueba entero).
+ * Rules to see the rival's pixel art photo in Online Versus (no drawing:
+ * the caller injects what to do with the photo, so it can be fully tested).
  *
- * Protecciones:
- * - Apagado por defecto y MUTUO: solo hay intercambio si los DOS activaron PHOTO SHARING.
- * - Solo se envía el retrato pixel art (nunca la foto original), y solo si el
- *   jugador lo usa como avatar.
- * - Al recibir se valida (PNG, tamaño máximo); el rival puede ocultarla (🙈).
- * - Nada se guarda: la foto del rival vive solo mientras dura la partida.
+ * Protections:
+ * - Off by default and MUTUAL: there is only an exchange if BOTH turned on PHOTO SHARING.
+ * - Only the pixel art portrait is sent (never the original photo), and only if the
+ *   player uses it as avatar.
+ * - It is validated on receipt (PNG, maximum size); the rival can hide it (🙈).
+ * - Nothing is saved: the rival's photo lives only for the duration of the match.
  *
- * Mensajes por la sala:
- * - 'photo-status' { enabled, reply }  ← estado de cada uno (con respuesta)
- * - 'photo'        { data }            ← el retrato (PNG data URL)
+ * Messages through the room:
+ * - 'photo-status' { enabled, reply }  ← each player's status (with reply)
+ * - 'photo'        { data }            ← the portrait (PNG data URL)
  */
 export class PhotoShare {
     /**
@@ -36,8 +36,8 @@ export class PhotoShare {
      *   getPortrait?: () => string | null,
      *   onRivalPhoto?: (data: string | null, info: { available: boolean, hidden: boolean }) => void,
      * }} [options]
-     *   onRivalPhoto: "data" es la foto a MOSTRAR (null si no hay o está oculta);
-     *   "info.available" indica si hay foto del rival (para enseñar el botón 🙈/👁️).
+     *   onRivalPhoto: "data" is the photo to SHOW (null if there is none or it is hidden);
+     *   "info.available" tells whether there is a rival photo (to show the 🙈/👁️ button).
      */
     constructor(
         channel,
@@ -53,7 +53,7 @@ export class PhotoShare {
         this.unsubscribers = [
             channel.on('photo-status', (data) => this.onStatus(data)),
             channel.on('photo', (data) => this.onPhoto(data)),
-            // El rival volvió tras un corte: puede haber perdido nuestra foto
+            // The rival came back after a drop: they may have lost our photo
             channel.on('rival-joined', () => {
                 this.announce();
                 this.sendPhoto();
@@ -62,7 +62,7 @@ export class PhotoShare {
         this.announce();
     }
 
-    /** Los dos aceptaron compartir fotos. */
+    /** Both agreed to share photos. */
     get mutual() {
         return this.enabled && this.rivalEnabled;
     }
@@ -71,7 +71,7 @@ export class PhotoShare {
         this.channel.send('photo-status', { enabled: this.enabled, reply });
     }
 
-    /** Envía nuestro retrato si hay acuerdo mutuo y lo usamos como avatar. */
+    /** Sends our portrait if there is mutual agreement and we use it as avatar. */
     sendPhoto() {
         const data = this.mutual ? this.getPortrait() : null;
         if (!isValidPortrait(data)) return false;
@@ -88,8 +88,8 @@ export class PhotoShare {
 
     onPhoto(data) {
         if (!this.mutual || !isValidPortrait(data?.data)) return false;
-        if (data.data === this.rivalPhoto) return true; // ya la teníamos (reenvío)
-        // Se guarda aunque esté oculta: así se puede volver a mostrar
+        if (data.data === this.rivalPhoto) return true; // we already had it (resend)
+        // It is kept even if hidden: that way it can be shown again
         this.rivalPhoto = data.data;
         this.notify();
         return true;
@@ -103,24 +103,24 @@ export class PhotoShare {
         else this.clearRivalPhoto();
     }
 
-    /** 🙈 Ocultar la foto del rival durante el resto de la partida. */
+    /** 🙈 Hide the rival's photo for the rest of the match. */
     hideRivalPhoto() {
         this.setHidden(true);
     }
 
-    /** 🙈 ocultar / 👁️ mostrar la foto del rival (no se pierde al ocultarla). */
+    /** 🙈 hide / 👁️ show the rival's photo (it is not lost when hidden). */
     setHidden(hidden) {
         this.hidden = Boolean(hidden);
         this.notify();
     }
 
-    /** @returns {boolean} true si queda oculta */
+    /** @returns {boolean} true if it stays hidden */
     toggleHidden() {
         this.setHidden(!this.hidden);
         return this.hidden;
     }
 
-    /** Foto que debe verse ahora (null si no hay o está oculta). */
+    /** Photo that should be shown now (null if there is none or it is hidden). */
     get visiblePhoto() {
         return this.hidden ? null : this.rivalPhoto;
     }

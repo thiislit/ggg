@@ -1,7 +1,7 @@
 import { ICON, ICON_GRIDS, ICON_COLORS, iconKey } from './PixelIcons.js';
 
 describe('PixelIcons', () => {
-    test('cada icono tiene su dibujo', () => {
+    test('every icon has its drawing', () => {
         Object.values(ICON).forEach((name) => expect(ICON_GRIDS[name]).toBeDefined());
     });
 
@@ -17,7 +17,7 @@ describe('PixelIcons', () => {
         }
     );
 
-    test('clave de textura', () => {
+    test('texture key', () => {
         expect(iconKey(ICON.GEAR)).toBe('icon_gear');
     });
 });

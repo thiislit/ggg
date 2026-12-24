@@ -16,13 +16,13 @@ describe('I18n', () => {
     it('falls back to English, then to the key itself', () => {
         setLanguage('ES');
         expect(t('__ONLY_KEY__')).toBe('__ONLY_KEY__');
-        expect(setLanguage('FR')).toBe('EN'); // idioma desconocido
+        expect(setLanguage('FR')).toBe('EN'); // unknown language
     });
 
     it('translates internal values for display only', () => {
         setLanguage('ES');
         expect(tValue('SPECIES', 'HUMAN')).toBe('HUMANO');
-        expect(tValue('PLANET', 'PLUTO')).toBe('PLUTO'); // sin traducción: igual
+        expect(tValue('PLANET', 'PLUTO')).toBe('PLUTO'); // no translation: unchanged
     });
 
     it('returns translated lists (story, taunts, news)', () => {

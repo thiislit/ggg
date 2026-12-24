@@ -1,11 +1,11 @@
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 
 /**
- * Oponente que muestra la escena de combate (CPU o, en Online Versus, el otro jugador).
+ * Opponent shown by the combat scene (CPU or, in Online Versus, the other player).
  * @typedef {Object} Opponent
  * @property {string} name
  * @property {string} species
- * @property {string} avatar Clave de textura del avatar
+ * @property {string} avatar Avatar texture key
  * @property {{ name: string, texture: string, anim: string }} planet
  * @property {{ health: number, difficulty?: string }} stats
  * @property {{ intro?: string, win?: string, lose?: string }} dialogues
@@ -15,7 +15,7 @@ export const OPPONENTS = {
     ZORG: {
         name: 'ZORG',
         species: 'ALIEN',
-        avatar: ASSET_KEYS.IMAGES.AVATAR_ZORG, // Usa la nueva clave de ASSET_KEYS
+        avatar: ASSET_KEYS.IMAGES.AVATAR_ZORG, // Uses the new ASSET_KEYS key
         planet: {
             name: 'ZORGTROPOLIS',
             texture: 'planet_zorg',
@@ -33,9 +33,9 @@ export const OPPONENTS = {
     },
     QUICK_PLAY_POOL: [
         {
-            name: 'OCTAVIUS', // Nuevo nombre
+            name: 'OCTAVIUS', // New name
             species: 'ALIEN',
-            avatar: ASSET_KEYS.IMAGES.AVATAR_OCTAVIUS, // Nueva clave de ASSET_KEYS
+            avatar: ASSET_KEYS.IMAGES.AVATAR_OCTAVIUS, // New ASSET_KEYS key
             planet: {
                 name: 'MARS',
                 texture: ASSET_KEYS.SPRITESHEETS.PLANET_MARS,
@@ -49,9 +49,9 @@ export const OPPONENTS = {
             },
         },
         {
-            name: 'RAPTOR', // Nuevo nombre
+            name: 'RAPTOR', // New name
             species: 'ALIEN',
-            avatar: ASSET_KEYS.IMAGES.AVATAR_RAPTOR, // Nueva clave de ASSET_KEYS
+            avatar: ASSET_KEYS.IMAGES.AVATAR_RAPTOR, // New ASSET_KEYS key
             planet: {
                 name: 'KEPLER',
                 texture: ASSET_KEYS.SPRITESHEETS.PLANET_KEPLER,
@@ -65,9 +65,9 @@ export const OPPONENTS = {
             },
         },
         {
-            name: 'ECHO', // Nuevo nombre
+            name: 'ECHO', // New name
             species: 'ALIEN',
-            avatar: ASSET_KEYS.IMAGES.AVATAR_ECHO, // Nueva clave de ASSET_KEYS
+            avatar: ASSET_KEYS.IMAGES.AVATAR_ECHO, // New ASSET_KEYS key
             planet: {
                 name: 'KEPLER',
                 texture: ASSET_KEYS.SPRITESHEETS.PLANET_KEPLER,
@@ -81,9 +81,9 @@ export const OPPONENTS = {
             },
         },
         {
-            name: 'OSCAR', // Nuevo nombre
+            name: 'OSCAR', // New name
             species: 'ROBOT',
-            avatar: ASSET_KEYS.IMAGES.AVATAR_OSCAR, // Nueva clave de ASSET_KEYS
+            avatar: ASSET_KEYS.IMAGES.AVATAR_OSCAR, // New ASSET_KEYS key
             planet: {
                 name: 'NEBULA',
                 texture: ASSET_KEYS.SPRITESHEETS.PLANET_NEBULA,
@@ -97,9 +97,9 @@ export const OPPONENTS = {
             },
         },
         {
-            name: 'MICHAEL', // Nuevo nombre
+            name: 'MICHAEL', // New name
             species: 'HUMAN',
-            avatar: ASSET_KEYS.IMAGES.AVATAR_MICHAEL, // Nueva clave de ASSET_KEYS
+            avatar: ASSET_KEYS.IMAGES.AVATAR_MICHAEL, // New ASSET_KEYS key
             planet: {
                 name: 'MARS',
                 texture: ASSET_KEYS.SPRITESHEETS.PLANET_MARS,
@@ -113,9 +113,9 @@ export const OPPONENTS = {
             },
         },
         {
-            name: 'MATEO', // Nuevo nombre
+            name: 'MATEO', // New name
             species: 'HUMAN',
-            avatar: ASSET_KEYS.IMAGES.AVATAR_MATEO, // Nueva clave de ASSET_KEYS
+            avatar: ASSET_KEYS.IMAGES.AVATAR_MATEO, // New ASSET_KEYS key
             planet: {
                 name: 'EARTH',
                 texture: ASSET_KEYS.SPRITESHEETS.PLANET_TIERRA,
@@ -129,9 +129,9 @@ export const OPPONENTS = {
             },
         },
         {
-            name: 'JOHN', // Nuevo nombre
+            name: 'JOHN', // New name
             species: 'HUMAN',
-            avatar: ASSET_KEYS.IMAGES.AVATAR_JOHN, // Nueva clave de ASSET_KEYS
+            avatar: ASSET_KEYS.IMAGES.AVATAR_JOHN, // New ASSET_KEYS key
             planet: {
                 name: 'EARTH',
                 texture: ASSET_KEYS.SPRITESHEETS.PLANET_TIERRA,

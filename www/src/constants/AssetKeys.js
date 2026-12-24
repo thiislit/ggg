@@ -23,14 +23,14 @@ export const ASSET_KEYS = {
     },
     IMAGES: {
         UI_BUTTON: 'ui_button',
-        /** Foto propia del jugador convertida en pixel art (textura creada en tiempo de ejecución) */
+        /** The player's own photo turned into pixel art (texture created at runtime) */
         PLAYER_CUSTOM_PHOTO: 'player_custom_photo',
         UI_BUTTON_DOWN: 'ui_button_down',
         UI_PANEL: 'ui_panel',
         UI_BORDER: 'ui_border',
         UI_ROUND: 'ui_round',
         UI_RING: 'ui_ring',
-        // Identificadores (ya no son imágenes): temas de color de opciones y niveles de campaña
+        // Identifiers (no longer images): options color themes and campaign levels
         BG_GREEN: 'bg_green',
         BG_PURPLE: 'bg_purple',
         BG_BLUE: 'bg_blue',
@@ -38,8 +38,8 @@ export const ASSET_KEYS = {
         BG_CAMPAIGN_MEDIUM: 'bg_campaign_medium',
         BG_CAMPAIGN_HARD: 'bg_campaign_hard',
 
-        // Nuevas claves de avatares
-        AVATAR_ZORG: 'avatar_zorg', // Actualizado para coincidir con AssetManifest
+        // New avatar keys
+        AVATAR_ZORG: 'avatar_zorg', // Updated to match AssetManifest
         AVATAR_OCTAVIUS: 'avatar_octavius',
         AVATAR_RAPTOR: 'avatar_raptor',
         AVATAR_ECHO: 'avatar_echo',
@@ -49,7 +49,7 @@ export const ASSET_KEYS = {
         AVATAR_JOHN: 'player_avatar_john', // Key for John as an opponent
         AVATAR_ALIEN_5: 'avatar_alien_5',
 
-        // Nuevas claves de avatares de perfil de jugador
+        // New player profile avatar keys
         PLAYER_AVATAR_ALIEN_1: 'player_avatar_alien_1',
         PLAYER_AVATAR_ALIEN_2: 'player_avatar_alien_2',
         PLAYER_AVATAR_ALIEN_3: 'player_avatar_alien_3',

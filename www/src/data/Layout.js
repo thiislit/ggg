@@ -1,9 +1,9 @@
 /**
- * Definición centralizada del Layout del juego.
- * Controla el posicionamiento de todos los elementos de la interfaz.
+ * Centralized game layout definition.
+ * Controls the positioning of every interface element.
  */
 export const LAYOUT = {
-    // Proporciones verticales principales
+    // Main vertical proportions
     GRID: {
         TOP_Y_FACTOR: 0.18,
         TOP_OFFSET: 50,
@@ -23,7 +23,7 @@ export const LAYOUT = {
         },
     },
 
-    // Zona de Combate Central
+    // Central combat area
     COMBAT: {
         AVATAR_Y_FACTOR: 0.42,
         AVATAR_OFFSET: -90,
@@ -32,42 +32,42 @@ export const LAYOUT = {
         TIMER_BAR_OFFSET: -25,
     },
 
-    // Online Versus: jugadas arriba (bajo el avatar) y comunicación abajo
+    // Online Versus: moves at the top (below the avatar) and communication at the bottom
     ONLINE: {
-        CHOICE_ROW_OFFSET_FROM_AVATAR: 160, // El marco del avatar mide 220px: su borde inferior queda a +110
-        CHOICE_SPACING: 110, // Separación horizontal entre piedra, papel y tijera
-        DISPLAY_RADIUS: 95, // Contenedores de emojis (tuyo y del rival)
-        DISPLAY_TOP_GAP: 15, // Distancia desde la línea inferior de la grilla
-        BORDER_INSET: 10, // Grosor del marco exterior de la pantalla
+        CHOICE_ROW_OFFSET_FROM_AVATAR: 160, // The avatar frame is 220px: its bottom edge sits at +110
+        CHOICE_SPACING: 110, // Horizontal gap between rock, paper and scissors
+        DISPLAY_RADIUS: 95, // Emoji containers (yours and the rival's)
+        DISPLAY_TOP_GAP: 15, // Distance from the grid's bottom line
+        BORDER_INSET: 10, // Thickness of the screen's outer frame
     },
 
-    // Barra para elegir emojis, debajo de tu contenedor (solo Online Versus)
+    // Bar to choose emojis, below your container (Online Versus only)
     EMOJI_BAR: {
         GAP_FROM_DISPLAY: 14,
         SLOT_RADIUS: 24,
         SPACING: 56,
     },
 
-    // Controles Inferiores
+    // Bottom controls
     CONTROLS: {
         BTN_Y_OFFSET: 55,
         SWITCH_Y_OFFSET: 135,
     },
 
-    // Botones de Juego (Piedra, Papel, Tijera)
+    // Game buttons (rock, paper, scissors)
     BUTTONS: {
-        START_OFFSET: 80, // Offset desde la línea inferior de la grilla
-        SPACING: 100, // Espacio vertical entre botones
+        START_OFFSET: 80, // Offset from the grid's bottom line
+        SPACING: 100, // Vertical gap between buttons
     },
 
-    // Columnas Horizontales
+    // Horizontal columns
     COLUMNS: {
         LEFT: 0.25,
         RIGHT: 0.75,
         CENTER: 0.5,
     },
 
-    // Métodos de utilidad para cálculos rápidos
+    // Utility methods for quick calculations
     getGridTop(height) {
         return height * this.GRID.TOP_Y_FACTOR + this.GRID.TOP_OFFSET;
     },
@@ -83,7 +83,7 @@ export const LAYOUT = {
     getOnlineChoiceRowY(height) {
         return this.getAvatarY(height) + this.ONLINE.CHOICE_ROW_OFFSET_FROM_AVATAR;
     },
-    /** Centro X de la mitad izquierda/derecha, descontando el marco exterior. */
+    /** Center X of the left/right half, minus the outer frame. */
     getOnlinePanelX(width, isRight) {
         const half = width / 2;
         const inset = this.ONLINE.BORDER_INSET;
@@ -104,7 +104,7 @@ export const LAYOUT = {
         return height * this.COMBAT.EMOJI_Y_FACTOR + this.COMBAT.EMOJI_OFFSET;
     },
 
-    // Helper para obtener X basado en columna (izq/der) y ancho
+    // Helper to get X based on column (left/right) and width
     getColumnX(width, isRight) {
         return isRight ? width * this.COLUMNS.RIGHT : width * this.COLUMNS.LEFT;
     },

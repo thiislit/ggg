@@ -24,7 +24,7 @@ describe('StatsManager', () => {
         StatsManager.recordRound(0, 'WIN');
         StatsManager.recordRound(0, 'LOSE');
         StatsManager.recordRound(2, 'WIN');
-        StatsManager.recordRound(-1, 'LOSE'); // no eligió
+        StatsManager.recordRound(-1, 'LOSE'); // did not choose
         const s = StatsManager.stats;
         expect(s.rounds).toBe(4);
         expect(s.roundWins).toBe(2);
@@ -58,7 +58,7 @@ describe('StatsManager', () => {
         StatsManager.recordMatch({ mode: 'online', isWin: true, flawless: true });
         const fresh = StatsManager.check({});
         expect(fresh.map((a) => a.id)).toEqual(['first-win', 'flawless', 'online-win']);
-        expect(StatsManager.check({})).toEqual([]); // ya estaban
+        expect(StatsManager.check({})).toEqual([]); // already there
         expect(StatsManager.takePending()).toHaveLength(3);
         expect(StatsManager.takePending()).toHaveLength(0);
     });

@@ -5,16 +5,16 @@ import { PIXEL_SKIN, DEFAULT_PIXEL, addPixelFrame, labelStyleFor, fitText } from
 
 const WIDTH = 304;
 const HEIGHT = 72;
-/** Cuánto baja el texto al presionar (la plantilla presionada baja 2 píxeles). */
+/** How far the text moves down when pressed (the pressed template moves down 2 pixels). */
 const PRESS_OFFSET = 2 * DEFAULT_PIXEL;
 const PRESS_MS = 120;
 
 /**
- * Componente de Botón Retro Reutilizable
- * Encapsula visual, animación y sonido en un solo objeto.
+ * Reusable Retro Button component
+ * Wraps visuals, animation and sound in a single object.
  *
- * Aspecto 16 bits: plantillas de www/assets/ui (botón normal y presionado) pintadas
- * con el color del botón. Sin WebGL se usa el dibujo plano anterior.
+ * 16-bit look: templates from www/assets/ui (normal and pressed button) painted
+ * with the button color. Without WebGL the previous flat drawing is used.
  */
 export class RetroButton extends Phaser.GameObjects.Container {
     constructor(scene, x, y, text, color, callback, scale = 1) {
@@ -24,7 +24,7 @@ export class RetroButton extends Phaser.GameObjects.Container {
         this.color = color;
         this.setScale(scale);
 
-        // --- 1. FONDO: plantilla 16 bits (o dibujo plano si no hay WebGL) ---
+        // --- 1. BACKGROUND: 16-bit template (or flat drawing if there is no WebGL) ---
         this.skin = addPixelFrame(scene, PIXEL_SKIN.BUTTON, 0, 0, WIDTH, HEIGHT, color);
         this.skinDown = this.skin
             ? addPixelFrame(scene, PIXEL_SKIN.BUTTON_DOWN, 0, 0, WIDTH, HEIGHT, color)
@@ -33,7 +33,7 @@ export class RetroButton extends Phaser.GameObjects.Container {
 
         if (!this.skin) this.createFlatBackground(color);
 
-        // --- 2. TEXTO ---
+        // --- 2. TEXT ---
         this.label = this.scene.add
             .text(0, this.skin ? -2 : 0, text, {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -43,10 +43,10 @@ export class RetroButton extends Phaser.GameObjects.Container {
             .setOrigin(0.5);
         this.labelY = this.label.y;
         this.applyLabelStyle(color);
-        fitText(this.label, WIDTH - 36); // textos largos (traducciones) se encogen para caber
+        fitText(this.label, WIDTH - 36); // long texts (translations) shrink to fit
 
-        // --- 3. ÁREA INTERACTIVA ---
-        // Rectángulo invisible para los clics (mismo tamaño en ambos estilos)
+        // --- 3. INTERACTIVE AREA ---
+        // Invisible rectangle for clicks (same size in both styles)
         this.hit = this.scene.add.zone(0, 0, WIDTH, HEIGHT);
         this.hit.setInteractive({ useHandCursor: true });
 
@@ -54,18 +54,18 @@ export class RetroButton extends Phaser.GameObjects.Container {
             [this.glow, this.bg, this.skin, this.skinDown, this.label, this.hit].filter(Boolean)
         );
 
-        // --- 4. EVENTOS ---
+        // --- 4. EVENTS ---
         this.hit.on('pointerdown', () => this.onDown());
         this.hit.on('pointerup', () => this.onUp());
         this.hit.on('pointerover', () => this.onHover(true));
         this.hit.on('pointerout', () => this.onHover(false));
 
-        // Añadir este componente a la escena y darle profundidad base
+        // Add this component to the scene and give it a base depth
         this.scene.add.existing(this);
         this.setDepth(10);
     }
 
-    /** Diseño anterior (plano con halo) para dispositivos sin WebGL. */
+    /** Previous design (flat with glow) for devices without WebGL. */
     createFlatBackground(color) {
         this.glow = this.scene.add.graphics();
         this.glow.fillStyle(0xffffff, 0.3);
@@ -99,7 +99,7 @@ export class RetroButton extends Phaser.GameObjects.Container {
         else this.label.setShadow(0, 0, '#000000', 0, false, false);
     }
 
-    /** Muestra la plantilla presionada (16 bits) o hace el rebote (diseño plano). */
+    /** Shows the pressed template (16-bit) or does the bounce (flat design). */
     setPressed(isPressed) {
         if (!this.skin) return;
         this.skin.setVisible(!isPressed);
@@ -125,7 +125,7 @@ export class RetroButton extends Phaser.GameObjects.Container {
     }
 
     onUp() {
-        // Pequeño retardo para que se vea la animación antes de ejecutar el callback
+        // Small delay so the animation is seen before running the callback
         this.scene.time.delayedCall(150, () => {
             if (this.callback) this.callback();
         });
@@ -133,7 +133,7 @@ export class RetroButton extends Phaser.GameObjects.Container {
 
     onHover(isOver) {
         if (this.skin) {
-            // 16 bits: aclarar un poco al pasar el ratón (no hay halo)
+            // 16-bit: lighten a little on mouse hover (there is no glow)
             this.skin.setAlpha(isOver ? 0.85 : 1);
             return;
         }
@@ -144,13 +144,13 @@ export class RetroButton extends Phaser.GameObjects.Container {
         });
     }
 
-    // Método para cambiar el texto dinámicamente
+    // Method to change the text dynamically
     setText(newText) {
         this.label.setText(newText);
         fitText(this.label, WIDTH - 36);
     }
 
-    // Método para cambiar el color (útil para temas)
+    // Method to change the color (useful for themes)
     setColor(newColor) {
         this.color = newColor;
         this.skin?.setTint(newColor);

@@ -1,13 +1,13 @@
 // www/src/managers/MobileManager.js
 
 /**
- * Manager para la lógica específica de dispositivos móviles y Capacitor.
- * Centraliza la gestión del botón de retroceso de Android, el ciclo de vida de la aplicación y la vibración háptica.
+ * Manager for mobile-device and Capacitor specific logic.
+ * Centralizes handling of the Android back button, the app lifecycle and haptic vibration.
  */
 export const MobileManager = {
     /**
-     * Inicializa los listeners de Capacitor para el botón de retroceso y el ciclo de vida de la aplicación.
-     * @param {Phaser.Game} game La instancia del juego Phaser.
+     * Initializes the Capacitor listeners for the back button and the app lifecycle.
+     * @param {Phaser.Game} game The Phaser game instance.
      */
     init: function (game) {
         if (!window.Capacitor) {
@@ -20,16 +20,16 @@ export const MobileManager = {
             return;
         }
 
-        // --- Lógica del Botón Atrás (Android) ---
+        // --- Back button logic (Android) ---
         App.addListener('backButton', () => {
-            // Obtenemos las escenas activas
+            // Get the active scenes
             const activeScenes = game.scene.getScenes(true);
             if (!activeScenes || activeScenes.length === 0) {
                 App.exitApp();
                 return;
             }
 
-            // Tomamos la última escena activa (la que está "encima")
+            // Take the last active scene (the one "on top")
             const currentScene = activeScenes[activeScenes.length - 1];
             const key = currentScene.scene.key;
 
@@ -45,12 +45,12 @@ export const MobileManager = {
             } else if (key === 'GameOverScene') {
                 currentScene.scene.start('MainMenuScene');
             } else {
-                // Splash u otros: Salir por defecto o ignorar
+                // Splash or others: exit by default or ignore
                 // App.exitApp();
             }
         });
 
-        // --- Manejo Avanzado de Audio (Llamadas / Minimizar) ---
+        // --- Advanced audio handling (calls / minimize) ---
         App.addListener('pause', () => {
             game.sound.pauseAll();
         });
@@ -61,12 +61,12 @@ export const MobileManager = {
     },
 
     /**
-     * Ejecuta una vibración háptica basada en la intensidad.
-     * @param {string} style - El estilo de la vibración: 'LIGHT', 'MEDIUM', 'HEAVY'. Por defecto 'MEDIUM'.
+     * Runs a haptic vibration based on intensity.
+     * @param {string} style - The vibration style: 'LIGHT', 'MEDIUM', 'HEAVY'. Defaults to 'MEDIUM'.
      */
     vibrate: function (style = 'MEDIUM') {
         if (!window.Capacitor || !window.Capacitor.Plugins.Haptics) {
-            // Fallback para vibración estándar si Capacitor no está pero el navegador lo soporta
+            // Fallback to standard vibration if Capacitor isn't there but the browser supports it
             if (navigator.vibrate) {
                 navigator.vibrate(style === 'HEAVY' ? 200 : style === 'MEDIUM' ? 100 : 50);
             }

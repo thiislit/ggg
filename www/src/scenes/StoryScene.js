@@ -9,7 +9,7 @@ import { t, tList } from '../managers/I18n.js';
 export class StoryScene extends Phaser.Scene {
     constructor() {
         super('StoryScene');
-        // Secuencia narrativa
+        // Narrative sequence
         this.storySteps = [
             {
                 image: ASSET_KEYS.IMAGES.STORY_ROBERT_NORMAL,
@@ -66,27 +66,27 @@ export class StoryScene extends Phaser.Scene {
     }
 
     preload() {
-        // Todos los assets se precargan globalmente en SplashScene.
+        // All assets are preloaded globally in SplashScene.
     }
 
     create() {
         const { width, height } = this.scale;
 
-        // Iniciar música de fondo de la historia
+        // Start the story background music
         AudioManager.playMusic(this, ASSET_KEYS.AUDIO.STORY_BGM, { volume: 0.4 });
 
-        // Reproducir sonido de buscando señal (solo al inicio real, no en resume)
+        // Play the signal-searching sound (only at the real start, not on resume)
         if (!this.resumeGame) {
             AudioManager.playSFX(this, ASSET_KEYS.AUDIO.STORY_SFX_SIGNAL, { volume: 0.6 });
         }
 
-        // La animación de la galaxia se crea globalmente en SplashScene
+        // The galaxy animation is created globally in SplashScene
 
-        // El fondo espacial lo pone BackgroundScene (debajo). Aquí no se pinta galaxy_bg.png
-        // como imagen: es una hoja de sprites de 20x20 fotogramas y se veía como una
-        // cuadrícula de galaxias pequeñas sobre toda la pantalla.
+        // The space background is drawn by BackgroundScene (below). galaxy_bg.png is not drawn here
+        // as an image: it is a 20x20-frame sprite sheet and it looked like a
+        // grid of small galaxies over the whole screen.
 
-        // Sprite de Galaxia (Oculto al inicio)
+        // Galaxy sprite (hidden at first)
         this.galaxy = this.add
             .sprite(width / 2, height / 2, ASSET_KEYS.SPRITESHEETS.STORY_GALAXY_ANIM)
             .setAlpha(0);
@@ -100,7 +100,7 @@ export class StoryScene extends Phaser.Scene {
 
         this.createScanlines(width, height);
 
-        // 2. Personaje (Robert)
+        // 2. Character (Robert)
         this.robert = this.add.image(
             width / 2,
             height * 0.35,
@@ -115,14 +115,14 @@ export class StoryScene extends Phaser.Scene {
 
         this.startHologramEffect();
 
-        // 3. Caja de Texto
+        // 3. Text box
         const boxHeight = height * 0.3;
         this.textBox = this.add.container(
             width / 2,
             aboveSafeBottom(this, height - 20) - boxHeight / 2
         );
 
-        // Ventana 16 bits (sin WebGL, el recuadro plano anterior)
+        // 16-bit window (without WebGL, the previous flat box)
         const bgBox =
             addPixelFrame(
                 this,
@@ -162,11 +162,11 @@ export class StoryScene extends Phaser.Scene {
 
         this.tweens.add({ targets: this.tapText, alpha: 1, duration: 500, yoyo: true, repeat: -1 });
 
-        // --- INICIO DE LA SECUENCIA ---
+        // --- SEQUENCE START ---
         this.time.delayedCall(1000, () => {
             this.textBox.setAlpha(1);
 
-            // SI VENIMOS DE RESUME, SALTAMOS AL PASO 4
+            // IF WE COME FROM RESUME, WE JUMP TO STEP 4
             if (this.resumeGame) {
                 this.robert.setAlpha(1);
                 this.startHologramEffect();
@@ -223,10 +223,10 @@ export class StoryScene extends Phaser.Scene {
         const step = this.storySteps[index];
         this.currentStep = index;
 
-        // --- LÓGICA DE TRANSICIONES VISUALES ---
+        // --- VISUAL TRANSITION LOGIC ---
 
         if (index === 2) {
-            // PASO 2: MOSTRAR GALAXIA
+            // STEP 2: SHOW GALAXY
             this.tweens.killTweensOf(this.robert);
             this.tweens.add({ targets: this.robert, alpha: 0, duration: 1000 });
             this.tweens.add({
@@ -237,10 +237,10 @@ export class StoryScene extends Phaser.Scene {
                 ease: 'Cubic.easeOut',
             });
 
-            // REPRODUCIR SONIDO GALAXIA
+            // PLAY GALAXY SOUND
             AudioManager.playSFX(this, ASSET_KEYS.AUDIO.STORY_SFX_GALAXY, { volume: 1.0 });
         } else if (index === 3) {
-            // PASO 3: REGRESA ROBERT
+            // STEP 3: ROBERT RETURNS
             this.tweens.add({ targets: this.galaxy, alpha: 0, duration: 1000 });
 
             this.robert.setAlpha(0);
@@ -253,14 +253,14 @@ export class StoryScene extends Phaser.Scene {
             });
         }
 
-        // Cambiar Imagen de Robert
+        // Change Robert's image
         if (this.robert.texture.key !== step.image && index !== 2) {
             this.doGlitchEffect(() => {
                 this.robert.setTexture(step.image);
             });
         }
 
-        // PREPARAR TEXTO
+        // PREPARE TEXT
         let finalText = tList('STORY_STEPS')[this.currentStep] ?? step.text;
         if (finalText.includes('{PLAYER_NAME}')) {
             const realName = DataManager.getName();
@@ -313,14 +313,14 @@ export class StoryScene extends Phaser.Scene {
             i++;
             charCount++;
 
-            // Reproducir sonido cada 3 letras para no saturar usando el volumen global de SFX
+            // Play a sound every 3 letters so it doesn't saturate, using the global SFX volume
             if (charCount % 3 === 0 && char !== ' ') {
                 AudioManager.playSFX(this, ASSET_KEYS.AUDIO.STORY_SFX_TYPE, {
                     detune: Math.random() * 200 - 100,
                 });
             }
 
-            // Calcular retraso
+            // Calculate delay
             let delay = 55;
 
             if (Math.random() < 0.12) {
@@ -365,7 +365,7 @@ export class StoryScene extends Phaser.Scene {
     async finishStory() {
         await DataManager.setIntroSeen(true);
 
-        // Sonido de desconexión final
+        // Final disconnection sound
         AudioManager.playSFX(this, ASSET_KEYS.AUDIO.STORY_SFX_END, { volume: 0.8 });
 
         this.tweens.add({

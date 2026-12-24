@@ -3,16 +3,16 @@ import { jest } from '@jest/globals';
 import { Storage } from './Storage.js';
 const { localStorageMock } = require('./__mocks__/localStorageMock.js');
 
-// Jest usará automáticamente este mock porque hemos modificado Storage.js para importarlo
-// en el entorno de test.
+// Jest will automatically use this mock because we changed Storage.js to import it
+// in the test environment.
 
 describe('Storage Module', () => {
     beforeEach(() => {
-        // Reseteamos el mock y su historial antes de cada test
+        // Reset the mock and its history before each test
         localStorageMock.clear();
         jest.clearAllMocks();
 
-        // Limpiar también mocks de Capacitor
+        // Also clear the Capacitor mocks
         if (global.Capacitor && global.Capacitor.Plugins.Preferences) {
             jest.mocked(global.Capacitor.Plugins.Preferences.get).mockClear();
             jest.mocked(global.Capacitor.Plugins.Preferences.set).mockClear();
@@ -25,13 +25,13 @@ describe('Storage Module', () => {
         let originalCapacitor;
 
         beforeAll(() => {
-            // Forzar a Storage.js a usar el fallback de localStorage
+            // Force Storage.js to use the localStorage fallback
             originalCapacitor = global.window.Capacitor;
             global.window.Capacitor = undefined;
         });
 
         afterAll(() => {
-            // Restaurar el mock global de Capacitor para otros tests
+            // Restore the global Capacitor mock for other tests
             global.window.Capacitor = originalCapacitor;
         });
 
@@ -59,8 +59,8 @@ describe('Storage Module', () => {
     });
 
     describe('with Capacitor Preferences Backend', () => {
-        // Por defecto, nuestro setup de jest.setup.cjs hace que Capacitor esté disponible,
-        // por lo que estos tests usarán esa ruta automáticamente.
+        // By default, our jest.setup.cjs setup makes Capacitor available,
+        // so these tests use that path automatically.
 
         it('should call Preferences.set', async () => {
             await Storage.set('capKey', { a: 1 });
@@ -101,23 +101,23 @@ describe('Storage Module', () => {
         let originalCapacitor;
 
         beforeAll(() => {
-            // Forzar a Storage.js a usar el fallback de localStorage para estos tests de error
+            // Force Storage.js to use the localStorage fallback for these error tests
             originalCapacitor = global.window.Capacitor;
             global.window.Capacitor = undefined;
         });
 
         afterAll(() => {
-            // Restaurar el mock global de Capacitor para otros tests
+            // Restore the global Capacitor mock for other tests
             global.window.Capacitor = originalCapacitor;
         });
 
         beforeEach(() => {
-            // Espiar console.error para verificar que se llama, sin ensuciar la salida del test
+            // Spy on console.error to check it is called, without cluttering the test output
             consoleErrorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
         });
 
         afterEach(() => {
-            // Restaurar el spy para no afectar otros tests
+            // Restore the spy so other tests aren't affected
             consoleErrorSpy.mockRestore();
         });
 
@@ -127,7 +127,7 @@ describe('Storage Module', () => {
             });
             const result = await Storage.get('anyKey', 'defaultValue');
             expect(consoleErrorSpy).toHaveBeenCalledWith(
-                '[Storage] Fallo al leer anyKey:',
+                '[Storage] Failed to read anyKey:',
                 expect.any(Error)
             );
             expect(result).toBe('defaultValue');
@@ -135,10 +135,10 @@ describe('Storage Module', () => {
 
         it('should handle errors during set', async () => {
             const circularObj = {};
-            circularObj.a = circularObj; // Objeto circular que romperá JSON.stringify
+            circularObj.a = circularObj; // Circular object that will break JSON.stringify
             await Storage.set('circular', circularObj);
             expect(consoleErrorSpy).toHaveBeenCalledWith(
-                '[Storage] Fallo al guardar circular:',
+                '[Storage] Failed to save circular:',
                 expect.any(TypeError)
             );
         });
@@ -149,7 +149,7 @@ describe('Storage Module', () => {
             });
             await Storage.remove('anyKey');
             expect(consoleErrorSpy).toHaveBeenCalledWith(
-                '[Storage] Fallo al eliminar anyKey:',
+                '[Storage] Failed to remove anyKey:',
                 expect.any(Error)
             );
         });
@@ -160,7 +160,7 @@ describe('Storage Module', () => {
             });
             await Storage.clear();
             expect(consoleErrorSpy).toHaveBeenCalledWith(
-                '[Storage] Fallo al limpiar almacenamiento:',
+                '[Storage] Failed to clear storage:',
                 expect.any(Error)
             );
         });

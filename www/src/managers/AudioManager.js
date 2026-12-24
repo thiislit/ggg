@@ -49,8 +49,8 @@ export const AudioManager = {
     },
 
     /**
-     * Baja la música mientras hay voz (al grabar, para que el micrófono no la capte,
-     * y al oír al rival). Cada `duckMusic(true)` necesita su `duckMusic(false)`.
+     * Lowers the music while there is voice (when recording, so the microphone doesn't pick it up,
+     * and when hearing the rival). Each `duckMusic(true)` needs its `duckMusic(false)`.
      */
     duckMusic(isDucking) {
         this.duckCount = Math.max(0, this.duckCount + (isDucking ? 1 : -1));

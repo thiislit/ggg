@@ -38,11 +38,11 @@ describe('DataManager', () => {
         isMuted: false,
         vibrate: true,
         bgDim: false,
-        voiceChat: false, // voz apagada por defecto (protección del jugador)
+        voiceChat: false, // voice off by default (player protection)
         micGain: 1,
         voiceVolume: 1,
-        photoSharing: false, // fotos online apagadas por defecto
-        language: null, // la primera vez se pregunta
+        photoSharing: false, // online photos off by default
+        language: null, // asked on first launch
         isPlayerRight: false,
     };
     const defaultSession = {

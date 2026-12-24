@@ -1,13 +1,13 @@
 /**
- * Racha de rondas ganadas seguidas durante la sesión (sigue entre revanchas y niveles).
- * Ganar suma, perder la rompe, empatar no cambia nada. Se reinicia al volver al menú.
+ * Streak of rounds won in a row during the session (kept across rematches and levels).
+ * Winning adds, losing breaks it, a draw changes nothing. Resets when going back to the menu.
  */
 export const RoundStreak = {
     value: 0,
 
     /**
-     * @param {string} result resultado de la ronda para el jugador: 'WIN' | 'LOSE' | 'DRAW'
-     * @returns {{ value: number, broken: number }} broken = racha perdida (0 si no se rompió)
+     * @param {string} result the round result for the player: 'WIN' | 'LOSE' | 'DRAW'
+     * @returns {{ value: number, broken: number }} broken = streak lost (0 if not broken)
      */
     record(result) {
         if (result === 'WIN') {
@@ -27,7 +27,7 @@ export const RoundStreak = {
     },
 };
 
-/** Nivel visual de la racha: 0 = no se muestra (menos de 2). */
+/** Visual level of the streak: 0 = not shown (less than 2). */
 export function streakTier(value) {
     if (value >= 5) return 3;
     if (value >= 3) return 2;

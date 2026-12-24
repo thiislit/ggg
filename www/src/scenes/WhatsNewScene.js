@@ -6,8 +6,8 @@ import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { t, tList } from '../managers/I18n.js';
 
 /**
- * WHAT'S NEW: ventana con las novedades de la versión, encima del menú principal.
- * Se lanza con { entries: [{ version, items }] } (ver Onboarding.takeWhatsNew).
+ * WHAT'S NEW: window with the version's news, above the main menu.
+ * Launched with { entries: [{ version, items }] } (see Onboarding.takeWhatsNew).
  */
 export class WhatsNewScene extends Phaser.Scene {
     constructor() {
@@ -57,9 +57,9 @@ export class WhatsNewScene extends Phaser.Scene {
             )
             .setOrigin(0.5);
 
-        // Lista de novedades con viñeta ►
+        // List of news with a ► bullet
         let y = top + 150;
-        // Textos en el idioma del jugador (WN_1.2.0...), o los de data/WhatsNew.js
+        // Texts in the player's language (WN_1.2.0...), or the ones in data/WhatsNew.js
         const items = entries
             .flatMap((entry) =>
                 tList(`WN_${entry.version}`).length ? tList(`WN_${entry.version}`) : entry.items

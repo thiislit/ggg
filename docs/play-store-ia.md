@@ -1,54 +1,57 @@
-# Origen del arte y contenido hecho con IA (Google Play)
+# Origin of the art and AI-made content (Google Play)
 
-Guía para la publicación (Etapa 4). Basada en la ayuda oficial de Play Console:
+Publishing guide (Stage 4). Based on the official Play Console help:
 [Declaring AI-generated content in Play Console](https://support.google.com/googleplay/android-developer/answer/17262077?hl=en)
-(consultada el 28-11-2026).
+(checked on 2026-11-28).
 
-## Qué pide Google
+## What Google asks for
 
-- La declaración es **por cada imagen o vídeo que se sube a Play Console**: gráficos y capturas de la ficha
-  de la tienda, contenido promocional y vídeos de YouTube.
-- Se hace con una **casilla** dentro del flujo de subida de cada recurso (texto aproximado:
+- The declaration is **per image or video uploaded to Play Console**: store listing graphics and
+  screenshots, promotional content and YouTube videos.
+- It is done with a **checkbox** inside the upload flow of each asset (approximate text:
   *"Regulations require that AI-generated content be labeled under certain circumstances"*).
-- Los recursos marcados aparecen en Google Play **con una etiqueta de IA**.
-- Incluye contenido **generado o editado** con IA.
-- **No** hay un cuestionario aparte en *Contenido de la app*, y la página no habla del arte dentro del juego.
-  La política de *contenido generado por IA* de Google va dirigida a apps que **generan** contenido con IA
-  mientras se usan (chatbots, generadores de imágenes). RPS Retro no lo hace: su arte es fijo.
+- Marked assets appear on Google Play **with an AI label**.
+- It covers content **generated or edited** with AI.
+- There is **no** separate questionnaire under *App content*, and the page says nothing about in-game art.
+  Google's *AI-generated content* policy targets apps that **generate** content with AI
+  while in use (chatbots, image generators). RPS Retro does not: its art is fixed.
 
-## Inventario del arte del juego
+## In-game art inventory
 
-Origen comprobado comparando el contenido exacto de los archivos (hash) con las carpetas originales del
-creador (`Desktop/assets-generales` y `Desktop/generadores-pixel-art`), más lo que indicó el creador.
+Origin verified by comparing the exact file contents (hash) with the creator's original folders
+(`Desktop/assets-generales` and `Desktop/generadores-pixel-art`), plus what the creator stated.
 
-| Recursos (`www/assets/...`) | Origen | ¿IA? |
+| Assets (`www/assets/...`) | Origin | AI? |
 |---|---|---|
-| `avatars/*`, `player_avatars/*` (aliens, navegantes, Zorg) | Generados con IA (indicado por el creador; una copia del avatar navegante llevaba además la marca *"Edited with Google AI"*) | **Sí** |
-| `backgrounds/bg_new_1…6.png` | [Space Background Generator](https://deep-fold.itch.io/space-background-generator) de Deep-Fold | No (generador procedural) |
-| `backgrounds/campaign_blackhole.png` | Carpeta `generadores-pixel-art` (probablemente [Pixel Planet Generator](https://deep-fold.itch.io/pixel-planet-generator) de Deep-Fold) | No |
-| `backgrounds/background2-morado`, `background3-azul`, `bg_purple`, `bg_blue`, `bg_campaign_easy`, `bg_campaign_medium`, `campaign_galaxy_purple`, `campaign_star` | Carpetas `assets-generales/backgrounds` y `modohistoria-back-groundas`; el creador indica que los fondos salieron de generadores gratuitos | No (por confirmar) |
-| `planets/*` (Marte, Kepler, Nebula, planeta de Zorg, Tierra…) | Generados con IA (indicado por el creador) | **Sí** |
-| `story/galaxy_bg.png` (galaxia animada) | `assets-generales/historia/galaxia` | Por confirmar |
-| `story/robert_*.png`, `images/story/princess_*.png`, `images/story/daughter.png` | Generados con IA (indicado por el creador) | **Sí** |
-| Icono de la app (`icons/*`, `assets/icon.png`) | Generado con IA (indicado por el creador) | **Sí** |
-| `bg_campaign_hard`, `bg_green`, `v2_space`, `v3_space` | Sin copia en las carpetas originales; fondos de generadores según el creador | No (por confirmar) |
+| `avatars/*`, `player_avatars/*` (aliens, navigators, Zorg) | AI-generated (stated by the creator; one copy of the navigator avatar also carried the *"Edited with Google AI"* mark) | **Yes** |
+| Space background (parallax layers, `ui/components/SpaceParallax.js`) | Drawn in code (procedural pixel art) | No |
+| `backgrounds/campaign_blackhole.png` | `generadores-pixel-art` folder (probably Deep-Fold's [Pixel Planet Generator](https://deep-fold.itch.io/pixel-planet-generator)) | No |
+| `backgrounds/campaign_galaxy_purple.png`, `campaign_star.png` | `assets-generales/backgrounds` and `modohistoria-back-groundas` folders; the creator says the backgrounds came from free generators | No (to be confirmed) |
+| `planets/*` (Mars, Kepler, Nebula, Zorg's planet, Earth…) | AI-generated (stated by the creator) | **Yes** |
+| `story/galaxy_bg.png` (animated galaxy) | `assets-generales/historia/galaxia` | To be confirmed |
+| `story/robert_*.png`, `images/story/princess_*.png`, `images/story/daughter.png` | AI-generated (stated by the creator) | **Yes** |
+| App icon (`icons/*`, `assets/icon.png`) | AI-generated (stated by the creator) | **Yes** |
+| Rocket, UFO and UI icons (`Rocket.js`, `Ufo.js`, `PixelIcons.js`) | Drawn in code | No |
 
-**Licencias de los generadores de Deep-Fold:** código MIT. Las imágenes generadas se pueden usar en juegos,
-incluso comerciales. El crédito *se agradece pero no es obligatorio*. Lo único prohibido es redistribuir las
-imágenes sueltas o en un pack de assets, cosa que el juego no hace. El juego le da crédito en los créditos finales.
+The other background images listed in earlier versions of this document (`bg_new_1…6`, `bg_green`,
+`bg_purple`, `bg_blue`, `v2_space`, `v3_space`, `bg_campaign_*`…) were removed from the game in 1.2.0.
 
-**Sonidos:** `story/*.mp3` vienen de `assets-generales/sonidosdela historia`. En `sounds/`, tres archivos conservan
-los datos de sus autores: Mechanical Wave (librería *Glass*, 2021) y Rogue Waves. No se pudo confirmar la web
-de descarga.
+**Deep-Fold generator licenses:** MIT code. Generated images can be used in games,
+even commercial ones. Credit is *appreciated but not required*. The only thing forbidden is redistributing
+the images on their own or in an asset pack, which the game does not do. The game credits them in the end credits.
 
-## Qué marcar al subir la ficha
+**Sounds:** `story/*.mp3` come from `assets-generales/sonidosdela historia`. In `sounds/`, three files keep
+their authors' metadata: Mechanical Wave (*Glass* library, 2021) and Rogue Waves. The download site
+could not be confirmed.
 
-| Recurso de la ficha | ¿Marcar la casilla de IA? |
+## What to mark when uploading the listing
+
+| Listing asset | Tick the AI checkbox? |
 |---|---|
-| Icono de la app | **Sí** (generado con IA) |
-| Gráfico destacado (feature graphic) | **Sí**, si usa el icono, avatares, personajes o planetas |
-| Capturas de pantalla | **Sí** en todas: casi cualquier pantalla muestra avatares, personajes, planetas o el logo |
-| Vídeo promocional | **Sí** |
+| App icon | **Yes** (AI-generated) |
+| Feature graphic | **Yes**, if it uses the icon, avatars, characters or planets |
+| Screenshots | **Yes** on all of them: almost every screen shows avatars, characters, planets or the logo |
+| Promotional video | **Yes** |
 
-Ante la duda, **marcar**. La etiqueta no penaliza la app, y Google funciona con autodeclaración:
-declarar de menos es el riesgo.
+When in doubt, **mark it**. The label does not penalize the app, and Google relies on self-declaration:
+under-declaring is the risk.

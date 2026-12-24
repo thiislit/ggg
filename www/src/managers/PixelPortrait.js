@@ -1,19 +1,19 @@
 /**
- * Filtro "foto → retrato pixel art 16 bits" para el avatar del jugador.
- * (Mismo algoritmo que la página de prueba Prueba-Filtro-Pixel.html.)
+ * "Photo → 16-bit pixel art portrait" filter for the player's avatar.
+ * (Same algorithm as the test page Prueba-Filtro-Pixel.html.)
  *
- * 1. Recorte cuadrado centrado.
- * 2. Reducción a N x N píxeles (cada píxel = promedio de un bloque de la foto).
- * 3. Saturación y contraste (colores más vivos, como los juegos de la época).
- * 4. Paleta de pocos colores elegidos con k-means (agrupar colores parecidos).
- * 5. Tramado opcional (patrón Bayer) y contorno oscuro opcional.
- * 6. Ampliación sin suavizar + fondo de cuadrícula como los avatares del juego.
+ * 1. Centered square crop.
+ * 2. Reduction to N x N pixels (each pixel = average of a block of the photo).
+ * 3. Saturation and contrast (more vivid colors, like games of that era).
+ * 4. Palette of a few colors chosen with k-means (grouping similar colors).
+ * 5. Optional dithering (Bayer pattern) and optional dark outline.
+ * 6. Upscaling without smoothing + grid background like the in-game avatars.
  *
- * Todo ocurre en el teléfono: la foto no se sube a ningún sitio.
- * Las funciones 3–5 trabajan sobre { data, width, height } (como ImageData) y se prueban sin navegador.
+ * Everything happens on the phone: the photo is not uploaded anywhere.
+ * Functions 3–5 work on { data, width, height } (like ImageData) and are tested without a browser.
  */
 
-/** Estilos que puede elegir el jugador. */
+/** Styles the player can choose. */
 export const PORTRAIT_STYLES = {
     RETRO: {
         label: 'RETRO',
@@ -45,7 +45,7 @@ export const PORTRAIT_STYLES = {
 };
 export const DEFAULT_PORTRAIT_STYLE = 'SNES';
 
-/** Límites de los controles finos (ADJUST FILTER). */
+/** Limits of the fine controls (ADJUST FILTER). */
 export const PORTRAIT_LIMITS = {
     detail: { min: 24, max: 96, step: 8 },
     colors: { min: 4, max: 32, step: 2 },
@@ -54,8 +54,8 @@ export const PORTRAIT_LIMITS = {
 };
 
 /**
- * Ajustes del filtro a partir de un estilo (RETRO/SNES/HD) o de ajustes propios.
- * Valores fuera de rango se recortan (protege de datos guardados raros).
+ * Filter settings from a style (RETRO/SNES/HD) or custom settings.
+ * Out-of-range values are clamped (protects against odd saved data).
  * @param {string | object} styleOrSettings
  */
 export function resolvePortraitSettings(styleOrSettings) {
@@ -67,7 +67,7 @@ export function resolvePortraitSettings(styleOrSettings) {
         const { min, max, step } = PORTRAIT_LIMITS[key];
         const value = Number(base[key]);
         if (!Number.isFinite(value)) return PORTRAIT_STYLES[DEFAULT_PORTRAIT_STYLE][key];
-        const stepped = Math.round(Math.round(value / step) * step * 100) / 100; // sin decimales raros
+        const stepped = Math.round(Math.round(value / step) * step * 100) / 100; // no odd decimals
         return Math.min(max, Math.max(min, stepped));
     };
     return {
@@ -80,14 +80,14 @@ export function resolvePortraitSettings(styleOrSettings) {
     };
 }
 
-/** Tamaño final del retrato (cabe en el marco de avatar). */
+/** Final portrait size (fits in the avatar frame). */
 export const PORTRAIT_SIZE = 288;
 
 const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
 const weightedDistance = (r, g, b, p) =>
     (r - p[0]) ** 2 * 0.3 + (g - p[1]) ** 2 * 0.59 + (b - p[2]) ** 2 * 0.11;
 
-/** Saturación y contraste (1 = sin cambio). Modifica `image` en el sitio. */
+/** Saturation and contrast (1 = no change). Modifies `image` in place. */
 export function adjustColors(image, saturation = 1, contrast = 1) {
     const d = image.data;
     for (let i = 0; i < d.length; i += 4) {
@@ -106,8 +106,8 @@ export function adjustColors(image, saturation = 1, contrast = 1) {
 }
 
 /**
- * Elige `k` colores representativos (k-means con inicio k-means++ determinista:
- * la misma foto da siempre el mismo resultado). Devuelve [[r,g,b], ...] de oscuro a claro.
+ * Picks `k` representative colors (k-means with deterministic k-means++ init:
+ * the same photo always gives the same result). Returns [[r,g,b], ...] from dark to light.
  */
 export function buildPalette(image, k) {
     const d = image.data;
@@ -134,7 +134,7 @@ export function buildPalette(image, k) {
                 best = i;
             }
         }
-        if (bestDist <= 0) break; // la imagen tiene menos colores que k
+        if (bestDist <= 0) break; // the image has fewer colors than k
         centers.push([points[best * 3], points[best * 3 + 1], points[best * 3 + 2]]);
     }
 
@@ -183,10 +183,10 @@ export function nearestColor(r, g, b, palette) {
     return best;
 }
 
-/** Matriz de tramado ordenado 4x4 (Bayer), centrada en 0. */
+/** 4x4 ordered dithering matrix (Bayer), centered on 0. */
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => v / 16 - 0.5);
 
-/** Pinta cada píxel con el color más cercano de la paleta (con tramado opcional). */
+/** Paints each pixel with the closest palette color (with optional dithering). */
 export function applyPalette(image, palette, dither = false) {
     const { data: d, width, height } = image;
     const spread = dither ? 48 : 0;
@@ -204,7 +204,7 @@ export function applyPalette(image, palette, dither = false) {
     return image;
 }
 
-/** Oscurece los píxeles que tocan una zona mucho más clara (contorno de pixel art). */
+/** Darkens pixels that touch a much lighter area (pixel art outline). */
 export function applyOutline(image, palette, threshold = 70) {
     const { data: d, width, height } = image;
     const lum = new Float32Array(width * height);
@@ -232,7 +232,7 @@ export function applyOutline(image, palette, threshold = 70) {
     return image;
 }
 
-/** Pasos 3–5 sobre una imagen ya reducida a N x N. */
+/** Steps 3–5 on an image already reduced to N x N. */
 export function pixelateImage(image, style) {
     adjustColors(image, style.saturation, style.contrast);
     const palette = buildPalette(image, style.colors);
@@ -241,7 +241,7 @@ export function pixelateImage(image, style) {
     return { image, palette };
 }
 
-// ---------- Parte de navegador (canvas) ----------
+// ---------- Browser part (canvas) ----------
 
 const makeCanvas = (size) => {
     const canvas = document.createElement('canvas');
@@ -250,7 +250,7 @@ const makeCanvas = (size) => {
     return canvas;
 };
 
-/** Recorte cuadrado centrado de una imagen (máx. 1024 px). */
+/** Centered square crop of an image (max. 1024 px). */
 export function cropSquare(img) {
     const side = Math.min(img.width, img.height);
     const canvas = makeCanvas(Math.min(side, 1024));
@@ -270,7 +270,7 @@ export function cropSquare(img) {
     return canvas;
 }
 
-/** Reduce a N x N por pasos de mitad (mejor promedio que de golpe). */
+/** Reduces to N x N in halving steps (better average than all at once). */
 function downscale(source, n) {
     let current = source;
     while (current.width / 2 > n) {
@@ -290,7 +290,7 @@ function downscale(source, n) {
 }
 
 /**
- * Foto (ya recortada en cuadrado) → retrato pixel art listo para el juego (canvas).
+ * Photo (already cropped square) → pixel art portrait ready for the game (canvas).
  * @param {HTMLCanvasElement} square
  * @param {string | object} styleKey RETRO | SNES | HD, o ajustes propios { detail, colors, saturation, contrast, dither, outline }
  * @returns {HTMLCanvasElement}
@@ -302,7 +302,7 @@ export function renderPortraitCanvas(square, styleKey = DEFAULT_PORTRAIT_STYLE) 
     const small = makeCanvas(style.detail);
     small.getContext('2d').putImageData(image, 0, 0);
 
-    // Fondo de cuadrícula gris, como los retratos del juego
+    // Gray grid background, like the in-game portraits
     const out = makeCanvas(PORTRAIT_SIZE);
     const ctx = out.getContext('2d');
     ctx.imageSmoothingEnabled = false;
@@ -326,12 +326,12 @@ export function renderPortraitCanvas(square, styleKey = DEFAULT_PORTRAIT_STYLE) 
     return out;
 }
 
-/** Igual que renderPortraitCanvas pero en PNG (data URL), para guardarlo. */
+/** Same as renderPortraitCanvas but as PNG (data URL), to save it. */
 export function renderPortrait(square, styleKey = DEFAULT_PORTRAIT_STYLE) {
     return renderPortraitCanvas(square, styleKey).toDataURL('image/png');
 }
 
-/** Carga una imagen (data URL o URL de objeto). */
+/** Loads an image (data URL or object URL). */
 export function loadImage(src) {
     return new Promise((resolve, reject) => {
         const img = new Image();

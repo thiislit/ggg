@@ -6,42 +6,42 @@ import { CONFIG } from '../data/config.js'; // Import CONFIG
 
 /**
  * @typedef {object} PlayerProfile
- * @property {string} name - Nombre del jugador.
- * @property {string} species - Especie del jugador.
- * @property {string} planet - Planeta del jugador.
- * @property {string} avatar - Clave del avatar del jugador.
- * @property {number} bestStreak - La mejor racha de victorias del jugador.
+ * @property {string} name - Player name.
+ * @property {string} species - Player species.
+ * @property {string} planet - Player planet.
+ * @property {string} avatar - Player avatar key.
+ * @property {number} bestStreak - Player's best win streak.
  */
 
 /**
  * @typedef {object} GameSettings
- * @property {string} difficulty - Nivel de dificultad ('EASY', 'MEDIUM', 'HARD').
- * @property {string} bgTheme - Tema de fondo seleccionado.
- * @property {boolean} isMuted - Si el audio está silenciado.
- * @property {boolean} vibrate - Si la vibración está habilitada.
- * @property {boolean} bgDim - Si el fondo está atenuado.
- * @property {boolean} voiceChat - Mensajes de voz en Online Versus (apagado por defecto).
- * @property {string | null} language - Idioma elegido ('EN' | 'ES'); null = aún no eligió (primera vez).
- * @property {boolean} photoSharing - Ver/compartir fotos pixel art con el rival online (apagado por defecto).
- * @property {number} micGain - Ganancia del micrófono para la voz (0.1–2, 1 = normal).
- * @property {number} voiceVolume - Volumen al que se oye al rival (0–2, 1 = normal).
- * @property {boolean} isPlayerRight - Si el jugador está posicionado a la derecha.
+ * @property {string} difficulty - Difficulty level ('EASY', 'MEDIUM', 'HARD').
+ * @property {string} bgTheme - Selected background theme.
+ * @property {boolean} isMuted - Whether audio is muted.
+ * @property {boolean} vibrate - Whether vibration is enabled.
+ * @property {boolean} bgDim - Whether the background is dimmed.
+ * @property {boolean} voiceChat - Voice messages in Online Versus (off by default).
+ * @property {string | null} language - Chosen language ('EN' | 'ES'); null = not chosen yet (first launch).
+ * @property {boolean} photoSharing - See/share pixel art photos with the online rival (off by default).
+ * @property {number} micGain - Microphone gain for voice (0.1–2, 1 = normal).
+ * @property {number} voiceVolume - Volume of the rival's voice (0–2, 1 = normal).
+ * @property {boolean} isPlayerRight - Whether the player is positioned on the right.
  */
 
 /**
  * @typedef {object} SessionData
- * @property {number} currentStreak - Racha de victorias actual.
- * @property {boolean} introSeen - Si la introducción ha sido vista.
- * @property {boolean} tutorialSeen - Si el tutorial ha sido visto.
- * @property {boolean} storyCompleted - Si la historia ha sido completada.
+ * @property {number} currentStreak - Current win streak.
+ * @property {boolean} introSeen - Whether the intro has been seen.
+ * @property {boolean} tutorialSeen - Whether the tutorial has been seen.
+ * @property {boolean} storyCompleted - Whether the story has been completed.
  */
 
 /**
- * Centraliza la gestión de datos del juego, incluyendo el perfil del jugador,
- * configuraciones y datos de sesión, con persistencia a través de Storage.
+ * Centralizes game data management, including the player profile,
+ * settings and session data, persisted through Storage.
  */
 const KEYS = {
-    // Claves de almacenamiento centralizadas
+    // Centralized storage keys
     /** @type {string} */ PLAYER_NAME: 'playerName',
     /** @type {string} */ PLAYER_SPECIES: 'playerSpecies',
     /** @type {string} */ PLAYER_PLANET: 'playerPlanet',
@@ -62,10 +62,10 @@ const KEYS = {
     /** @type {string} */ VOICE_VOLUME: 'voiceVolume',
     /** @type {string} */ INTRO_SEEN: 'intro_seen',
     /** @type {string} */ TUTORIAL_SEEN: 'tutorial_seen',
-    /** @type {string} */ STORY_COMPLETED: 'storyCompleted', // Nuevo flag
+    /** @type {string} */ STORY_COMPLETED: 'storyCompleted', // New flag
 };
 
-/** Nivel de voz válido entre `min` y 2 (valores raros guardados vuelven a 1). */
+/** Valid voice level between `min` and 2 (odd saved values fall back to 1). */
 function clampVoiceLevel(value, min) {
     const number = Number(value);
     return Number.isFinite(number) ? Math.min(2, Math.max(min, number)) : 1;
@@ -73,19 +73,19 @@ function clampVoiceLevel(value, min) {
 
 export const DataManager = {
     /**
-     * Almacena el perfil del jugador en memoria.
+     * Stores the player profile in memory.
      * @type {PlayerProfile}
      */
     profile: {
         name: 'PLAYER 1',
         species: GAME_DATA.SPECIES.HUMAN,
         planet: GAME_DATA.PLANETS.EARTH,
-        avatar: GAME_DATA.AVATARS.PLAYER_AVATAR_MICHAEL, // Usar un avatar de jugador como default
+        avatar: GAME_DATA.AVATARS.PLAYER_AVATAR_MICHAEL, // Use a player avatar as default
         bestStreak: 0,
     },
 
     /**
-     * Almacena las configuraciones del juego en memoria.
+     * Stores the game settings in memory.
      * @type {GameSettings}
      */
     settings: {
@@ -102,31 +102,31 @@ export const DataManager = {
         isPlayerRight: false,
     },
 
-    /** Foto propia (solo en este teléfono). @type {{ portrait: string, source: string, style: string, settings?: object } | null} */
+    /** Own photo (only on this phone). @type {{ portrait: string, source: string, style: string, settings?: object } | null} */
     customPhoto: null,
-    /** Último avatar del juego elegido (el que ven otros jugadores). @type {string | null} */
+    /** Last in-game avatar chosen (the one other players see). @type {string | null} */
     publicAvatar: null,
 
     /**
-     * Almacena datos de sesión del juego en memoria.
+     * Stores game session data in memory.
      * @type {SessionData}
      */
     session: {
         currentStreak: 0,
         introSeen: false,
         tutorialSeen: false,
-        storyCompleted: false, // Inicializar aquí
+        storyCompleted: false, // Initialize here
     },
 
-    // --- Carga Inicial ---
+    // --- Initial load ---
     /**
-     * Inicializa el DataManager cargando todos los datos del almacenamiento persistente.
-     * Si no existen datos, se usarán los valores por defecto.
+     * Initializes the DataManager by loading all data from persistent storage.
+     * If no data exists, default values are used.
      * @async
      * @returns {Promise<void>}
      */
     async init() {
-        // Cargar Perfil
+        // Load profile
         this.profile.name = await Storage.get(KEYS.PLAYER_NAME, 'PLAYER 1');
         this.profile.species = await Storage.get(KEYS.PLAYER_SPECIES, GAME_DATA.SPECIES.HUMAN);
         this.profile.planet = await Storage.get(KEYS.PLAYER_PLANET, GAME_DATA.PLANETS.EARTH);
@@ -136,21 +136,21 @@ export const DataManager = {
         );
         this.profile.bestStreak = await Storage.get(KEYS.BEST_STREAK, 0);
 
-        // Cargar Configuración
+        // Load settings
         this.settings.difficulty = await Storage.get(KEYS.DIFFICULTY, 'MEDIUM');
         this.settings.bgTheme = await Storage.get(KEYS.BG_THEME, 'bg_purple');
-        CONFIG.THEME.setFromPalette(this.settings.bgTheme); // Sincronizar paleta con el tema cargado
+        CONFIG.THEME.setFromPalette(this.settings.bgTheme); // Sync palette with the loaded theme
         this.settings.isMuted = await Storage.get(KEYS.IS_MUTED, false);
         this.settings.vibrate = await Storage.get(KEYS.VIBRATE, true);
         this.settings.bgDim = await Storage.get(KEYS.BG_DIM, false);
-        this.settings.isPlayerRight = await Storage.get('isPlayerRight', false); // Clave original
+        this.settings.isPlayerRight = await Storage.get('isPlayerRight', false); // Original key
 
-        // Cargar Datos de Sesión
+        // Load session data
         this.session.currentStreak = await Storage.get(KEYS.CURRENT_STREAK, 0);
         this.session.introSeen = await Storage.get(KEYS.INTRO_SEEN, false);
         this.session.tutorialSeen = await Storage.get(KEYS.TUTORIAL_SEEN, false);
-        this.session.storyCompleted = await Storage.get(KEYS.STORY_COMPLETED, false); // Cargar aquí
-        // Al final: las pruebas simulan las lecturas en orden
+        this.session.storyCompleted = await Storage.get(KEYS.STORY_COMPLETED, false); // Load here
+        // Last: the tests mock the reads in order
         this.settings.voiceChat = await Storage.get(KEYS.VOICE_CHAT, false);
         this.customPhoto = await Storage.get(KEYS.CUSTOM_PHOTO, null);
         this.settings.photoSharing = Boolean(await Storage.get(KEYS.PHOTO_SHARING, false));
@@ -161,14 +161,14 @@ export const DataManager = {
         this.settings.voiceVolume = clampVoiceLevel(await Storage.get(KEYS.VOICE_VOLUME, 1), 0);
     },
 
-    // --- SETTERS CON PERSISTENCIA ---
+    // --- SETTERS WITH PERSISTENCE ---
 
-    // Perfil
+    // Profile
     /**
-     * Establece el nombre del jugador y lo guarda persistentemente.
-     * Se limpia el nombre (mayúsculas, trim, máximo 10 caracteres).
+     * Sets the player's name and saves it persistently.
+     * The name is cleaned up (uppercase, trimmed, max 10 characters).
      * @async
-     * @param {string} name - El nuevo nombre del jugador.
+     * @param {string} name - The player's new name.
      * @returns {Promise<void>}
      */
     async setName(name) {
@@ -177,9 +177,9 @@ export const DataManager = {
         await Storage.set(KEYS.PLAYER_NAME, finalName);
     },
     /**
-     * Establece la especie del jugador y la guarda persistentemente.
+     * Sets the player's species and saves it persistently.
      * @async
-     * @param {string} species - La nueva especie del jugador.
+     * @param {string} species - The player's new species.
      * @returns {Promise<void>}
      */
     async setSpecies(species) {
@@ -187,9 +187,9 @@ export const DataManager = {
         await Storage.set(KEYS.PLAYER_SPECIES, species);
     },
     /**
-     * Establece el planeta del jugador y lo guarda persistentemente.
+     * Sets the player's planet and saves it persistently.
      * @async
-     * @param {string} planet - El nuevo planeta del jugador.
+     * @param {string} planet - The player's new planet.
      * @returns {Promise<void>}
      */
     async setPlanet(planet) {
@@ -197,26 +197,26 @@ export const DataManager = {
         await Storage.set(KEYS.PLAYER_PLANET, planet);
     },
     /**
-     * Establece el avatar del jugador y lo guarda persistentemente.
+     * Sets the player's avatar and saves it persistently.
      * @async
-     * @param {string} avatar - La clave del nuevo avatar del jugador.
+     * @param {string} avatar - The key of the player's new avatar.
      * @returns {Promise<void>}
      */
     async setAvatar(avatar) {
         this.profile.avatar = avatar;
         await Storage.set(KEYS.PLAYER_AVATAR, avatar);
-        // El último avatar DEL JUEGO elegido es el que ven los demás (la foto es privada)
+        // The last IN-GAME avatar chosen is the one others see (the photo is private)
         if (avatar !== ASSET_KEYS.IMAGES.PLAYER_CUSTOM_PHOTO) {
             this.publicAvatar = avatar;
             await Storage.set(KEYS.PUBLIC_AVATAR, avatar);
         }
     },
     /**
-     * Foto propia del jugador (solo en este teléfono).
+     * The player's own photo (only on this phone).
      * @returns {{ portrait: string, source: string, style: string, settings?: object } | null}
-     *   portrait: retrato pixel art (PNG data URL); source: recorte de la foto (JPEG pequeño,
-     *   para cambiar de estilo sin repetir la foto); style: RETRO | SNES | HD | CUSTOM;
-     *   settings: ajustes del filtro (detail, colors, saturation, contrast, dither, outline).
+     *   portrait: pixel art portrait (PNG data URL); source: crop of the photo (small JPEG,
+     *   to change style without retaking the photo); style: RETRO | SNES | HD | CUSTOM;
+     *   settings: filter settings (detail, colors, saturation, contrast, dither, outline).
      */
     getCustomPhoto() {
         return this.customPhoto?.portrait ? this.customPhoto : null;
@@ -226,32 +226,32 @@ export const DataManager = {
         this.customPhoto = photo;
         await Storage.set(KEYS.CUSTOM_PHOTO, photo);
     },
-    /** Avatar que pueden ver otros jugadores: nunca la foto propia. */
+    /** Avatar other players can see: never the player's own photo. */
     getPublicAvatar() {
         const avatar = this.profile.avatar;
         if (avatar && avatar !== ASSET_KEYS.IMAGES.PLAYER_CUSTOM_PHOTO) return avatar;
         return this.publicAvatar || GAME_DATA.AVATARS.PLAYER_AVATAR_MICHAEL;
     },
     /**
-     * Establece la mejor racha de victorias del jugador si la nueva puntuación es mayor.
+     * Sets the player's best win streak if the new score is higher.
      * @async
-     * @param {number} score - La puntuación a comparar con la mejor racha actual.
-     * @returns {Promise<boolean>} - True si se estableció un nuevo récord, false en caso contrario.
+     * @param {number} score - The score to compare with the current best streak.
+     * @returns {Promise<boolean>} - True if a new record was set, false otherwise.
      */
     async setBestStreak(score) {
         if (score > this.profile.bestStreak) {
             this.profile.bestStreak = score;
             await Storage.set(KEYS.BEST_STREAK, score);
-            return true; // Nuevo récord
+            return true; // New record
         }
         return false;
     },
 
-    // Configuración
+    // Settings
     /**
-     * Establece el nivel de dificultad y lo guarda persistentemente.
+     * Sets the difficulty level and saves it persistently.
      * @async
-     * @param {string} level - El nuevo nivel de dificultad.
+     * @param {string} level - The new difficulty level.
      * @returns {Promise<void>}
      */
     async setDifficulty(level) {
@@ -259,20 +259,20 @@ export const DataManager = {
         await Storage.set(KEYS.DIFFICULTY, level);
     },
     /**
-     * Establece el tema de fondo y lo guarda persistentemente, actualizando también el tema global de CONFIG.
+     * Sets the background theme and saves it persistently, also updating the global CONFIG theme.
      * @async
-     * @param {string} themeId - El ID del nuevo tema de fondo.
+     * @param {string} themeId - The ID of the new background theme.
      * @returns {Promise<void>}
      */
     async setBgTheme(themeId) {
         this.settings.bgTheme = themeId;
-        CONFIG.THEME.setFromPalette(themeId); // Actualización síncrona e inmediata de la paleta
+        CONFIG.THEME.setFromPalette(themeId); // Immediate, synchronous palette update
         await Storage.set(KEYS.BG_THEME, themeId);
     },
     /**
-     * Establece si el audio está silenciado y lo guarda persistentemente.
+     * Sets whether audio is muted and saves it persistently.
      * @async
-     * @param {boolean} muted - True si el audio debe estar silenciado, false en caso contrario.
+     * @param {boolean} muted - True if audio should be muted, false otherwise.
      * @returns {Promise<void>}
      */
     async setIsMuted(muted) {
@@ -280,9 +280,9 @@ export const DataManager = {
         await Storage.set(KEYS.IS_MUTED, muted);
     },
     /**
-     * Establece si la vibración está habilitada y lo guarda persistentemente.
+     * Sets whether vibration is enabled and saves it persistently.
      * @async
-     * @param {boolean} enabled - True si la vibración debe estar habilitada, false en caso contrario.
+     * @param {boolean} enabled - True if vibration should be enabled, false otherwise.
      * @returns {Promise<void>}
      */
     async setVibrate(enabled) {
@@ -290,9 +290,9 @@ export const DataManager = {
         await Storage.set(KEYS.VIBRATE, enabled);
     },
     /**
-     * Establece si el fondo está atenuado y lo guarda persistentemente.
+     * Sets whether the background is dimmed and saves it persistently.
      * @async
-     * @param {boolean} enabled - True si el fondo debe estar atenuado, false en caso contrario.
+     * @param {boolean} enabled - True if the background should be dimmed, false otherwise.
      * @returns {Promise<void>}
      */
     async setBgDim(enabled) {
@@ -300,7 +300,7 @@ export const DataManager = {
         await Storage.set(KEYS.BG_DIM, enabled);
     },
     /**
-     * Activa o desactiva los mensajes de voz del modo online y lo guarda.
+     * Turns online voice messages on or off and saves it.
      * @param {boolean} enabled
      * @returns {Promise<void>}
      */
@@ -314,16 +314,16 @@ export const DataManager = {
         this.settings.voiceVolume = clampVoiceLevel(volume, 0);
         await Storage.set(KEYS.VOICE_VOLUME, this.settings.voiceVolume);
     },
-    /** Cambia el idioma del juego y lo guarda. @param {string} code 'EN' | 'ES' */
+    /** Changes the game language and saves it. @param {string} code 'EN' | 'ES' */
     async setLanguage(code) {
         this.settings.language = applyLanguage(code);
         await Storage.set(KEYS.LANGUAGE, this.settings.language);
     },
-    /** @returns {boolean} false la primera vez (hay que preguntar el idioma) */
+    /** @returns {boolean} false on first launch (the language must be asked) */
     hasChosenLanguage() {
         return Boolean(this.settings.language);
     },
-    /** @param {boolean} enabled Compartir/ver fotos con el rival online */
+    /** @param {boolean} enabled Share/see photos with the online rival */
     async setPhotoSharing(enabled) {
         this.settings.photoSharing = Boolean(enabled);
         await Storage.set(KEYS.PHOTO_SHARING, this.settings.photoSharing);
@@ -333,9 +333,9 @@ export const DataManager = {
         await Storage.set(KEYS.VOICE_CHAT, this.settings.voiceChat);
     },
     /**
-     * Establece si el jugador está posicionado a la derecha y lo guarda persistentemente.
+     * Sets whether the player is positioned on the right and saves it persistently.
      * @async
-     * @param {boolean} isRight - True si el jugador debe estar a la derecha, false en caso contrario.
+     * @param {boolean} isRight - True if the player should be on the right, false otherwise.
      * @returns {Promise<void>}
      */
     async setIsPlayerRight(isRight) {
@@ -343,11 +343,11 @@ export const DataManager = {
         await Storage.set('isPlayerRight', isRight);
     },
 
-    // Sesión
+    // Session
     /**
-     * Establece la racha de victorias actual y la guarda persistentemente.
+     * Sets the current win streak and saves it persistently.
      * @async
-     * @param {number} streak - La nueva racha de victorias.
+     * @param {number} streak - The new win streak.
      * @returns {Promise<void>}
      */
     async setCurrentStreak(streak) {
@@ -355,9 +355,9 @@ export const DataManager = {
         await Storage.set(KEYS.CURRENT_STREAK, streak);
     },
     /**
-     * Establece si la introducción ha sido vista y lo guarda persistentemente.
+     * Sets whether the intro has been seen and saves it persistently.
      * @async
-     * @param {boolean} seen - True si la introducción ha sido vista.
+     * @param {boolean} seen - True if the intro has been seen.
      * @returns {Promise<void>}
      */
     async setIntroSeen(seen) {
@@ -365,9 +365,9 @@ export const DataManager = {
         await Storage.set(KEYS.INTRO_SEEN, seen);
     },
     /**
-     * Establece si el tutorial ha sido visto y lo guarda persistentemente.
+     * Sets whether the tutorial has been seen and saves it persistently.
      * @async
-     * @param {boolean} seen - True si el tutorial ha sido visto.
+     * @param {boolean} seen - True if the tutorial has been seen.
      * @returns {Promise<void>}
      */
     async setTutorialSeen(seen) {
@@ -375,9 +375,9 @@ export const DataManager = {
         await Storage.set(KEYS.TUTORIAL_SEEN, seen);
     },
     /**
-     * Establece si la historia ha sido completada y la guarda persistentemente.
+     * Sets whether the story has been completed and saves it persistently.
      * @async
-     * @param {boolean} completed - True si la historia ha sido completada.
+     * @param {boolean} completed - True if the story has been completed.
      * @returns {Promise<void>}
      */
     async setStoryCompleted(completed) {
@@ -385,12 +385,12 @@ export const DataManager = {
         await Storage.set(KEYS.STORY_COMPLETED, completed);
     },
 
-    // --- Lógica de Juego ---
+    // --- Game logic ---
     /**
-     * Registra una victoria en el modo de juego rápido, actualiza la racha actual
-     * y la mejor racha si se supera.
+     * Records a quick play win, updates the current streak
+     * and the best streak if it is beaten.
      * @async
-     * @returns {Promise<{streak: number, isNewRecord: boolean}>} - Objeto con la nueva racha y si es un nuevo récord.
+     * @returns {Promise<{streak: number, isNewRecord: boolean}>} - Object with the new streak and whether it is a new record.
      */
     async registerQuickPlayWin() {
         const newStreak = this.session.currentStreak + 1;
@@ -402,7 +402,7 @@ export const DataManager = {
     },
 
     /**
-     * Registra una derrota en el modo de juego rápido, reiniciando la racha actual.
+     * Records a quick play loss, resetting the current streak.
      * @async
      * @returns {Promise<void>}
      */
@@ -412,7 +412,7 @@ export const DataManager = {
     },
 
     /**
-     * Limpia todos los datos del juego del almacenamiento persistente.
+     * Clears all game data from persistent storage.
      * @async
      * @returns {Promise<void>}
      */
@@ -422,133 +422,133 @@ export const DataManager = {
 
     // --- GETTERS ---
 
-    // Perfil
+    // Profile
     /**
-     * Obtiene el nombre del jugador.
-     * @returns {string} El nombre actual del jugador.
+     * Gets the player's name.
+     * @returns {string} The player's current name.
      */
     getName() {
         return this.profile.name;
     },
     /**
-     * Obtiene la especie del jugador.
-     * @returns {string} La especie actual del jugador.
+     * Gets the player's species.
+     * @returns {string} The player's current species.
      */
     getSpecies() {
         return this.profile.species;
     },
     /**
-     * Obtiene el planeta del jugador.
-     * @returns {string} El planeta actual del jugador.
+     * Gets the player's planet.
+     * @returns {string} The player's current planet.
      */
     getPlanet() {
         return this.profile.planet;
     },
     /**
-     * Obtiene la clave del avatar del jugador.
-     * @returns {string} La clave del avatar actual del jugador.
+     * Gets the player's avatar key.
+     * @returns {string} The player's current avatar key.
      */
     getAvatar() {
         return this.profile.avatar;
     },
     /**
-     * Obtiene la mejor racha de victorias del jugador.
-     * @returns {number} La mejor racha de victorias.
+     * Gets the player's best win streak.
+     * @returns {number} The best win streak.
      */
     getBestStreak() {
         return this.profile.bestStreak;
     },
 
-    // Configuración
+    // Settings
     /**
-     * Obtiene el nivel de dificultad actual.
-     * @returns {string} El nivel de dificultad actual.
+     * Gets the current difficulty level.
+     * @returns {string} The current difficulty level.
      */
     getDifficulty() {
         return this.settings.difficulty;
     },
     /**
-     * Obtiene el ID del tema de fondo seleccionado.
-     * @returns {string} El ID del tema de fondo.
+     * Gets the selected background theme ID.
+     * @returns {string} The background theme ID.
      */
     getBgTheme() {
         return this.settings.bgTheme;
     },
     /**
-     * Comprueba si el audio está silenciado.
-     * @returns {boolean} True si el audio está silenciado, false en caso contrario.
+     * Checks whether audio is muted.
+     * @returns {boolean} True if audio is muted, false otherwise.
      */
     isMuted() {
         return this.settings.isMuted;
     },
     /**
-     * Comprueba si la vibración está habilitada.
-     * @returns {boolean} True si la vibración está habilitada, false en caso contrario.
+     * Checks whether vibration is enabled.
+     * @returns {boolean} True if vibration is enabled, false otherwise.
      */
     isVibrateEnabled() {
         return this.settings.vibrate;
     },
     /**
-     * Comprueba si el fondo está atenuado.
-     * @returns {boolean} True si el fondo está atenuado, false en caso contrario.
+     * Checks whether the background is dimmed.
+     * @returns {boolean} True if the background is dimmed, false otherwise.
      */
     isBgDim() {
         return this.settings.bgDim;
     },
-    /** @returns {boolean} true si el jugador activó los mensajes de voz online. */
+    /** @returns {boolean} true if the player turned on online voice messages. */
     isVoiceChatOn() {
         return Boolean(this.settings.voiceChat);
     },
-    /** @returns {boolean} true si el jugador acepta compartir/ver fotos online. */
+    /** @returns {boolean} true if the player agrees to share/see photos online. */
     isPhotoSharingOn() {
         return Boolean(this.settings.photoSharing);
     },
-    /** Retrato pixel art que se puede enseñar al rival (solo si lo usa como avatar). */
+    /** Pixel art portrait that can be shown to the rival (only if used as avatar). */
     getShareablePortrait() {
         if (this.profile.avatar !== ASSET_KEYS.IMAGES.PLAYER_CUSTOM_PHOTO) return null;
         return this.getCustomPhoto()?.portrait || null;
     },
-    /** @returns {number} Ganancia del micrófono (1 = normal). */
+    /** @returns {number} Microphone gain (1 = normal). */
     getMicGain() {
         return this.settings.micGain ?? 1;
     },
-    /** @returns {number} Volumen de la voz del rival (1 = normal). */
+    /** @returns {number} Rival voice volume (1 = normal). */
     getVoiceVolume() {
         return this.settings.voiceVolume ?? 1;
     },
     /**
-     * Comprueba si el jugador está posicionado a la derecha.
-     * @returns {boolean} True si el jugador está a la derecha, false en caso contrario.
+     * Checks whether the player is positioned on the right.
+     * @returns {boolean} True if the player is on the right, false otherwise.
      */
     isPlayerRight() {
         return this.settings.isPlayerRight;
     },
 
-    // Sesión
+    // Session
     /**
-     * Obtiene la racha de victorias actual.
-     * @returns {number} La racha de victorias actual.
+     * Gets the current win streak.
+     * @returns {number} The current win streak.
      */
     getCurrentStreak() {
         return this.session.currentStreak;
     },
     /**
-     * Comprueba si la introducción ha sido vista.
-     * @returns {boolean} True si la introducción ha sido vista, false en caso contrario.
+     * Checks whether the intro has been seen.
+     * @returns {boolean} True if the intro has been seen, false otherwise.
      */
     hasSeenIntro() {
         return this.session.introSeen;
     },
     /**
-     * Comprueba si el tutorial ha sido visto.
-     * @returns {boolean} True si el tutorial ha sido visto, false en caso contrario.
+     * Checks whether the tutorial has been seen.
+     * @returns {boolean} True if the tutorial has been seen, false otherwise.
      */
     hasSeenTutorial() {
         return this.session.tutorialSeen;
     },
     /**
-     * Comprueba si la historia ha sido completada.
-     * @returns {boolean} True si la historia ha sido completada, false en caso contrario.
+     * Checks whether the story has been completed.
+     * @returns {boolean} True if the story has been completed, false otherwise.
      */
     hasCompletedStory() {
         return this.session.storyCompleted;

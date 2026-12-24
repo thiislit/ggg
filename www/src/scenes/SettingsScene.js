@@ -18,23 +18,23 @@ export class SettingsScene extends Phaser.Scene {
     async create() {
         const { width, height } = this.scale;
 
-        // Sincronizar CONFIG.THEME con el tema guardado antes de instanciar UI
+        // Sync CONFIG.THEME with the saved theme before creating the UI
         const currentBgId = DataManager.getBgTheme();
         CONFIG.THEME.setFromPalette(currentBgId);
 
         const colors = CONFIG.THEME;
 
-        // 1. Fondo bloqueador
+        // 1. Blocking background
         this.bg = this.add
             .rectangle(0, 0, width, height, colors.BG, 0.95)
             .setOrigin(0)
             .setDepth(-100)
             .setInteractive();
-        this.space = createSpaceParallax(this, currentBgId); // el espacio deslizándose, debajo de todo
+        this.space = createSpaceParallax(this, currentBgId); // space sliding by, below everything
         this.bg.on('pointerdown', (pointer, localX, localY, event) => event.stopPropagation());
         this.bg.on('pointerup', (pointer, localX, localY, event) => event.stopPropagation());
 
-        // 2. Título
+        // 2. Title
         this.title = this.add
             .text(width / 2, height * 0.1, t('OPTIONS'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -43,11 +43,11 @@ export class SettingsScene extends Phaser.Scene {
             })
             .setOrigin(0.5);
 
-        // --- SLIDERS DE VOLUMEN ---
+        // --- VOLUME SLIDERS ---
         const sliderX = width / 2;
         const trackW = 240;
 
-        // Música
+        // Music
         this.musicLabel = this.add
             .text(sliderX, height * 0.2, t('MUSIC_VOLUME'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -87,9 +87,9 @@ export class SettingsScene extends Phaser.Scene {
             }
         );
 
-        // --- FILAS DE CONFIGURACIÓN ---
+        // --- SETTINGS ROWS ---
         const startY = height * 0.45;
-        const rowStep = height * 0.064; // 7 filas: sonido, vibración, fondo, tema, dificultad, online, idioma
+        const rowStep = height * 0.064; // 7 rows: sound, vibration, background, theme, difficulty, online, language
         const labelX = -140;
         const valueX = 60;
 
@@ -109,7 +109,7 @@ export class SettingsScene extends Phaser.Scene {
             })
             .setOrigin(0, 0.5);
 
-        // 5. Vibración
+        // 5. Vibration
         this.vibrateSwitch = new Switch(
             this,
             width / 2,
@@ -284,7 +284,7 @@ export class SettingsScene extends Phaser.Scene {
         });
         diffRow.add([this.diffLabel, dL, this.diffValue, dR]);
 
-        // 8b. ONLINE: abre el panel de voz (encendido, micrófono, prueba, volumen) y fotos
+        // 8b. ONLINE: opens the voice panel (on/off, microphone, test, volume) and photos
         const voiceY = startY + rowStep * 5;
         this.voiceLabel = this.add
             .text(width / 2 - 140, voiceY, t('ONLINE'), {
@@ -293,7 +293,7 @@ export class SettingsScene extends Phaser.Scene {
                 color: colors.PRIMARY_STR,
             })
             .setOrigin(0, 0.5);
-        // Botón 16 bits (como todos los del juego) para que se vea que abre un panel
+        // 16-bit button (like all the game's buttons) so it's clear it opens a panel
         const VOICE_BTN = { w: 150, h: 46 };
         const voiceBtn = this.add.container(width / 2 + 110, voiceY);
         const voiceFrame = addPixelFrame(
@@ -321,12 +321,12 @@ export class SettingsScene extends Phaser.Scene {
         voiceBtn
             .setSize(VOICE_BTN.w + 40, VOICE_BTN.h + 16)
             .setInteractive({ useHandCursor: true });
-        // La flecha "late" hacia la derecha: invita a tocar
+        // The arrow "pulses" to the right: invites a tap
         this.tweens.add({ targets: voiceArrow, x: '+=8', duration: 450, yoyo: true, repeat: -1 });
 
         const showVoice = () => {
             if (!this.voiceValue?.active) return;
-            // Abre el panel ONLINE: voz (micrófono, volumen) y fotos
+            // Opens the ONLINE panel: voice (microphone, volume) and photos
             const color = CONFIG.THEME.PRIMARY;
             this.voiceValue.setText(t('SETUP')).setColor(labelStyleFor(color).fill);
             voiceFrame?.setTint(color);
@@ -353,7 +353,7 @@ export class SettingsScene extends Phaser.Scene {
         voiceBtn.on('pointerdown', openVoice);
         this.voiceLabel.setInteractive({ useHandCursor: true }).on('pointerdown', openVoice);
 
-        // 8c. Idioma: ‹ ENGLISH ›. Al cambiar, OPTIONS se redibuja ya en el idioma nuevo
+        // 8c. Language: ‹ ENGLISH ›. When changed, OPTIONS is redrawn in the new language
         const langRow = this.add.container(width / 2, startY + rowStep * 6);
         let langIdx = Math.max(
             0,
@@ -395,7 +395,7 @@ export class SettingsScene extends Phaser.Scene {
         this.langLabel = langLabel;
         langRow.add([langLabel, lL, langValue, lR]);
 
-        // 9. Botón BACK
+        // 9. BACK button
         this.closeBtn = this.add
             .text(width / 2, height * 0.91, t('BACK'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -479,7 +479,7 @@ export class SettingsScene extends Phaser.Scene {
         if (this.voiceLabel) this.voiceLabel.setFill(c.PRIMARY_STR);
         if (this.langLabel) this.langLabel.setFill(c.PRIMARY_STR);
 
-        // Llamar a refreshColors en los nuevos componentes
+        // Call refreshColors on the new components
         this.musicSlider.refreshColors();
         this.sfxSlider.refreshColors();
         this.muteSwitch.refreshColors();

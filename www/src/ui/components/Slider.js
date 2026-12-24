@@ -3,13 +3,13 @@ import { PIXEL_SKIN, addPixelFrame, addPixelImage, paintPiece } from './PixelFra
 
 export class Slider extends Phaser.GameObjects.Container {
     /**
-     * Componente de slider horizontal.
-     * @param {Phaser.Scene} scene La escena a la que pertenece este slider.
-     * @param {number} x La posición X del slider.
-     * @param {number} y La posición Y del slider.
-     * @param {number} width El ancho del track del slider.
-     * @param {number} initialValue El valor inicial del slider (entre 0 y 1).
-     * @param {function(number):void} onChangeCallback La función a llamar cuando el valor del slider cambia.
+     * Horizontal slider component.
+     * @param {Phaser.Scene} scene The scene this slider belongs to.
+     * @param {number} x The slider's X position.
+     * @param {number} y The slider's Y position.
+     * @param {number} width The width of the slider track.
+     * @param {number} initialValue The slider's initial value (between 0 and 1).
+     * @param {function(number):void} onChangeCallback The function to call when the slider value changes.
      */
     constructor(scene, x, y, width, initialValue, onChangeCallback) {
         super(scene, x, y);
@@ -46,7 +46,7 @@ export class Slider extends Phaser.GameObjects.Container {
     }
 
     setupHandle() {
-        // 16 bits: botón redondo de 24 px (zona táctil más grande); sin WebGL, círculo plano
+        // 16-bit: 24 px round button (bigger touch area); without WebGL, flat circle
         const pixelHandle = addPixelImage(
             this.scene,
             PIXEL_SKIN.ROUND,
@@ -88,7 +88,7 @@ export class Slider extends Phaser.GameObjects.Container {
         this.handle.x = minX + this.value * this.sliderWidth;
     }
 
-    // Método para refrescar los colores si el tema cambia
+    // Method to refresh the colors if the theme changes
     refreshColors() {
         this.colors = CONFIG.THEME;
         paintPiece(this.handle, this.colors.PRIMARY);

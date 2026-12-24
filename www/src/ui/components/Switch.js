@@ -6,12 +6,12 @@ import { t } from '../../managers/I18n.js';
 
 export class Switch extends Phaser.GameObjects.Container {
     /**
-     * Componente de interruptor ON/OFF.
-     * @param {Phaser.Scene} scene La escena a la que pertenece este interruptor.
-     * @param {number} x La posición X del interruptor.
-     * @param {number} y La posición Y del interruptor.
-     * @param {boolean} initialState El estado inicial del interruptor (true para ON, false para OFF).
-     * @param {function(boolean):void} onChangeCallback La función a llamar cuando el estado del interruptor cambia.
+     * ON/OFF switch component.
+     * @param {Phaser.Scene} scene The scene this switch belongs to.
+     * @param {number} x The switch's X position.
+     * @param {number} y The switch's Y position.
+     * @param {boolean} initialState The switch's initial state (true for ON, false for OFF).
+     * @param {function(boolean):void} onChangeCallback The function to call when the switch state changes.
      */
     constructor(scene, x, y, initialState, onChangeCallback) {
         super(scene, x, y);
@@ -28,13 +28,13 @@ export class Switch extends Phaser.GameObjects.Container {
         this.setupHandle();
         this.setupInput();
 
-        this.drawSwitch(this.currentState); // Dibujar el estado inicial
+        this.drawSwitch(this.currentState); // Draw the initial state
 
         this.scene.add.existing(this);
     }
 
     setupGraphics() {
-        // 16 bits: ON = botón encendido del color del tema, OFF = ventana gris
+        // 16-bit: ON = lit button in the theme color, OFF = gray window
         const cx = this.valueX + 40;
         this.frameOn = addPixelFrame(this.scene, PIXEL_SKIN.BUTTON, cx, 0, 88, 34, 0xffffff, 2);
         this.frameOff = this.frameOn
@@ -47,7 +47,7 @@ export class Switch extends Phaser.GameObjects.Container {
     setupText() {
         this.offText = this.scene.add
             .text(this.valueX + 65, 0, t('OFF'), {
-                // visible cuando la manija está a la izquierda (apagado)
+                // visible when the handle is on the left (off)
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '10px',
                 color: this.colors.ACCENT_STR,
@@ -55,7 +55,7 @@ export class Switch extends Phaser.GameObjects.Container {
             .setOrigin(0.5);
         this.onText = this.scene.add
             .text(this.valueX + 15, 0, t('ON'), {
-                // visible cuando la manija está a la derecha (encendido)
+                // visible when the handle is on the right (on)
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: '10px',
                 color: this.colors.ACCENT_STR,
@@ -133,7 +133,7 @@ export class Switch extends Phaser.GameObjects.Container {
         });
     }
 
-    // Método para refrescar los colores si el tema cambia
+    // Method to refresh the colors if the theme changes
     refreshColors() {
         this.colors = CONFIG.THEME;
         this.drawSwitch(this.currentState);

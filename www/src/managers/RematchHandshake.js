@@ -1,13 +1,13 @@
 /**
- * Acuerdo de revancha entre los dos jugadores de una sala online (pantalla GAME OVER).
+ * Rematch agreement between the two players of an online room (GAME OVER screen).
  *
- * Cada lado que quiere revancha envía 'rematch' { reply }. La revancha empieza cuando
- * ambos la quieren. Como los mensajes pueden perderse:
- *   - Mientras esperamos, reenviamos cada RESEND_MS.
- *   - Si nos llega la petición del rival y nosotros también queremos, le respondemos
- *     (reply: true, que nunca genera otra respuesta) para que sepa que aceptamos.
- *   - Tras empezar seguimos respondiendo un rato (LINGER_MS): si nuestra última
- *     respuesta se perdió, el rival la recupera con sus reintentos.
+ * Each side that wants a rematch sends 'rematch' { reply }. The rematch starts when
+ * both want it. Since messages can be lost:
+ *   - While waiting, we resend every RESEND_MS.
+ *   - If the rival's request arrives and we want it too, we reply
+ *     (reply: true, which never triggers another reply) so they know we accept.
+ *   - After starting we keep replying for a while (LINGER_MS): if our last
+ *     reply was lost, the rival recovers it with their retries.
  */
 export const RESEND_MS = 2000;
 export const LINGER_MS = 10000;
@@ -60,7 +60,7 @@ export class RematchHandshake {
         ];
     }
 
-    /** El jugador pulsó REMATCH. */
+    /** The player pressed REMATCH. */
     request() {
         if (this.meWants || this.destroyed) return;
         this.meWants = true;
@@ -73,11 +73,11 @@ export class RematchHandshake {
 
     onRematch(data) {
         if (this.destroyed) return;
-        // El rival sigue pidiendo: o no le llegó nuestra aceptación o aún no aceptamos
+        // The rival keeps asking: either our acceptance did not reach them or we haven't accepted yet
         if (this.meWants && !data?.reply) this.channel.send('rematch', { reply: true });
         if (this.rivalWants) return;
         this.rivalWants = true;
-        // Si nosotros ya aceptamos, la revancha empieza ya: no hace falta avisar
+        // If we already accepted, the rematch starts now: no need to notify
         if (!this.meWants) this.callbacks.onRivalWants();
         this.maybeStart();
     }
@@ -87,7 +87,7 @@ export class RematchHandshake {
         this.started = true;
         this.stopPulse();
         this.callbacks.onStart();
-        // Seguir respondiendo un rato por si nuestra última respuesta se perdió
+        // Keep replying for a while in case our last reply was lost
         this.timers.setTimeoutFn(() => this.destroy(), LINGER_MS);
     }
 

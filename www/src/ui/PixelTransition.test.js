@@ -62,7 +62,7 @@ describe('PixelTransition', () => {
             }
         }
         expect(installPixelTransitions(Camera)).toBe(true);
-        expect(installPixelTransitions(Camera)).toBe(false); // solo una vez
+        expect(installPixelTransitions(Camera)).toBe(false); // only once
 
         const camera = Object.assign(new Camera(), fakeCamera());
         camera.fadeIn(500, 0, 0, 0);

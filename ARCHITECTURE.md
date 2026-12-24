@@ -1,158 +1,163 @@
-# Arquitectura de RPS Retro
+# RPS Retro Architecture
 
-## Propósito
+## Purpose
 
-RPS Retro es un juego de piedra, papel o tijera creado con Phaser y empaquetado para Android e iOS con Capacitor. La fuente de verdad de la experiencia es la aplicación web en `www/`; las carpetas `android/` e `ios/` son proyectos nativos generados y sincronizados desde esa aplicación.
+RPS Retro is a rock, paper, scissors game built with Phaser and packaged for Android and iOS with Capacitor. The source of truth for the experience is the web app in `www/`; the `android/` and `ios/` folders are native projects generated and synced from that app.
 
-## Mapa del código
+## Code map
 
 ```text
 www/
-├── index.html              Punto de entrada web y carga de Phaser
-├── src/main.js             Configuración y registro de escenas
-├── src/scenes/             Pantallas y flujo de juego
-├── src/managers/           Lógica reutilizable: combate, datos, audio, guardado y móvil
-├── src/ui/                 Componentes visuales e interacción de combate
-├── src/data/               Contenido configurable: oponentes, idioma, diseño y recursos
-├── src/constants/          Valores globales y claves de recursos
-├── css/                    Estilos de la página contenedora
-└── assets/                 Audio, imágenes, iconos y librerías locales
+├── index.html              Web entry point and Phaser loading
+├── src/main.js             Configuration and scene registration
+├── src/scenes/             Screens and game flow
+├── src/managers/           Reusable logic: combat, data, audio, saving and mobile
+├── src/ui/                 Visual components and combat interaction
+├── src/data/               Configurable content: opponents, languages, layout and assets
+├── src/constants/          Global values and asset keys
+├── css/                    Styles of the host page
+└── assets/                 Audio, images, icons and local libraries
 
-android/ y ios/             Contenedores nativos de Capacitor
-assets/ y source_design/    Iconos, splash y fuentes de diseño originales
-__mocks__/                  Sustitutos para pruebas que no cargan Phaser real
+android/ and ios/           Capacitor native containers
+assets/ and source_design/  Original icons, splash and design sources
+__mocks__/                  Test stand-ins that don't load the real Phaser
 ```
 
-## Estilo visual (colores y textos)
+## Language conventions
 
-- Colores fijos con nombre en `CONFIG.PALETTE` (`data/config.js`): `GOLD`, `CONFIRM`, `WIN_STR`, `LOSE_STR`, `DANGER_STR`, `MUTED_STR`, `SUBTLE_STR`, `DIM_STR`, `OFF`, `OFF_DARK`, `REC`, colores de dificultad. Los del tema (verde/morado/azul) siguen en `CONFIG.THEME`. **No escribir colores a mano** (salvo blanco/negro).
-- Fuente: siempre `CONFIG.FONTS.MAIN`. Para textos nuevos, `pixelText(scene, x, y, texto, { size: 'BODY' })` (`ui/components/PixelText.js`, tamaños TITLE · HEADING · BODY · LABEL · SMALL · TINY).
-- Atajos de desarrollo del menú (teclas 1/2/3 = niveles de campaña, E = epílogo): solo con `?dev` en la dirección.
+- Code, comments, JSDoc, test names, log messages and docs are written in **English**.
+- Player-facing text is never hard-coded: it goes through `t('KEY')` (see [Languages](#languages-english--spanish)). Spanish lives only in `data/i18n/es.js`.
 
-## Reglas de trabajo
+## Visual style (colors and text)
 
-1. No se debe acceder a una ruta de recurso directamente desde una escena cuando exista una clave en `AssetManifest.js` o `AssetKeys.js`.
-2. La lógica de reglas de juego debe vivir en `managers/`; las escenas deben concentrarse en flujo, animación e interacción.
-3. Los cambios web se validan primero con `npm run verify`.
-4. Después de modificar recursos o complementos de Capacitor se ejecuta `npm run sync` antes de probar Android o iOS.
-5. `android/` e `ios/` no se editan manualmente salvo configuraciones nativas que estén documentadas; cualquier cambio nativo debe probarse en un dispositivo o emulador.
+- Fixed named colors in `CONFIG.PALETTE` (`data/config.js`): `GOLD`, `CONFIRM`, `WIN_STR`, `LOSE_STR`, `DANGER_STR`, `MUTED_STR`, `SUBTLE_STR`, `DIM_STR`, `OFF`, `OFF_DARK`, `REC`, difficulty colors. Theme colors (green/purple/blue) stay in `CONFIG.THEME`. **Don't hard-code colors** (except white/black).
+- Font: always `CONFIG.FONTS.MAIN`. For new text, `pixelText(scene, x, y, text, { size: 'BODY' })` (`ui/components/PixelText.js`, sizes TITLE · HEADING · BODY · LABEL · SMALL · TINY).
+- Menu development shortcuts (keys 1/2/3 = campaign levels, E = epilogue): only with `?dev` in the URL.
 
-## Pantalla completa
+## Working rules
 
-- **Alto adaptable**: el ancho del juego es siempre 720 y el alto se calcula con la proporción real de la pantalla (`managers/ScreenFit.js`, entre 1280 y 1700). Las escenas deben posicionar con `this.scale.height`, nunca con 1280 fijo.
-- **Borde a borde**: `viewport-fit=cover` (index.html) + plugin `SystemBars` de Capacitor (`hidden: true`, modo inmersivo) + tema Android con `windowLayoutInDisplayCutoutMode=shortEdges`.
-- **Zona de la cámara**: SplashScene guarda `safeTop`/`safeBottom` (unidades del juego) en el registry. Para textos o botones cerca de los bordes usar `belowSafeTop(scene, y)` y `aboveSafeBottom(scene, y)`.
-- En Android con WebView < 140 Capacitor aparta la app de la zona de la cámara (queda una franja); con WebView actual (teléfonos al día) ocupa toda la pantalla.
+1. Don't access an asset path directly from a scene when a key exists in `AssetManifest.js` or `AssetKeys.js`.
+2. Game rule logic must live in `managers/`; scenes should focus on flow, animation and interaction.
+3. Web changes are validated first with `npm run verify`.
+4. After changing assets or Capacitor plugins, run `npm run sync` before testing Android or iOS.
+5. `android/` and `ios/` are not edited by hand except for documented native settings; any native change must be tested on a device or emulator.
 
-## Interfaz 16 bits
+## Full screen
 
-- Botones y ventanas usan plantillas de 16×16 en gris (`www/assets/ui/`, generadas con `tools/generate-ui-skins.js`) estiradas en 9 partes (*nine-slice*, esquinas de 4 px) y pintadas con el color del tema.
-- Todo pasa por `ui/components/PixelFrame.js` (`addPixelFrame`). El *nine-slice* de Phaser solo existe con WebGL: si no hay, devuelve `null` y cada sitio dibuja su diseño plano anterior.
-- Convertidos: `RetroButton` (todos los botones), diálogos de combate, ventana de la historia, récord del menú, campo de nombre, código y teclado de la sala online, marcador de serie, marco de la pantalla de combate, marcos de avatar, botón PLAY/NEXT, botones de piedra/papel/tijera, selectores con flechas, interruptores y deslizadores de OPTIONS.
-- El marco de pantalla (`ui_border`, 80×80) tiene esquinas redondeadas que siguen la curva de las pantallas modernas: radio ≈ 55 px reales, suficiente para iPhone Pro; en pantallas con esquinas menores solo se ve más redondo (esquinas fijas de 38 px, `BORDER_SLICE`).
-- Los círculos (`ui_round`, `ui_ring`, 24×24) no se estiran: se agrandan un número entero de veces (`addPixelImage`).
-- Barra de tiempo del combate: 10 bloques por lado que se apagan (`PixelTimeBar` en `CombatTimer.js`); paneles de emojis online con aros (`ui_ring`, centro transparente).
-- Transiciones: `ui/PixelTransition.js` engancha un pixelado por escalones a `camera.fadeIn/fadeOut` (instalado en `main.js`), así ninguna escena tiene que cambiar.
-- Choque de manos al revelar la ronda: `ui/components/ClashEffect.js` (embestida → chispas pixeladas + micropausa → el perdedor sale despedido en rojo). El destello, la sacudida y la rotura de corazones (`HeartBar.shatter`) ocurren en el impacto.
-- Racha de rondas ganadas seguidas (por sesión, sigue entre revanchas y niveles; se reinicia en el menú): `managers/RoundStreak.js` + insignia `ui/components/StreakBadge.js` (x2 color del tema, x3 dorada "¡EN LLAMAS!", x5 "¡IMPARABLE!" con zoom; al perder una racha de 2+ se ve "RACHA ROTA" cayendo).
-- Menú principal: logo hecho con la fuente pixel (`ui/components/MenuLogo.js`: cae con rebote, brillo con máscara, manos que chocan), HISTORIA destacado, ONLINE y RÁPIDO lado a lado, OPCIONES en el engranaje de abajo a la izquierda; los botones entran escalonados y parpadean al tocarlos (`addMenuButton`). Las pruebas e2e tocan los botones por su posición real (`menuButtons`).
-- Fondo de todo el juego, "ventana de nave": `ui/components/SpaceParallax.js`. 4 capas pixel art dibujadas en código (nebulosas, estrellas, planetas, asteroides y polvo) en texturas de 512×512 que se repiten en horizontal sin costura (`TileSprite` ×4) y se deslizan a la izquierda a distinta velocidad, meciéndose un poco. La distancia del viaje (`voyage`) es compartida: `BackgroundScene` y las pantallas con fondo opaco propio (perfil, opciones, estadísticas, foto, voz) crean su copia y no saltan al cambiar de pantalla. El tema de opciones tiñe la nebulosa (`setTheme`); los niveles de campaña muestran su galaxia/estrella/agujero negro entre planetas y asteroides. Para usar imágenes hechas fuera (IA, etc.), basta con cargar texturas con las mismas claves (`px_nebula`, `px_far_stars`, `px_planets`, `px_asteroids`). Estrellas fugaces: `ui/components/StarField.js`.
-- Iconos de la interfaz en pixel art: `ui/components/PixelIcons.js` (engranaje, altavoz on/off, micro, trofeo, candado, cámara, cambiar de lado, mano del tutorial). Cuadrículas de 16×16 dibujadas en código con una paleta común, en lugar de emojis (que cada sistema dibuja distinto). `addIcon` para una imagen, `addIconButton` para un botón tocable (zona de 72 px) con `setIcon` para cambiar el dibujo. Los emojis de reacciones online y las manos de piedra, papel o tijera siguen siendo emojis.
-- Cohete de fondo (en todas las pantallas, desde `BackgroundScene`): `ui/components/Rocket.js`, pixel art dibujado en código (15×26, fuego de 3 fotogramas). Cada 25–45 s, despegue (encendido, falso arranque, humo, trayectoria y velocidad al azar) o viaje en curva hacia un planeta lejano. Sonidos generados con Web Audio en `managers/RocketSound.js` (sin archivos; respetan silencio y volumen de efectos). `?rocket` en la dirección lanza uno cada 9 s para probar.
-- Nave alienígena de fondo (también desde `BackgroundScene`): `ui/components/Ufo.js`, platillo pixel art (23×12, luces de 3 fotogramas). Cada 30–55 s, paseo (se para a mirar, escapa o salta al hiperespacio) o abducción (rayo tractor que sube estrellas). Sonidos en `managers/UfoSound.js` (Web Audio). `?ufo` lanza una cada 10 s.
-- Texto mínimo legible: 10–12 px (en un teléfono el juego se ve a ~55 % de su tamaño).
+- **Adaptive height**: the game width is always 720 and the height is computed from the screen's real aspect ratio (`managers/ScreenFit.js`, between 1280 and 1700). Scenes must position things with `this.scale.height`, never a fixed 1280.
+- **Edge to edge**: `viewport-fit=cover` (index.html) + Capacitor's `SystemBars` plugin (`hidden: true`, immersive mode) + an Android theme with `windowLayoutInDisplayCutoutMode=shortEdges`.
+- **Camera area**: SplashScene stores `safeTop`/`safeBottom` (game units) in the registry. For text or buttons near the edges use `belowSafeTop(scene, y)` and `aboveSafeBottom(scene, y)`.
+- On Android with WebView < 140 Capacitor moves the app away from the camera area (a bar remains); with a current WebView (up-to-date phones) it fills the whole screen.
 
-## Foto de perfil (pixel art)
+## 16-bit interface
 
-- En PLAYER PROFILE, al final de los avatares: **📷 ADD PHOTO** → escena `PhotoScene` (CAMERA / GALLERY, estilo rápido RETRO · SNES · HD, **ADJUST FILTER** con DETAIL, COLORS, SATURATION, CONTRAST, DITHERING y DARK OUTLINE → estilo CUSTOM, USE THIS PHOTO, DELETE PHOTO). Los ajustes se guardan con la foto (`settings`).
-- `managers/PhotoPicker.js`: en la app usa `@capacitor/camera` (`takePhoto` con cámara frontal / `chooseFromGallery`); en la web, `<input type="file">`.
-- `managers/PixelPortrait.js`: el filtro (recorte cuadrado → N×N promediado → saturación/contraste → paleta k-means → tramado Bayer → contorno → fondo de cuadrícula). Funciones puras con tests.
-- `managers/CustomAvatar.js`: textura `player_custom_photo` creada al arrancar (SplashScene) desde `DataManager.getCustomPhoto()` (retrato PNG ~8 KB + recorte JPEG 256 px ~30 KB, para cambiar de estilo sin repetir la foto).
-- **Privacidad:** la foto solo se guarda en el teléfono. En el perfil de la sala se envía `DataManager.getPublicAvatar()` (el último avatar del juego elegido), nunca la foto.
-- **PHOTO SHARING** (`managers/PhotoShare.js`, con tests): intercambio **mutuo** del retrato pixel art en partidas online. Se activa en YOUR PHOTO (SHARE ONLINE) o en OPTIONS → ONLINE ⚙ (apagado por defecto). Solo se envía el retrato (~13 KB, nunca la foto original) y solo si es tu avatar; al recibir se valida (PNG ≤ 60 KB). La foto del rival es una textura temporal (`rival_photo`) que se borra al acabar la partida; 🙈/👁️ en la esquina superior izquierda del avatar del rival la oculta o la vuelve a mostrar (la foto se conserva mientras está oculta). Mensajes: `photo-status` { enabled, reply } y `photo` { data }.
-- Permisos iOS: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`. Android no necesita permisos (Photo Picker y cámara del sistema).
+- Buttons and windows use gray 16×16 templates (`www/assets/ui/`, generated with `tools/generate-ui-skins.js`) stretched in 9 parts (*nine-slice*, 4 px corners) and painted with the theme color.
+- Everything goes through `ui/components/PixelFrame.js` (`addPixelFrame`). Phaser's *nine-slice* only exists with WebGL: without it, it returns `null` and each place draws its previous flat design.
+- Converted: `RetroButton` (all buttons), combat dialogues, story window, menu record, name field, online room code and keypad, series score, combat screen frame, avatar frames, PLAY/NEXT button, rock/paper/scissors buttons, arrow selectors, OPTIONS switches and sliders.
+- The screen frame (`ui_border`, 80×80) has rounded corners that follow the curve of modern screens: radius ≈ 55 real px, enough for iPhone Pro; on screens with smaller corners it just looks rounder (fixed 38 px corners, `BORDER_SLICE`).
+- Circles (`ui_round`, `ui_ring`, 24×24) are not stretched: they are scaled up by a whole number (`addPixelImage`).
+- Combat time bar: 10 blocks per side that switch off (`PixelTimeBar` in `CombatTimer.js`); online emoji panels with rings (`ui_ring`, transparent center).
+- Transitions: `ui/PixelTransition.js` hooks a stepped pixelation into `camera.fadeIn/fadeOut` (installed in `main.js`), so no scene has to change.
+- Hand clash when the round is revealed: `ui/components/ClashEffect.js` (charge → pixel sparks + micro-pause → the loser is knocked away in red). The flash, the shake and the hearts breaking (`HeartBar.shatter`) happen on impact.
+- Streak of rounds won in a row (per session, kept across rematches and levels; resets in the menu): `managers/RoundStreak.js` + badge `ui/components/StreakBadge.js` (x2 theme color, x3 golden "ON FIRE!", x5 "UNSTOPPABLE!" with zoom; losing a 2+ streak shows "STREAK LOST" falling).
+- Main menu: logo made with the pixel font (`ui/components/MenuLogo.js`: drops with a bounce, masked shine, clashing hands), STORY highlighted, ONLINE and QUICK side by side, OPTIONS on the bottom-left gear; buttons enter staggered and flash when tapped (`addMenuButton`). The e2e tests tap the buttons at their real position (`menuButtons`).
+- Background of the whole game, "spaceship window": `ui/components/SpaceParallax.js`. 4 pixel art layers drawn in code (nebulas, stars, planets, asteroids and dust) on 512×512 textures that repeat horizontally without seams (`TileSprite` ×4) and slide left at different speeds, swaying a little. The voyage distance (`voyage`) is shared: `BackgroundScene` and the screens with their own opaque background (profile, options, stats, photo, voice) create their own copy and don't jump when switching screens. The options theme tints the nebula (`setTheme`); campaign levels show their galaxy/star/black hole between the planets and asteroids. To use images made elsewhere (AI, etc.), just load textures with the same keys (`px_nebula`, `px_far_stars`, `px_planets`, `px_asteroids`). Shooting stars: `ui/components/StarField.js`.
+- Pixel art UI icons: `ui/components/PixelIcons.js` (gear, speaker on/off, mic, trophy, lock, camera, switch sides, tutorial hand). 16×16 grids drawn in code with a shared palette, instead of emojis (which each system draws differently). `addIcon` for an image, `addIconButton` for a tappable button (72 px area) with `setIcon` to change the drawing. The online reaction emojis and the rock, paper, scissors hands are still emojis.
+- Background rocket (on every screen, from `BackgroundScene`): `ui/components/Rocket.js`, pixel art drawn in code (15×26, 3-frame fire). Every 25–45 s, a takeoff (ignition, false start, smoke, random path and speed) or a curved voyage to a distant planet. Sounds generated with Web Audio in `managers/RocketSound.js` (no files; they respect mute and the effects volume). `?rocket` in the URL launches one every 9 s for testing.
+- Background alien ship (also from `BackgroundScene`): `ui/components/Ufo.js`, pixel art saucer (23×12, 3-frame lights). Every 30–55 s, a cruise (stops to look around, escapes or jumps to hyperspace) or an abduction (tractor beam that lifts stars). Sounds in `managers/UfoSound.js` (Web Audio). `?ufo` launches one every 10 s.
+- Minimum readable text: 10–12 px (on a phone the game shows at ~55 % of its size).
 
-## Idiomas (inglés / español)
+## Profile photo (pixel art)
 
-- Todos los textos pasan por `t('CLAVE')` (`managers/I18n.js`). Diccionarios: `data/i18n/en.js` (base) y `data/i18n/es.js`. Un test exige que ambos tengan **las mismas claves** y los mismos `{PARÁMETROS}`.
-- Valores internos (especie, planeta, dificultad) se guardan en inglés y se traducen solo al mostrarlos (`tValue('SPECIES', 'HUMAN')`).
-- La primera vez se elige idioma (`scenes/LanguageScene.js`, el del teléfono aparece primero); después se cambia en OPTIONS → LANGUAGE. Se guarda en `DataManager` (`language`).
-- La fuente pixel dibuja mal Á É Í Ó Ú: al mostrar se escriben sin tilde (`forPixelFont`); Ñ, ¡ ¿ y minúsculas con tilde se mantienen.
-- Textos largos se encogen solos para caber (`fitText` en botones y récord).
-- **Añadir un texto nuevo:** crear la clave en `en.js` y en `es.js` y usar `t('CLAVE')`. **Añadir un idioma:** copiar `en.js`, traducirlo y registrarlo en `I18n.js` (`DICTIONARIES` y `LANGUAGES`).
+- In PLAYER PROFILE, after the avatars: **📷 ADD PHOTO** → `PhotoScene` (CAMERA / GALLERY, quick style RETRO · SNES · HD, **ADJUST FILTER** with DETAIL, COLORS, SATURATION, CONTRAST, DITHERING and DARK OUTLINE → CUSTOM style, USE THIS PHOTO, DELETE PHOTO). The settings are saved with the photo (`settings`).
+- `managers/PhotoPicker.js`: in the app it uses `@capacitor/camera` (`takePhoto` with the front camera / `chooseFromGallery`); on the web, `<input type="file">`.
+- `managers/PixelPortrait.js`: the filter (square crop → averaged N×N → saturation/contrast → k-means palette → Bayer dithering → outline → grid background). Pure functions with tests.
+- `managers/CustomAvatar.js`: texture `player_custom_photo` created at startup (SplashScene) from `DataManager.getCustomPhoto()` (PNG portrait ~8 KB + 256 px JPEG crop ~30 KB, to change style without retaking the photo).
+- **Privacy:** the photo is only stored on the phone. The room profile sends `DataManager.getPublicAvatar()` (the last in-game avatar chosen), never the photo.
+- **PHOTO SHARING** (`managers/PhotoShare.js`, with tests): **mutual** exchange of the pixel art portrait in online matches. Turned on in YOUR PHOTO (SHARE ONLINE) or in OPTIONS → ONLINE ⚙ (off by default). Only the portrait is sent (~13 KB, never the original photo) and only if it is your avatar; it is validated on receipt (PNG ≤ 60 KB). The rival's photo is a temporary texture (`rival_photo`) deleted when the match ends; 🙈/👁️ in the top-left corner of the rival's avatar hides it or shows it again (the photo is kept while hidden). Messages: `photo-status` { enabled, reply } and `photo` { data }.
+- iOS permissions: `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSPhotoLibraryAddUsageDescription`. Android needs no permissions (Photo Picker and the system camera).
 
-## Estadísticas, logros y ayudas
+## Languages (English / Spanish)
 
-- `managers/StatsManager.js` (con tests): partidas, victorias por modo, rondas, jugadas por tipo, victorias perfectas, voces enviadas; 11 logros con progreso. Se guarda en el teléfono (`stats`, `achievements`). GameScene registra rondas (`showResults`) y partidas (`finishGame`).
-- Avisos dorados "ACHIEVEMENT UNLOCKED" (`ui/components/AchievementToast.js`): en GAME OVER, menú principal (tras WHAT'S NEW), perfil (foto) y al enviar una voz.
-- Pantalla **STATS** (`scenes/StatsScene.js`): se abre tocando el récord del menú principal (🏆 … ►).
-- `managers/Onboarding.js` (con tests): consejos de primera vez (`ui/components/TipBubble.js`: perfil → ADD PHOTO, sala → link de invitación, primera partida online → micrófono) y **WHAT'S NEW** (`data/WhatsNew.js`, `scenes/WhatsNewScene.js`) solo para quien actualiza (los jugadores nuevos no lo ven).
-- Al publicar una versión nueva: añadir su entrada al principio de `data/WhatsNew.js` y subir la versión con `npm version x.y.z --no-git-tag-version` (sincroniza web, Android e iOS).
+- All text goes through `t('KEY')` (`managers/I18n.js`). Dictionaries: `data/i18n/en.js` (base) and `data/i18n/es.js`. A test requires both to have **the same keys** and the same `{PARAMETERS}`.
+- Internal values (species, planet, difficulty) are stored in English and translated only when shown (`tValue('SPECIES', 'HUMAN')`).
+- The first time, the player picks a language (`scenes/LanguageScene.js`, the phone's language appears first); later it is changed in OPTIONS → LANGUAGE. It is saved in `DataManager` (`language`).
+- The pixel font draws Á É Í Ó Ú badly: when shown they are written without the accent (`forPixelFont`); Ñ, ¡ ¿ and accented lowercase letters are kept.
+- Long text shrinks to fit on its own (`fitText` on buttons and the record).
+- **Adding new text:** create the key in `en.js` and in `es.js` and use `t('KEY')`. **Adding a language:** copy `en.js`, translate it and register it in `I18n.js` (`DICTIONARIES` and `LANGUAGES`).
 
-## Publicar en la web (Netlify)
+## Stats, achievements and tips
 
-- Netlify publica **solo la rama `production`**. Los commits van a `master` (respaldo, sin gastar créditos).
-- Publicar = `git push origin master:production`.
+- `managers/StatsManager.js` (with tests): matches, wins per mode, rounds, moves per type, perfect wins, voice messages sent; 11 achievements with progress. Stored on the phone (`stats`, `achievements`). GameScene records rounds (`showResults`) and matches (`finishGame`).
+- Golden "ACHIEVEMENT UNLOCKED" notices (`ui/components/AchievementToast.js`): on GAME OVER, the main menu (after WHAT'S NEW), the profile (photo) and when sending a voice message.
+- **STATS** screen (`scenes/StatsScene.js`): opened by tapping the record in the main menu (🏆 … ►).
+- `managers/Onboarding.js` (with tests): first-time tips (`ui/components/TipBubble.js`: profile → ADD PHOTO, room → invite link, first online match → microphone) and **WHAT'S NEW** (`data/WhatsNew.js`, `scenes/WhatsNewScene.js`) only for players who update (new players don't see it).
+- When releasing a new version: add its entry at the top of `data/WhatsNew.js` and bump the version with `npm version x.y.z --no-git-tag-version` (syncs web, Android and iOS).
+
+## Publishing on the web (Netlify)
+
+- Netlify publishes **only the `production` branch**. Commits go to `master` (backup, without spending credits).
+- Publishing = `git push origin master:production`.
 
 ## Online Versus
 
-Partidas 1 contra 1 entre dos dispositivos usando **Supabase Realtime** (sin tablas ni servidor propio).
+1-vs-1 matches between two devices using **Supabase Realtime** (no tables or server of our own).
 
 ```text
-MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController) ─► GameOverScene ─┬─► REMATCH: GameScene (misma sala)
+MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController) ─► GameOverScene ─┬─► REMATCH: GameScene (same room)
                                                                                             └─► NEW ROOM: OnlineLobbyScene
-                 crear / unirse con      rondas sincronizadas, emojis,
-                 código de 5 dígitos     desconexiones
+                 create / join with      synced rounds, emojis,
+                 a 5-digit code          disconnections
 ```
 
-| Pieza | Responsabilidad |
+| Piece | Responsibility |
 |---|---|
-| `data/onlineConfig.js` | URL y clave *publishable* de Supabase (pública por diseño; nunca la `secret`/`service_role`) |
-| `managers/OnlineChannel.js` | Interfaz del canal (`send`, `on`, `close`) y rival simulado para PRACTICE |
-| `managers/SupabaseOnlineChannel.js` | Sala real: presencia (quién está, máx. 2), broadcast de mensajes, reconexión |
-| `managers/OnlineMatch.js` | Protocolo de ronda `ready → commit → reveal` (jugadas justas con huella + sal) |
-| `managers/RematchHandshake.js` | Acuerdo de revancha en GAME OVER: empieza solo si ambos aceptan (reintentos + respuesta, como las rondas) |
-| `scenes/online/OnlineVersusController.js` | Todo lo online dentro de `GameScene`; Quick Play/Story nunca lo crean |
+| `data/onlineConfig.js` | Supabase URL and *publishable* key (public by design; never the `secret`/`service_role` key) |
+| `managers/OnlineChannel.js` | Channel interface (`send`, `on`, `close`) and simulated rival for PRACTICE |
+| `managers/SupabaseOnlineChannel.js` | Real room: presence (who is there, max. 2), message broadcast, reconnection |
+| `managers/OnlineMatch.js` | Round protocol `ready → commit → reveal` (fair moves with hash + salt) |
+| `managers/RematchHandshake.js` | Rematch agreement on GAME OVER: starts only if both accept (retries + reply, like the rounds) |
+| `scenes/online/OnlineVersusController.js` | Everything online inside `GameScene`; Quick Play/Story never create it |
 
-**Invitación por link**: SHARE CODE envía `…/?room=12345` (`managers/ShareManager.js`). SplashScene guarda el código en el registry (`inviteRoom`) y MainMenuScene entra directo a `OnlineLobbyScene` uniéndose a esa sala. La tarjeta de vista previa (WhatsApp, iMessage) sale de las etiquetas `og:` de `index.html` y de `assets/icons/share-card.jpg`. La app nativa usa `ONLINE_CONFIG.PUBLIC_GAME_URL` para el link; si cambia el dominio de Netlify, hay que actualizar ese valor y las etiquetas `og:`.
+**Invite link**: SHARE CODE sends `…/?room=12345` (`managers/ShareManager.js`). SplashScene stores the code in the registry (`inviteRoom`) and MainMenuScene goes straight to `OnlineLobbyScene`, joining that room. The preview card (WhatsApp, iMessage) comes from the `og:` tags in `index.html` and from `assets/icons/share-card.jpg`. The native app uses `ONLINE_CONFIG.PUBLIC_GAME_URL` for the link; if the Netlify domain changes, update that value and the `og:` tags.
 
-**Mensajes de voz (walkie-talkie)**
+**Voice messages (walkie-talkie)**
 
-- Tu avatar tiene un botón 🎙️ en la esquina superior derecha: el primer toque activa la voz; después, cada toque graba hasta **5 s** (tocar otra vez lo envía antes). En el avatar del rival, su estado (🔇/🔊); tocarlo lo silencia.
-- `managers/VoiceClip.js`: graba con Web Audio, baja a **8 kHz PCM 16 bits** en base64 (~107 KB por 5 s; Supabase Free admite 256 KB por mensaje) y reproduce por el contexto de audio del juego (ya desbloqueado: iPhone no bloquea el audio recibido). Mismo formato en iPhone, Android y web.
-- `managers/VoiceChat.js` (protecciones, con tests): apagado por defecto (`DataManager.isVoiceChatOn`, interruptor VOICE CHAT en OPTIONS); solo se envía si **ambos** lo activaron; pausa de 3 s entre mensajes; se descartan audios inválidos o seguidos (<2 s); silenciar al rival; nada se guarda en ningún servidor.
-- La música baja mientras se graba o suena una voz (`AudioManager.duckMusic`).
-- Panel **VOICE CHAT** (`scenes/VoiceSettingsScene.js`, se abre desde la fila VOICE CHAT de OPTIONS): encendido/apagado, **MIC LEVEL** (ganancia 0,1–2×), **TEST MIC** (graba 3 s con medidor de 10 bloques y lo reproduce) y **RIVAL VOLUME** (0–2×). Se guardan en `DataManager` (`micGain`, `voiceVolume`).
-- Permisos: `RECORD_AUDIO` (Android) y `NSMicrophoneUsageDescription` (iOS). El permiso se pide solo al activar la voz.
-- Al publicar: declarar en Play *Data safety* que se transmite audio y fotos pixel art entre jugadores (no se almacenan) y mencionarlo en la política de privacidad; el silencio (voz) y 🙈 (foto) cubren el requisito de poder bloquear contenido de otros jugadores.
+- Your avatar has a 🎙️ button in the top-right corner: the first tap turns voice on; after that, each tap records up to **5 s** (tapping again sends it earlier). On the rival's avatar, their status (🔇/🔊); tapping it mutes them.
+- `managers/VoiceClip.js`: records with Web Audio, downsamples to **8 kHz 16-bit PCM** in base64 (~107 KB per 5 s; Supabase Free allows 256 KB per message) and plays through the game's audio context (already unlocked: iPhone doesn't block received audio). Same format on iPhone, Android and web.
+- `managers/VoiceChat.js` (protections, with tests): off by default (`DataManager.isVoiceChatOn`, VOICE CHAT switch in OPTIONS); only sent if **both** turned it on; 3 s pause between messages; invalid or back-to-back audio (<2 s) is discarded; rival can be muted; nothing is stored on any server.
+- Music is lowered while recording or while a voice plays (`AudioManager.duckMusic`).
+- **VOICE CHAT** panel (`scenes/VoiceSettingsScene.js`, opened from the VOICE CHAT row in OPTIONS): on/off, **MIC LEVEL** (gain 0.1–2×), **TEST MIC** (records 3 s with a 10-block meter and plays it back) and **RIVAL VOLUME** (0–2×). Saved in `DataManager` (`micGain`, `voiceVolume`).
+- Permissions: `RECORD_AUDIO` (Android) and `NSMicrophoneUsageDescription` (iOS). Permission is requested only when voice is turned on.
+- When publishing: declare in Play *Data safety* that audio and pixel art photos are transmitted between players (not stored) and mention it in the privacy policy; mute (voice) and 🙈 (photo) cover the requirement of being able to block other players' content.
 
-**Tolerancia a fallos de red**
+**Network fault tolerance**
 
-- Supabase reconecta solo; `SupabaseOnlineChannel` vuelve a anunciar la presencia (mismo `joinedAt`) y emite `connection`.
-- `OnlineMatch` reenvía cada 2 s lo pendiente y responde a duplicados (marcados `reply` para evitar bucles): un mensaje perdido no congela la partida.
-- Tiempo límite propio por ronda (`setTimeout`): si el temporizador visual de Phaser se congela (app en segundo plano) la ronda se cierra como "no eligió a tiempo".
-- Al terminar la partida la sala sigue abierta **15 s** en segundo plano (`LINGER_MS`): si al rival se le perdió la última jugada, la recupera con sus reintentos en vez de quedarse en "WAITING FOR RIVAL...". Si se abandona a mitad, se cierra al instante.
-- Rival desconectado: aviso y **20 s de gracia** (`RIVAL_GRACE_MS`) para volver; si no vuelve, se regresa a la sala.
-- Sin conexión no se envía nada (evita la vía REST de Supabase y gasto de cuota); los reenvíos recuperan al volver.
-- Comprobado contra el servidor real cortando el WebSocket a mitad de ronda: reconexión ~1 s y resultado idéntico en ambos.
+- Supabase reconnects on its own; `SupabaseOnlineChannel` announces presence again (same `joinedAt`) and emits `connection`.
+- `OnlineMatch` resends what is pending every 2 s and answers duplicates (marked `reply` to avoid loops): a lost message doesn't freeze the match.
+- Its own time limit per round (`setTimeout`): if Phaser's visual timer freezes (app in the background) the round closes as "did not choose in time".
+- When the match ends the room stays open for **15 s** in the background (`LINGER_MS`): if the rival lost the last move, they recover it with their retries instead of staying on "WAITING FOR RIVAL...". If the match is abandoned midway, it closes immediately.
+- Rival disconnected: a notice and **20 s of grace** (`RIVAL_GRACE_MS`) to come back; if they don't, the player returns to the room.
+- Nothing is sent while offline (avoids Supabase's REST path and quota use); the resends recover when the connection is back.
+- Verified against the real server by cutting the WebSocket mid-round: reconnection in ~1 s and an identical result on both sides.
 
-**Capacidad del plan Free de Supabase** ([límites](https://supabase.com/docs/guides/realtime/limits), [precios](https://supabase.com/docs/guides/realtime/pricing))
+**Supabase Free plan capacity** ([limits](https://supabase.com/docs/guides/realtime/limits), [pricing](https://supabase.com/docs/guides/realtime/pricing))
 
-| Límite | Valor | Qué significa para el juego |
+| Limit | Value | What it means for the game |
 |---|---|---|
-| Conexiones simultáneas | 200 | ~100 partidas a la vez (1 conexión por dispositivo en sala o partida) |
-| Mensajes al mes | 2 millones | Una partida típica gasta ~150–300 mensajes (contando envío y recepción) → del orden de **7.000–13.000 partidas/mes** |
-| Mensajes por segundo | 100 | Sobra: una partida envía unos pocos por segundo en los picos |
-| Al superar la cuota | Se corta, no se cobra | Revisar *Project → Reports → Realtime* en Supabase; el plan Pro sube los límites |
+| Concurrent connections | 200 | ~100 matches at once (1 connection per device in a room or match) |
+| Messages per month | 2 million | A typical match uses ~150–300 messages (counting sent and received) → on the order of **7,000–13,000 matches/month** |
+| Messages per second | 100 | Plenty: a match sends a few per second at peaks |
+| When the quota is exceeded | It is cut off, not billed | Check *Project → Reports → Realtime* in Supabase; the Pro plan raises the limits |
 
-## Áreas prioritarias para refactorizar
+## Priority areas to refactor
 
-- `GameScene.js`: separar el ciclo de ronda, coordinación visual y navegación (la parte online ya está en `OnlineVersusController`).
-- `CombatUI.js`: extraer los paneles de selección, resultado y vida como componentes.
-- `DataManager.js`: conservar únicamente el estado y mover transformaciones de contenido a módulos de datos puros.
+- `GameScene.js`: split the round cycle, visual coordination and navigation (the online part is already in `OnlineVersusController`).
+- `CombatUI.js`: extract the selection, result and life panels as components.
+- `DataManager.js`: keep only the state and move content transformations to pure data modules.
 
-## Estado de calidad
+## Quality status
 
-- `npm run verify`: lint + comprobación de tipos (`tsc`, JS con JSDoc) + pruebas unitarias (Jest). Se ejecuta en CI y antes de cada deploy de Netlify.
-- `npm run test:e2e`: pruebas en navegador real (Playwright/Chromium) del arranque, una ronda de Quick Play y la separación online/Quick Play. Se ejecutan en CI.
-- Pendiente: prueba e2e del flujo completo de campaña (inicio → perfil → menú → combate → resultado → epílogo).
+- `npm run verify`: lint + type check (`tsc`, JS with JSDoc) + unit tests (Jest). Runs in CI and before each Netlify deploy.
+- `npm run test:e2e`: real browser tests (Playwright/Chromium) of startup, a Quick Play round and the online/Quick Play separation. Run in CI.
+- Pending: an e2e test of the full campaign flow (start → profile → menu → combat → result → epilogue).

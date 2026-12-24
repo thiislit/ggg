@@ -1,5 +1,5 @@
-# Netlify: publica la carpeta www solo si lint y tests pasan.
-# Si el build falla, Netlify mantiene publicada la última versión buena.
+# Netlify: publishes the www folder only if lint and tests pass.
+# If the build fails, Netlify keeps the last good version published.
 [build]
   publish = "www"
   command = "npm run verify"
@@ -7,16 +7,16 @@
 [build.environment]
   NODE_VERSION = "22"
 
-# Cabeceras de seguridad básicas para todo el sitio
+# Basic security headers for the whole site
 [[headers]]
   for = "/*"
   [headers.values]
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
-# Imágenes, audio y fuentes casi nunca cambian: el navegador las guarda 1 día
-# (carga más rápida). El código (index.html, src/, assets/js/) se revalida siempre
-# con la configuración por defecto de Netlify, así cada deploy llega al instante.
+# Images, audio and fonts almost never change: the browser keeps them for 1 day
+# (faster loading). The code (index.html, src/, assets/js/) is always revalidated
+# with Netlify's default configuration, so each deploy arrives instantly.
 [[headers]]
   for = "/assets/avatars/*"
   [headers.values]

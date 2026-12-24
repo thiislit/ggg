@@ -13,7 +13,7 @@ const GOLD = CONFIG.PALETTE.GOLD;
 const TOAST_DEPTH = 3000;
 const HOLD_MS = 2300;
 
-/** Datos de DataManager que necesitan algunos logros. */
+/** DataManager data some achievements need. */
 export function achievementContext() {
     return {
         bestStreak: DataManager.getBestStreak(),
@@ -23,13 +23,13 @@ export function achievementContext() {
     };
 }
 
-/** Comprueba logros y enseña los nuevos en esta escena. */
+/** Checks achievements and shows the new ones in this scene. */
 export function checkAchievements(scene) {
     StatsManager.check(achievementContext());
     flushAchievementToasts(scene);
 }
 
-/** Enseña, uno tras otro, los logros desbloqueados que aún no se avisaron. */
+/** Shows, one after another, the unlocked achievements not yet announced. */
 export function flushAchievementToasts(scene) {
     const list = StatsManager.takePending();
     list.forEach((achievement, i) => {
@@ -40,7 +40,7 @@ export function flushAchievementToasts(scene) {
     return list.length;
 }
 
-/** Aviso dorado "ACHIEVEMENT UNLOCKED" que baja desde arriba. */
+/** Golden "ACHIEVEMENT UNLOCKED" notice that drops from the top. */
 function showToast(scene, achievement) {
     const { width } = scene.scale;
     const y = belowSafeTop(scene, 90, 70);

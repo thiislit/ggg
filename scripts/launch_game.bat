@@ -1,13 +1,13 @@
 @echo off
-title RPS Retro - Servidor de Juego
+title RPS Retro - Game Server
 color 0A
 
 echo ===================================================
-echo               INICIANDO RPS RETRO
+echo               STARTING RPS RETRO
 echo ===================================================
 echo.
-echo Iniciando el servidor local del juego...
-echo Abriendo el juego en tu navegador predeterminado...
+echo Starting the game's local server...
+echo Opening the game in your default browser...
 echo.
 
 cd /d "%~dp0.."

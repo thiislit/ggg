@@ -19,10 +19,10 @@ export class GameOverScene extends Phaser.Scene {
         const isOnline = data.isOnline || false;
 
         const { width, height } = this.scale;
-        // Logros desbloqueados en la partida que acaba de terminar
+        // Achievements unlocked in the match that just ended
         this.time.delayedCall(700, () => flushAchievementToasts(this));
 
-        // --- LÓGICA DE TEXTO Y COLOR ---
+        // --- TEXT AND COLOR LOGIC ---
         let titleText = t('WINNER');
         let mainText = winner;
         let color = CONFIG.THEME.primaryStr;
@@ -30,7 +30,7 @@ export class GameOverScene extends Phaser.Scene {
             winner !== 'ZORG' &&
             winner !== 'OUTER RIM' &&
             winner !== 'ASTEROID BELT' &&
-            winner !== 'ZORG BASE'; // Detectar si ganó el jugador
+            winner !== 'ZORG BASE'; // Detect whether the player won
 
         if (isCampaign) {
             if (status === 'LEVEL_UP') {
@@ -41,7 +41,7 @@ export class GameOverScene extends Phaser.Scene {
             } else if (status === 'CAMPAIGN_COMPLETE') {
                 titleText = t('MISSION_STATUS');
                 mainText = t('DAUGHTER_SAVED');
-                color = CONFIG.PALETTE.GOLD_STR; // Oro
+                color = CONFIG.PALETTE.GOLD_STR; // Gold
                 isWin = true;
             } else {
                 // RETRY_LEVEL
@@ -51,13 +51,13 @@ export class GameOverScene extends Phaser.Scene {
                 isWin = false;
             }
         } else if (isOnline && typeof data.isWin === 'boolean') {
-            // Online: resultado directo, sin depender del nombre del ganador
+            // Online: direct result, without depending on the winner's name
             isWin = data.isWin;
             titleText = data.opponentName ? t('VS', { NAME: data.opponentName }) : t('MATCH_OVER');
             mainText = isWin ? t('RESULT_WIN') : t('RESULT_LOSE');
             color = isWin ? CONFIG.PALETTE.WIN_STR : CONFIG.PALETTE.DANGER_STR;
         } else {
-            // Modo Rápido (Lógica anterior)
+            // Quick mode (previous logic)
             const isZorgWinner = winner === 'ZORG';
             color = isZorgWinner ? CONFIG.PALETTE.LOSE_STR : CONFIG.THEME.primaryStr;
             titleText = isZorgWinner ? t('DEFEATED_BY') : t('WINNER');
@@ -73,7 +73,7 @@ export class GameOverScene extends Phaser.Scene {
             })
             .setOrigin(0.5);
 
-        // Texto Principal (Grande)
+        // Main text (big)
         let fontSize = mainText.length > 10 ? CONFIG.FONTS.SIZES.LARGE : CONFIG.FONTS.SIZES.TITLE;
         const winText = this.add
             .text(width / 2, height * 0.35, mainText, {
@@ -93,10 +93,10 @@ export class GameOverScene extends Phaser.Scene {
             repeat: -1,
         });
 
-        // --- MOSTRAR DETALLES (Racha o Info Campaña) ---
+        // --- SHOW DETAILS (streak or campaign info) ---
         const infoY = height * 0.5;
         if (isCampaign) {
-            // Mostrar nivel o mensaje de ánimo
+            // Show level or an encouraging message
             let subMsg = t('PREPARE_NEXT');
             if (status === 'RETRY_LEVEL') subMsg = t('DONT_GIVE_UP');
             if (status === 'CAMPAIGN_COMPLETE') subMsg = t('GALAXY_SAFE');
@@ -142,8 +142,8 @@ export class GameOverScene extends Phaser.Scene {
             }
         }
 
-        // --- BOTONES ---
-        // Online con la sala aún abierta: REVANCHA con el mismo rival
+        // --- BUTTONS ---
+        // Online with the room still open: REMATCH with the same rival
         if (isOnline && data.room?.channel && !data.room.channel.closed) {
             this.setupRematch(data.room);
             this.fadeIn();
@@ -157,26 +157,26 @@ export class GameOverScene extends Phaser.Scene {
         };
 
         if (isOnline) {
-            // Volver a la sala para crear otra o unirse (no empezar una partida contra la CPU)
+            // Back to the room to create another or join one (not start a match against the CPU)
             btnText = t('PLAY_AGAIN');
             btnAction = () => this.scene.start('OnlineLobbyScene');
         } else if (isCampaign) {
             if (status === 'LEVEL_UP') {
-                btnText = t('NEXT_SECTOR'); // Seguir jugando (GameScene cargará el siguiente nivel)
+                btnText = t('NEXT_SECTOR'); // Keep playing (GameScene will load the next level)
             } else if (status === 'RETRY_LEVEL') {
-                btnText = t('RETRY_SECTOR'); // Reintentar mismo nivel
+                btnText = t('RETRY_SECTOR'); // Retry the same level
             } else if (status === 'CAMPAIGN_COMPLETE') {
-                btnText = t('PLAY_AGAIN'); // Volver a empezar campaña o ir a menú
+                btnText = t('PLAY_AGAIN'); // Restart the campaign or go to the menu
                 btnAction = () => {
-                    this.scene.start('MainMenuScene'); // Por ahora al menú
+                    this.scene.start('MainMenuScene'); // To the menu for now
                 };
             }
         }
 
-        // Botón Principal (Acción)
+        // Main button (action)
         new RetroButton(this, width / 2, height * 0.7, btnText, CONFIG.THEME.primary, btnAction);
 
-        // Botón Salir
+        // Exit button
         new RetroButton(
             this,
             width / 2,
@@ -191,7 +191,7 @@ export class GameOverScene extends Phaser.Scene {
         this.fadeIn();
     }
 
-    /** Efecto de entrada suave. */
+    /** Smooth entrance effect. */
     fadeIn() {
         this.cameras.main.alpha = 0;
         this.tweens.add({
@@ -202,16 +202,16 @@ export class GameOverScene extends Phaser.Scene {
     }
 
     /**
-     * Pantalla final online: REMATCH (si ambos aceptan, nueva partida en la misma sala),
-     * NEW ROOM (volver al lobby) o MAIN MENU. Salir por cualquiera de los dos últimos
-     * cierra la sala y el rival ve "RIVAL LEFT THE ROOM".
+     * Online final screen: REMATCH (if both accept, a new match in the same room),
+     * NEW ROOM (back to the lobby) or MAIN MENU. Leaving through either of the last two
+     * closes the room and the rival sees "RIVAL LEFT THE ROOM".
      * @param {{ channel: import('../managers/OnlineChannel.js').OnlineChannel, rival: any, series?: { me: number, rival: number } }} room
      */
     setupRematch({ channel, rival, series = { me: 0, rival: 0 } }) {
         const { width, height } = this.scale;
         let starting = false;
 
-        // Marcador de la serie en esta sala (se acumula con cada revancha)
+        // Series score in this room (it accumulates with each rematch)
         this.add
             .text(width / 2, height * 0.43, t('SERIES'), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -312,8 +312,8 @@ export class GameOverScene extends Phaser.Scene {
             () => this.scene.start('MainMenuScene')
         );
 
-        // Al salir sin revancha se cierra la sala (el rival lo ve como "RIVAL LEFT THE ROOM").
-        // Si empieza la revancha, el canal pasa a GameScene y el acuerdo sigue respondiendo solo.
+        // Leaving without a rematch closes the room (the rival sees it as "RIVAL LEFT THE ROOM").
+        // If the rematch starts, the channel moves to GameScene and the agreement keeps answering on its own.
         this.events.once('shutdown', () => {
             if (starting) return;
             handshake.destroy();

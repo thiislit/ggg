@@ -20,18 +20,18 @@ export class MainMenuScene extends Phaser.Scene {
     }
 
     async create() {
-        RoundStreak.reset(); // la racha de rondas es por sesión de juego
-        // Al volver al menú, el fondo es solo el espacio (sin la galaxia o el agujero negro de campaña)
+        RoundStreak.reset(); // the round streak is per game session
+        // Back in the menu, the background is space only (no campaign galaxy or black hole)
         /** @type {any} */ (this.scene.get('BackgroundScene'))?.changeBackground?.(null);
         const { width, height } = this.scale;
 
-        // Lanzar fondo (Estático)
+        // Background (launched by SplashScene)
         this.scene.launch('BackgroundScene');
         this.scene.sendToBack('BackgroundScene');
 
         this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
 
-        // Llegó con un link de invitación: directo a la sala del amigo (una sola vez)
+        // Arrived with an invite link: straight into the friend's room (only once)
         const inviteRoom = this.registry.get('inviteRoom');
         if (inviteRoom) {
             this.registry.remove('inviteRoom');
@@ -40,14 +40,14 @@ export class MainMenuScene extends Phaser.Scene {
             return;
         }
 
-        // Cargamos datos
+        // Load data
         const playerName = DataManager.getName();
         const bestStreak = DataManager.getBestStreak();
 
-        // Logo animado (las estrellas las pone BackgroundScene, en todo el juego)
+        // Animated logo (the stars are drawn by BackgroundScene, across the whole game)
         this.menuLogo = createMenuLogo(this, width / 2, height * 0.185);
 
-        // Saludo, debajo del logo
+        // Greeting, below the logo
         this.playerText = this.add
             .text(width / 2, height * 0.325, t('HELLO', { NAME: playerName }), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -60,11 +60,11 @@ export class MainMenuScene extends Phaser.Scene {
             })
             .setOrigin(0.5);
 
-        // --- BOTONES: HISTORIA destacado; ONLINE y RÁPIDO lado a lado; PERFIL más pequeño ---
+        // --- BUTTONS: STORY highlighted; ONLINE and QUICK side by side; PROFILE smaller ---
         this.menuButtons = [];
-        const sideX = 165; // dos botones de 304 caben lado a lado en 720
+        const sideX = 165; // two 304 buttons fit side by side in 720
 
-        // 1. STORY MODE (dorado, más grande y latiendo)
+        // 1. STORY MODE (gold, bigger and pulsing)
         const storyBtn = this.addMenuButton(
             width / 2,
             height * 0.42,
@@ -86,7 +86,7 @@ export class MainMenuScene extends Phaser.Scene {
             ease: 'Sine.easeInOut',
         });
 
-        // 2. ONLINE VERSUS y 3. QUICK PLAY
+        // 2. ONLINE VERSUS and 3. QUICK PLAY
         this.addMenuButton(
             width / 2 - sideX,
             height * 0.535,
@@ -103,12 +103,12 @@ export class MainMenuScene extends Phaser.Scene {
             this.goToGame();
         });
 
-        // 4. EDITAR PERFIL
+        // 4. EDIT PROFILE
         this.addMenuButton(width / 2, height * 0.64, t('EDIT_PROFILE'), 'SECONDARY', 0.9, () =>
             this.scene.start('ProfileScene')
         );
 
-        // 5. OPCIONES: engranaje abajo a la izquierda (como en el combate)
+        // 5. OPTIONS: gear at the bottom left (like in combat)
         const gear = addIconButton(this, 54, aboveSafeBottom(this, height - 12) - 30, ICON.GEAR).on(
             'pointerdown',
             () => {
@@ -118,12 +118,12 @@ export class MainMenuScene extends Phaser.Scene {
             }
         );
 
-        // --- ESCUCHAR CIERRE DE OPCIONES ---
+        // --- LISTEN FOR OPTIONS CLOSING ---
         const settingsScene = this.scene.get('SettingsScene');
         const shownLanguage = getLanguage();
         const onSettingsClosed = () => {
             if (!this.scene.isActive()) return;
-            // Cambió el idioma en OPTIONS: redibujar el menú con los textos nuevos
+            // The language changed in OPTIONS: redraw the menu with the new texts
             if (getLanguage() !== shownLanguage) {
                 this.scene.restart();
                 return;
@@ -137,7 +137,7 @@ export class MainMenuScene extends Phaser.Scene {
                 this.playerText.setText(t('HELLO', { NAME: newName })).setFill(c.PRIMARY_STR);
             }
 
-            // Actualizar colores
+            // Update colors
             this.menuButtons.forEach((btnObj) => {
                 if (btnObj.instance && btnObj.instance.scene) {
                     let color;
@@ -149,7 +149,7 @@ export class MainMenuScene extends Phaser.Scene {
                 }
             });
 
-            // Actualizar récord
+            // Update record
             if (this.recordText && this.recordText.active) {
                 this.recordText.setFill(c.PRIMARY_STR);
             }
@@ -173,7 +173,7 @@ export class MainMenuScene extends Phaser.Scene {
             settingsScene.events.off('settings-closed', onSettingsClosed);
         });
 
-        // --- MOSTRAR MEJOR RACHA ---
+        // --- SHOW BEST STREAK ---
         this.recordText = this.add
             .text(0, 0, t('RECORD', { N: bestStreak }), {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -183,7 +183,7 @@ export class MainMenuScene extends Phaser.Scene {
             .setOrigin(0.5);
 
         const recordContainer = this.add.container(width / 2, height * 0.76);
-        // Panel 16 bits; sin WebGL, el dibujo plano anterior
+        // 16-bit panel; without WebGL, the previous flat drawing
         this.recordFrame = addPixelFrame(
             this,
             PIXEL_SKIN.PANEL,
@@ -204,7 +204,7 @@ export class MainMenuScene extends Phaser.Scene {
 
         recordContainer.add([this.recordFrame || this.recordBg, this.recordText]);
 
-        // El récord abre STATS (estadísticas y logros): trofeo + flecha que invita a tocar
+        // The record opens STATS (stats and achievements): trophy + arrow inviting a tap
         const trophy = addIcon(this, -140, -1, ICON.TROPHY, 2);
         const statsArrow = this.add
             .text(185, 0, '►', {
@@ -215,7 +215,7 @@ export class MainMenuScene extends Phaser.Scene {
             .setOrigin(0.5);
         recordContainer.add([trophy, statsArrow]);
         this.recordText.setX(14);
-        fitText(this.recordText, 260); // que no choque con el trofeo en ningún idioma
+        fitText(this.recordText, 260); // so it doesn't collide with the trophy in any language
         this.tweens.add({ targets: statsArrow, x: '+=8', duration: 450, yoyo: true, repeat: -1 });
         recordContainer
             .setSize(380, 70)
@@ -226,7 +226,7 @@ export class MainMenuScene extends Phaser.Scene {
                 this.scene.bringToTop('StatsScene');
             });
 
-        // --- VERSIÓN ---
+        // --- VERSION ---
         this.versionText = this.add
             .text(width - 30, aboveSafeBottom(this, height - 20), `v${APP_VERSION}`, {
                 fontFamily: CONFIG.FONTS.MAIN,
@@ -235,11 +235,11 @@ export class MainMenuScene extends Phaser.Scene {
             })
             .setOrigin(1, 1);
 
-        // --- EFECTO DE ENTRADA PROFESIONAL ---
+        // --- ENTRANCE EFFECT ---
         this.cameras.main.fadeIn(500, 0, 0, 0);
 
-        // Jugador que actualizó el juego: enseñar las novedades una vez.
-        // Los logros pendientes (p. ej. historia completada) se avisan después, sin taparse.
+        // Player who updated the game: show what's new once.
+        // Pending achievements (e.g. story completed) are notified afterwards, without overlapping.
         const news = await Onboarding.takeWhatsNew(APP_VERSION, DataManager.hasSeenIntro());
         if (news.length && this.sys.isActive()) {
             this.time.delayedCall(600, () => {
@@ -253,7 +253,7 @@ export class MainMenuScene extends Phaser.Scene {
             this.time.delayedCall(800, () => checkAchievements(this));
         }
 
-        // --- ATAJOS DE DESARROLLO: solo con ?dev en la dirección (nunca para jugadores) ---
+        // --- DEVELOPER SHORTCUTS: only with ?dev in the URL (never for players) ---
         if (!new URLSearchParams(window.location.search).has('dev')) return;
         this.input.keyboard.on('keydown-ONE', () => this.startDevCampaign(1));
         this.input.keyboard.on('keydown-TWO', () => this.startDevCampaign(2));
@@ -265,9 +265,9 @@ export class MainMenuScene extends Phaser.Scene {
     }
 
     /**
-     * Botón del menú: entra deslizándose (uno tras otro) y, al tocarlo, parpadea
-     * como en las máquinas arcade antes de actuar.
-     * @param {string} type 'GOLD' | 'PRIMARY' | 'SECONDARY' (para recolorear al cambiar el tema)
+     * Menu button: slides in (one after another) and, when tapped, blinks
+     * like arcade machines before acting.
+     * @param {string} type 'GOLD' | 'PRIMARY' | 'SECONDARY' (to recolor when the theme changes)
      */
     addMenuButton(x, y, label, type, scale, action) {
         const colors = {
@@ -301,7 +301,7 @@ export class MainMenuScene extends Phaser.Scene {
         const index = this.menuButtons.length;
         this.menuButtons.push({ instance: button, type });
 
-        // Entrada escalonada, alternando lados
+        // Staggered entrance, alternating sides
         const fromX = index % 2 === 0 ? -400 : this.scale.width + 400;
         button.setX(fromX).setAlpha(0);
         this.tweens.add({
@@ -323,10 +323,10 @@ export class MainMenuScene extends Phaser.Scene {
     }
 
     goToGame() {
-        // Transición de salida profesional más rápida (400ms)
+        // Faster professional exit transition (400ms)
         this.cameras.main.fadeOut(400, 0, 0, 0);
         this.cameras.main.once('camerafadeoutcomplete', () => {
-            // Pequeño delay de seguridad (50ms) para asegurar negro total
+            // Small safety delay (50ms) to ensure full black
             this.time.delayedCall(50, () => {
                 this.scene.start('GameScene');
             });

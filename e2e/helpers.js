@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test';
 
 /**
- * Prepara la página: tutorial marcado como visto (si no, tapa la partida) y
- * recoge errores de JavaScript para que cada prueba pueda exigir que no haya ninguno.
+ * Prepares the page: tutorial marked as seen (otherwise it covers the match) and
+ * collects JavaScript errors so each test can require there are none.
  */
 export async function preparePage(page) {
     await page.addInitScript(() => {
@@ -13,14 +13,14 @@ export async function preparePage(page) {
     page.on('console', (msg) => {
         if (msg.type() !== 'error') return;
         const text = msg.text();
-        // Fallos de red externos (fuentes, Sentry CDN) no son errores del juego
+        // External network failures (fonts, Sentry CDN) are not game errors
         if (/Failed to load resource|net::ERR_|sentry/i.test(text)) return;
         errors.push(`console.error: ${text}`);
     });
     return errors;
 }
 
-/** Abre el juego directamente en el menú principal (parámetro de desarrollo ?scene=menu). */
+/** Opens the game straight in the main menu (development parameter ?scene=menu). */
 export async function openMenu(page) {
     await page.goto('/?scene=menu');
     await waitForScene(page, 'MainMenuScene');
@@ -32,7 +32,7 @@ export async function waitForScene(page, key) {
     });
 }
 
-/** Lee algo de una escena activa: fn recibe la escena y devuelve datos serializables. */
+/** Reads something from an active scene: fn receives the scene and returns serializable data. */
 export async function readScene(page, key, fn) {
     return page.evaluate(
         ({ sceneKey, source }) => {
@@ -55,7 +55,7 @@ export async function waitForGameState(page, states) {
     );
 }
 
-/** Tamaño actual del juego (el alto se adapta a la pantalla, ver ScreenFit.js). */
+/** Current game size (the height adapts to the screen, see ScreenFit.js). */
 export async function gameSize(page) {
     return page.evaluate(() => ({
         width: window.__RPS_GAME__.scale.width,
@@ -63,7 +63,7 @@ export async function gameSize(page) {
     }));
 }
 
-/** Toca el lienzo en coordenadas del juego, igual que un dedo. */
+/** Taps the canvas in game coordinates, just like a finger. */
 export async function tapGame(page, x, y) {
     const canvas = page.locator('canvas');
     const box = await canvas.boundingBox();
@@ -75,7 +75,7 @@ export async function tapGame(page, x, y) {
     );
 }
 
-/** Toca un botón del menú principal (espera a que termine de entrar y usa su posición real). */
+/** Taps a main menu button (waits for it to finish entering and uses its real position). */
 export async function tapMenu(page, index) {
     await page.waitForFunction((i) => {
         const button =
@@ -86,7 +86,7 @@ export async function tapMenu(page, index) {
             !window.__RPS_GAME__.scene.getScene('MainMenuScene').tweens.isTweening(button)
         );
     }, index);
-    await page.waitForTimeout(300); // fin del deslizamiento de entrada
+    await page.waitForTimeout(300); // end of the entrance slide
     const { x, y } = await page.evaluate((i) => {
         const button = window.__RPS_GAME__.scene.getScene('MainMenuScene').menuButtons[i].instance;
         return { x: button.x, y: button.y };
@@ -94,5 +94,5 @@ export async function tapMenu(page, index) {
     await tapGame(page, x, y);
 }
 
-/** Orden de los botones en MainMenuScene.menuButtons (OPCIONES es el engranaje). */
+/** Order of the buttons in MainMenuScene.menuButtons (OPTIONS is the gear). */
 export const MENU = { STORY: 0, ONLINE: 1, QUICK_PLAY: 2, PROFILE: 3 };

@@ -4,14 +4,14 @@ html, body {
     overflow: hidden; 
 }
 
-/* Hace que los píxeles se vean nítidos (Estilo Retro) */
+/* Makes pixels look crisp (retro style) */
 canvas { 
     display: block;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
 }
 
-/* Este es el truco para que la fuente cargue sin errores */
+/* This is the trick so the font loads without errors */
 .font-loader {
     font-family: 'Press Start 2P';
     position: absolute;

@@ -1,83 +1,96 @@
-# Estrategia de Pruebas del Proyecto
+# Project Testing Strategy
 
-Este documento describe la arquitectura y las convenciones para las pruebas unitarias y de integración en este proyecto. Seguir estas guías es crucial para mantener la estabilidad y la mantenibilidad de la suite de pruebas.
+This document describes the architecture and conventions for the unit and integration tests in this project. Following these guidelines is crucial to keep the test suite stable and maintainable.
 
-## Comandos de Ejecución
+## Commands
 
--   **Ejecutar todas las pruebas:**
+-   **Run lint, type check and all unit tests:**
+    ```bash
+    npm run verify
+    ```
+-   **Run all unit tests:**
     ```bash
     npm test
     ```
--   **Ejecutar pruebas y ver el informe de cobertura:**
+-   **Run the tests and see the coverage report:**
     ```bash
     npm test -- --coverage
     ```
+-   **Run the real browser tests (Playwright / Chromium, in `e2e/`):**
+    ```bash
+    npm run test:e2e
+    ```
 
-## Arquitectura de los Mocks
+## Mock Architecture
 
-La configuración de las pruebas se basa en un entorno `JSDOM` con `babel-jest` y un archivo de configuración global `jest.setup.cjs` que prepara el entorno antes de que se ejecuten las pruebas.
+The test setup is based on a `JSDOM` environment with `babel-jest` and a global setup file, `jest.setup.cjs`, that prepares the environment before the tests run.
 
 ### 1. `jest.setup.cjs`
 
-Este archivo es el corazón de nuestro entorno de pruebas. Contiene mocks para:
+This file is the heart of our test environment. It contains mocks for:
 
--   **APIs de Navegador:** Simula APIs como `TextEncoder` y `HTMLCanvasElement` que no existen en JSDOM pero que Phaser o nuestras librerías esperan encontrar.
--   **Mocks de Clases de Phaser:** Para evitar cargar la librería completa de Phaser (que es pesada y requiere un canvas real), hemos creado clases mock que simulan el comportamiento de los `GameObjects` de Phaser.
-    -   **Clases Mock:** `FakeGameObject`, `Container`, `Sprite`, `Text`, `Graphics`, `Shape`.
-    -   **API Fluida:** La mayoría de los métodos de estas clases (como `.setDepth()`, `.setFill()`, etc.) usan `return this;` para permitir el encadenamiento de métodos, igual que en Phaser.
--   **Mock de `Scene` de Phaser:** La clase `Scene` está mockeada para proveer los "sistemas" que el código del juego usa, como `scene.add` (para crear objetos), `scene.tweens` y `scene.events`.
+-   **Browser APIs:** Simulates APIs such as `TextEncoder` and `HTMLCanvasElement` that don't exist in JSDOM but that Phaser or our libraries expect to find.
+-   **Phaser class mocks:** To avoid loading the full Phaser library (which is heavy and needs a real canvas), we created mock classes that simulate the behavior of Phaser's `GameObjects`.
+    -   **Mock classes:** `FakeGameObject`, `Container`, `Sprite`, `Text`, `Graphics`, `Shape`.
+    -   **Fluent API:** Most methods of these classes (such as `.setDepth()`, `.setFill()`, etc.) use `return this;` to allow method chaining, just like in Phaser.
+-   **Phaser `Scene` mock:** The `Scene` class is mocked to provide the "systems" the game code uses, such as `scene.add` (to create objects), `scene.tweens` and `scene.events`.
 
-### 2. Mock de `localStorage` (`localStorageMock.js`)
+### 2. `localStorage` mock (`localStorageMock.js`)
 
-**Problema:** El objeto `global.localStorage` provisto por JSDOM es un `Proxy` que entra en conflicto con los `jest.fn()` que necesitamos para espiar las llamadas en nuestros tests.
+**Problem:** The `global.localStorage` object provided by JSDOM is a `Proxy` that conflicts with the `jest.fn()` spies we need to watch calls in our tests.
 
-**Solución:** Se ha adoptado una estrategia de **Inyección de Dependencias**:
-1.  Se creó un mock explícito en `www/src/managers/__mocks__/localStorageMock.js`. Este objeto simple SÍ tiene métodos `jest.fn()` que podemos espiar.
-2.  El manager `Storage.js` ha sido modificado para importar y usar este `localStorageMock` cuando `process.env.NODE_ENV === 'test'`.
-3.  Los tests en `Storage.test.js` también importan y usan `localStorageMock` para sus aserciones.
+**Solution:** We use a **dependency injection** strategy:
+1.  An explicit mock was created in `www/src/managers/__mocks__/localStorageMock.js`. This simple object DOES have `jest.fn()` methods we can spy on.
+2.  The `Storage.js` manager imports and uses this `localStorageMock` when `process.env.NODE_ENV === 'test'`.
+3.  The tests in `Storage.test.js` also import and use `localStorageMock` for their assertions.
 
-Esta estrategia evita completamente los conflictos con JSDOM y hace que las pruebas sean robustas.
+This strategy completely avoids conflicts with JSDOM and makes the tests robust.
 
-### 3. Mock de `Capacitor`
+### 3. `Capacitor` mock
 
-El objeto `global.Capacitor` está mockeado en `jest.setup.cjs` para simular un entorno nativo y permitir que el código que depende de los plugins de Capacitor (como `Preferences`) se ejecute sin errores.
+The `global.Capacitor` object is mocked in `jest.setup.cjs` to simulate a native environment and let code that depends on Capacitor plugins (such as `Preferences`) run without errors.
 
-## Guía para Escribir Nuevas Pruebas
+## Guide to Writing New Tests
 
-### Testear Componentes de UI (Phaser)
+### Testing UI Components (Phaser)
 
-Muchos componentes de UI reaccionan a eventos de input. La mejor manera de probarlos es **simulando el evento**, no llamando al método handler directamente.
+Many UI components react to input events. The best way to test them is by **simulating the event**, not by calling the handler method directly.
 
-**Ejemplo (`Switch.test.js`):**
+**Example (`Switch.test.js`):**
 
 ```javascript
-// INCORRECTO: Llama al método directamente, saltándose el evento y sus efectos secundarios.
-// instance.toggle(); 
+// WRONG: Calls the method directly, skipping the event and its side effects.
+// instance.toggle();
 
-// CORRECTO: Simula el evento de 'pointerup' en el área interactiva del componente.
-// Esto ejecuta toda la lógica del handler, incluyendo la llamada a toggle() y a AudioManager.
+// RIGHT: Simulates the 'pointerup' event on the component's interactive area.
+// This runs all the handler logic, including the call to toggle() and to AudioManager.
 instance.inputArea.emit('pointerup');
 
 expect(AudioManager.playSFX).toHaveBeenCalledWith(mockScene, ASSET_KEYS.AUDIO.SFX_BUTTON);
 ```
 
-### Testear Managers
+### Testing Managers
 
--   **Si un manager usa `Storage`:** Simplemente importa `localStorageMock` en tu archivo de test y úsalo para preparar el estado o para hacer aserciones.
+-   **If a manager uses `Storage`:** Just import `localStorageMock` in your test file and use it to set up state or to make assertions.
 
     ```javascript
     import { localStorageMock } from './__mocks__/localStorageMock.js';
 
     it('should get an item', async () => {
-      // Preparar el estado del mock
+      // Set up the mock state
       localStorageMock.getItem.mockReturnValueOnce('"testValue"');
-      
+
       const value = await Storage.get('testKey');
-      
-      // Afirmar
+
+      // Assert
       expect(localStorageMock.getItem).toHaveBeenCalledWith('testKey');
       expect(value).toBe('testValue');
     });
     ```
 
--   **Si un manager usa `Capacitor`:** Puedes modificar el comportamiento de los mocks de `Capacitor.Plugins` directamente en tu test, ya que están definidos globalmente.
+-   **If a manager uses `Capacitor`:** You can change the behavior of the `Capacitor.Plugins` mocks directly in your test, since they are defined globally.
+
+### Conventions
+
+-   Test names, comments and log messages are written in English.
+-   Test files live next to the code they test (`Something.js` → `Something.test.js`).

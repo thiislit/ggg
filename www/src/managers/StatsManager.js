@@ -1,13 +1,13 @@
 import { Storage } from './Storage.js';
 
 /**
- * Estadísticas y logros del jugador (solo en este teléfono, sin servidor).
- * GameScene registra rondas y partidas; los logros se comprueban con `check(context)`
- * y los recién desbloqueados quedan en cola para enseñar un aviso (`takePending`).
+ * Player stats and achievements (only on this phone, no server).
+ * GameScene records rounds and matches; achievements are checked with `check(context)`
+ * and the newly unlocked ones are queued to show a notice (`takePending`).
  */
 
 const KEYS = { STATS: 'stats', ACHIEVEMENTS: 'achievements' };
-/** Índices de jugada: 0 piedra, 1 papel, 2 tijera. */
+/** Move indexes: 0 rock, 1 paper, 2 scissors. */
 export const CHOICE_NAMES = ['ROCK', 'PAPER', 'SCISSORS'];
 
 export function emptyStats() {
@@ -28,9 +28,9 @@ export function emptyStats() {
 }
 
 /**
- * Logros. `progress` devuelve [actual, objetivo] (para la barra de la pantalla STATS).
- * El contexto trae datos que viven en DataManager: bestStreak, storyCompleted, hasPhoto.
- * Textos en la fuente pixel: sin emojis.
+ * Achievements. `progress` returns [current, goal] (for the bar on the STATS screen).
+ * The context brings data that lives in DataManager: bestStreak, storyCompleted, hasPhoto.
+ * Texts in the pixel font: no emojis.
  */
 export const ACHIEVEMENTS = [
     {
@@ -96,7 +96,7 @@ export const ACHIEVEMENTS = [
     },
 ];
 
-/** La jugada más usada (índice), o -1 si aún no hay jugadas. */
+/** The most used move (index), or -1 if there are no moves yet. */
 export function favoriteChoice(stats) {
     const max = Math.max(...stats.choices);
     return max > 0 ? stats.choices.indexOf(max) : -1;
@@ -104,7 +104,7 @@ export function favoriteChoice(stats) {
 
 export const StatsManager = {
     stats: emptyStats(),
-    /** { [id]: fecha de desbloqueo (ms) } */
+    /** { [id]: unlock date (ms) } */
     unlocked: {},
     pending: [],
 
@@ -121,9 +121,9 @@ export const StatsManager = {
     },
 
     /**
-     * Una ronda terminó.
-     * @param {number} choice 0 piedra, 1 papel, 2 tijera (-1 = no eligió)
-     * @param {string} result WIN, LOSE o DRAW, desde el punto de vista del jugador
+     * A round ended.
+     * @param {number} choice 0 rock, 1 paper, 2 scissors (-1 = did not choose)
+     * @param {string} result WIN, LOSE or DRAW, from the player's point of view
      */
     recordRound(choice, result) {
         const s = this.stats;
@@ -137,7 +137,7 @@ export const StatsManager = {
     },
 
     /**
-     * Una partida terminó.
+     * A match ended.
      * @param {{ mode: 'story' | 'quick' | 'online', isWin: boolean, flawless?: boolean }} match
      */
     recordMatch({ mode, isWin, flawless = false }) {
@@ -160,7 +160,7 @@ export const StatsManager = {
     },
 
     /**
-     * Desbloquea los logros cumplidos. Devuelve los nuevos (y los deja en cola para el aviso).
+     * Unlocks the completed achievements. Returns the new ones (and queues them for the notice).
      * @param {{ bestStreak?: number, storyCompleted?: boolean, hasPhoto?: boolean }} [context]
      */
     check(context = {}) {
@@ -177,7 +177,7 @@ export const StatsManager = {
         return fresh;
     },
 
-    /** Logros recién desbloqueados que aún no se avisaron (y vacía la cola). */
+    /** Newly unlocked achievements not yet announced (and empties the queue). */
     takePending() {
         const list = this.pending;
         this.pending = [];

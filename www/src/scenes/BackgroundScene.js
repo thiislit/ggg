@@ -6,7 +6,7 @@ import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
 import { scheduleRockets, launchTakeoff, launchVoyage } from '../ui/components/Rocket.js';
 import { scheduleUfos, launchUfoCruise, launchUfoAbduction } from '../ui/components/Ufo.js';
 
-/** Temas de color que se eligen en opciones (tiñen la nebulosa del fondo). */
+/** Color themes chosen in options (they tint the background nebula). */
 const THEMES = [ASSET_KEYS.IMAGES.BG_GREEN, ASSET_KEYS.IMAGES.BG_PURPLE, ASSET_KEYS.IMAGES.BG_BLUE];
 
 export class BackgroundScene extends Phaser.Scene {
@@ -21,72 +21,72 @@ export class BackgroundScene extends Phaser.Scene {
         this.cameras.main.setScroll(0, 0);
         this.cameras.main.setBackgroundColor(CONFIG.COLORS.BG_DARK);
 
-        // Fondo de todo el juego: el espacio visto desde la ventana de una nave,
-        // deslizándose hacia atrás en capas (nebulosas, estrellas, planetas, asteroides)
+        // Background of the whole game: space seen from a spaceship window,
+        // sliding backward in layers (nebulas, stars, planets, asteroids)
         this.parallax = createSpaceParallax(this, DataManager.getBgTheme());
         scheduleShootingStars(this);
 
-        // Cohete que despega o viaja a un planeta, de vez en cuando
+        // Rocket that takes off or travels to a planet, every now and then
         scheduleRockets(this);
-        this.launchTakeoff = () => launchTakeoff(this); // para pruebas
+        this.launchTakeoff = () => launchTakeoff(this); // for tests
         this.launchVoyage = () => launchVoyage(this);
 
-        // Nave alienígena: pasea o abduce estrellas con su rayo, de vez en cuando
+        // Alien ship: cruises or abducts stars with its beam, every now and then
         scheduleUfos(this);
-        this.launchUfoCruise = () => launchUfoCruise(this); // para pruebas
+        this.launchUfoCruise = () => launchUfoCruise(this); // for tests
         this.launchUfoAbduction = () => launchUfoAbduction(this);
 
-        // Animaciones creadas globalmente en SplashScene
+        // Animations are created globally in SplashScene
 
-        // Sprite contenedor para la estrella (oculto por defecto)
+        // Sprite holder for the star (hidden by default)
         this.campaignStar = this.add
             .sprite(width / 2, height / 2, ASSET_KEYS.SPRITESHEETS.CAMPAIGN_STAR)
             .setAlpha(0)
-            .setDepth(-96) // entre los planetas y los asteroides
+            .setDepth(-96) // between the planets and the asteroids
             .setScale(4)
             .play(ASSET_KEYS.ANIMATIONS.ANIM_CAMPAIGN_STAR);
 
-        // Sprite contenedor para la galaxia púrpura
+        // Sprite holder for the purple galaxy
         this.campaignGalaxy = this.add
             .sprite(width / 2, height / 2, ASSET_KEYS.SPRITESHEETS.CAMPAIGN_GALAXY_PURPLE)
             .setAlpha(0)
-            .setDepth(-96) // entre los planetas y los asteroides
+            .setDepth(-96) // between the planets and the asteroids
             .setScale(8)
             .play(ASSET_KEYS.ANIMATIONS.ANIM_CAMPAIGN_GALAXY_PURPLE);
 
-        // Sprite contenedor para el agujero negro
+        // Sprite holder for the black hole
         this.campaignBlackhole = this.add
             .sprite(width / 2, height / 2, ASSET_KEYS.SPRITESHEETS.CAMPAIGN_BLACKHOLE)
             .setAlpha(0)
-            .setDepth(-96) // entre los planetas y los asteroides
+            .setDepth(-96) // between the planets and the asteroids
             .setScale(4) // Ajustado a 4
             .play(ASSET_KEYS.ANIMATIONS.ANIM_CAMPAIGN_BLACKHOLE);
     }
 
     /**
-     * Ambiente del fondo para una pantalla o nivel. Los temas de color tiñen la nebulosa;
-     * los niveles de campaña muestran su galaxia, estrella o agujero negro en el espacio.
-     * @param {string | null} textureKey null = solo el espacio (quita el escenario de campaña)
+     * Background mood for a screen or level. Color themes tint the nebula;
+     * campaign levels show their galaxy, star or black hole in space.
+     * @param {string | null} textureKey null = space only (removes the campaign scenery)
      */
     changeBackground(textureKey) {
         if (THEMES.includes(textureKey)) this.parallax?.setTheme(textureKey);
 
-        // --- GESTIÓN DE ELEMENTOS DE CAMPAÑA ---
+        // --- CAMPAIGN ELEMENTS ---
         this.campaignGalaxy?.setAlpha(textureKey === ASSET_KEYS.IMAGES.BG_CAMPAIGN_EASY ? 1 : 0);
         this.campaignStar?.setAlpha(textureKey === ASSET_KEYS.IMAGES.BG_CAMPAIGN_MEDIUM ? 1 : 0);
         this.campaignBlackhole?.setAlpha(textureKey === ASSET_KEYS.IMAGES.BG_CAMPAIGN_HARD ? 1 : 0);
     }
 
     /**
-     * Aplica un efecto de oscurecimiento al fondo.
-     * @param {boolean} enabled Si el oscurecimiento debe estar activado.
+     * Applies a dimming effect to the background.
+     * @param {boolean} enabled Whether dimming should be on.
      */
     applyDim(enabled) {
-        // Podríamos usar un graphics overlay, o simplemente un alpha en la cámara principal.
-        // Para simplificar, ajustaremos el alpha del bgStatic y otros elementos.
-        // Opcional: Podríamos tener un Graphics overlay que se activa/desactiva.
-        // Por ahora, ajustaremos el alpha general de la cámara
-        const alphaTarget = enabled ? 0.4 : 1; // 0.4 para oscurecer, 1 para normal
+        // We could use a graphics overlay, or simply an alpha on the main camera.
+        // To keep it simple, we adjust the alpha of the whole background.
+        // Optional: we could have a Graphics overlay that turns on/off.
+        // For now, we adjust the main camera's overall alpha
+        const alphaTarget = enabled ? 0.4 : 1; // 0.4 to dim, 1 for normal
         this.tweens.add({
             targets: this.cameras.main,
             alpha: alphaTarget,

@@ -1,10 +1,10 @@
 import { CONFIG } from '../../data/config.js';
 
-/** Textura de chispa: cuadrado blanco de 8 px (se tiñe al emitir). */
+/** Spark texture: 8 px white square (tinted when emitted). */
 const SPARK_KEY = 'fx_spark';
-/** Tiempo de la embestida hasta el choque (ms). */
+/** Time of the charge until the clash (ms). */
 export const CLASH_HIT_MS = 120;
-/** Micropausa en el impacto ("hit-stop"): da sensación de golpe. */
+/** Micro-pause on impact ("hit-stop"): gives a feeling of a hit. */
 const HIT_STOP_MS = 70;
 
 function ensureSparkTexture(scene) {
@@ -21,7 +21,7 @@ function toColor(value) {
         : Phaser.Display.Color.HexStringToColor(value || CONFIG.THEME.primaryStr).color;
 }
 
-/** Ráfaga de chispas pixeladas en (x, y). */
+/** Burst of pixelated sparks at (x, y). */
 export function sparkBurst(scene, x, y, color, amount = 36) {
     ensureSparkTexture(scene);
     const emitter = scene.add
@@ -35,18 +35,18 @@ export function sparkBurst(scene, x, y, color, amount = 36) {
             emitting: false,
         })
         .setDepth(1600);
-    emitter.timeScale = scene.time.timeScale; // respeta la cámara lenta
+    emitter.timeScale = scene.time.timeScale; // respects slow motion
     emitter.explode(amount);
     scene.time.delayedCall(700, () => emitter.destroy());
 }
 
 /**
- * Choque de las dos manos al revelar la ronda:
- * embestida al centro → impacto (chispas, micropausa) → el ganador empuja y el perdedor sale despedido.
+ * Clash of the two hands when the round is revealed:
+ * charge to the center → impact (sparks, micro-pause) → the winner pushes and the loser is knocked away.
  * @param {Phaser.Scene} scene
  * @param {{ p1: Phaser.GameObjects.Text, p2: Phaser.GameObjects.Text, result: string,
  *   color: string|number, p1Idle?: boolean, p2Idle?: boolean, onHit?: () => void }} options
- *   p1Idle/p2Idle: no eligió (se acabó el tiempo), esa mano no embiste.
+ *   p1Idle/p2Idle: did not choose (time ran out), that hand does not charge.
  */
 export function playClash(scene, { p1, p2, result, color, p1Idle = false, p2Idle = false, onHit }) {
     const centerX = scene.scale.width / 2;
@@ -57,11 +57,11 @@ export function playClash(scene, { p1, p2, result, color, p1Idle = false, p2Idle
     hands.forEach((h) => {
         h.homeX = h.emoji.x;
         h.dir = Math.sign(centerX - h.emoji.x) || 1;
-        // Hasta casi tocarse en el centro (cada emoji mide ~120 px)
+        // Until they almost touch in the center (each emoji is ~120 px)
         h.reach = h.idle ? 0 : Math.max(0, Math.abs(centerX - h.emoji.x) - 62);
     });
 
-    // 1. Embestida
+    // 1. Charge
     hands.forEach((h) => {
         scene.tweens.add({
             targets: h.emoji,
@@ -72,7 +72,7 @@ export function playClash(scene, { p1, p2, result, color, p1Idle = false, p2Idle
         });
     });
 
-    // 2. Impacto
+    // 2. Impact
     scene.time.delayedCall(CLASH_HIT_MS, () => {
         const hitY = (p1.y + p2.y) / 2;
         const active = hands.filter((h) => !h.idle);
@@ -81,11 +81,11 @@ export function playClash(scene, { p1, p2, result, color, p1Idle = false, p2Idle
         sparkBurst(scene, hitX, hitY, result === 'DRAW' ? CONFIG.PALETTE.SUBTLE_STR : color);
         if (onHit) onHit();
 
-        // Micropausa: las manos se quedan "trabadas" un instante
+        // Micro-pause: the hands stay "locked" for an instant
         scene.time.delayedCall(HIT_STOP_MS, () => {
             hands.forEach((h) => {
                 if (h.lost) {
-                    // 3a. Perdedor: sale despedido, gira y parpadea en rojo
+                    // 3a. Loser: knocked away, spins and flashes red
                     h.emoji.setTint(0xff4444);
                     scene.tweens.add({
                         targets: h.emoji,
@@ -114,7 +114,7 @@ export function playClash(scene, { p1, p2, result, color, p1Idle = false, p2Idle
                         onComplete: () => h.emoji.clearTint().setAlpha(1),
                     });
                 } else {
-                    // 3b. Ganador (o empate): vuelve a su sitio con fuerza
+                    // 3b. Winner (or draw): returns to its place with force
                     const winner = !h.lost && result !== 'DRAW';
                     scene.tweens.add({
                         targets: h.emoji,
@@ -129,7 +129,7 @@ export function playClash(scene, { p1, p2, result, color, p1Idle = false, p2Idle
     });
 }
 
-/** Vuelve las manos a su estado normal (al empezar la siguiente ronda). */
+/** Returns the hands to their normal state (when the next round starts). */
 export function resetClash(...emojis) {
     emojis.forEach((e) => e && e.clearTint && e.clearTint().setAlpha(1).setAngle(0));
 }

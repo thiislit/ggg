@@ -6,7 +6,7 @@ import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { resolvePlayerAvatar } from '../../managers/CustomAvatar.js';
 import { t, tValue } from '../../managers/I18n.js';
 
-/** Planetas que puede elegir un jugador en su perfil. */
+/** Planets a player can choose in their profile. */
 export const PLAYER_PLANETS = {
     EARTH: { texture: 'planet_tierra', anim: 'anim_earth' },
     MARS: { texture: 'planet_mars', anim: 'anim_mars' },
@@ -15,7 +15,7 @@ export const PLAYER_PLANETS = {
 };
 
 /**
- * Convierte el perfil de un jugador online en el formato de oponente que usa la escena.
+ * Converts an online player's profile into the opponent format used by the scene.
  * @returns {import('../../data/Opponents.js').Opponent}
  */
 export function buildRivalOpponent(rival) {
@@ -30,7 +30,7 @@ export function buildRivalOpponent(rival) {
     };
 }
 
-/** Crea y mantiene tarjetas, vidas y avatares de ambos combatientes. */
+/** Creates and keeps the cards, lives and avatars of both fighters. */
 export class CombatParticipants {
     constructor(scene, enemy, elements) {
         this.scene = scene;
@@ -128,7 +128,7 @@ export class CombatParticipants {
         const container = this.scene.add.container(x, y);
         const frameWidth = 220;
         const frameHeight = 220;
-        // Ventana 16 bits; sin WebGL, el marco plano anterior
+        // 16-bit window; without WebGL, the previous flat frame
         const pixelFrame = addPixelFrame(
             this.scene,
             PIXEL_SKIN.PANEL,
@@ -142,7 +142,7 @@ export class CombatParticipants {
         let avatar;
         if (this.scene.textures.exists(key)) {
             avatar = this.scene.add.image(0, 0, key);
-            const inner = pixelFrame ? 40 : 20; // dejar ver el borde de la ventana
+            const inner = pixelFrame ? 40 : 20; // let the window border show
             avatar.setScale(
                 Math.min((frameWidth - inner) / avatar.width, (frameHeight - inner) / avatar.height)
             );
@@ -154,7 +154,7 @@ export class CombatParticipants {
                 .setOrigin(0.5);
         }
         container.add([background, avatar]);
-        // Para poder cambiar la imagen después (foto del rival online) y volver a la original
+        // So the image can be changed later (online rival's photo) and back to the original
         Object.assign(container, {
             avatarImage: avatar,
             avatarKey: key,
@@ -165,8 +165,8 @@ export class CombatParticipants {
     }
 
     /**
-     * Cambia la imagen de un avatar (p. ej. la foto pixel art del rival) ajustándola
-     * al marco. Sin `key` vuelve a la imagen original.
+     * Changes an avatar's image (e.g. the rival's pixel art photo) fitting it
+     * to the frame. Without `key` it goes back to the original image.
      */
     setAvatarTexture(container, key = container?.avatarKey) {
         const image = container?.avatarImage;
@@ -177,7 +177,7 @@ export class CombatParticipants {
         return true;
     }
 
-    /** Marco de avatar plano (sin WebGL). */
+    /** Flat avatar frame (no WebGL). */
     drawFlatAvatarFrame(frameWidth, frameHeight) {
         const background = this.scene.add.graphics();
         background.fillStyle(0x000000, 0.5).lineStyle(3, CONFIG.THEME.primary, 0.8);

@@ -1,12 +1,12 @@
 /**
- * Fotogramas renderizados en Blender -> hoja de sprites pixel art.
+ * Frames rendered in Blender -> pixel art sprite sheet.
  *
- * Uso: node tools/blender/pixelize-frames.js <carpeta_fotogramas> <salida.png> [tamaño=64] [colores=24]
+ * Usage: node tools/blender/pixelize-frames.js <frames_folder> <output.png> [size=64] [colors=24]
  *
- * 1. Reduce cada fotograma a <tamaño> px (promedio de área: bordes limpios).
- * 2. Bordes duros: cada píxel es opaco o transparente (alfa > 50 %).
- * 3. Une los fotogramas en una tira horizontal y reduce TODA la tira a la misma paleta
- *    (así los colores no parpadean de un fotograma a otro).
+ * 1. Shrinks each frame to <size> px (area average: clean edges).
+ * 2. Hard edges: each pixel is opaque or transparent (alpha > 50 %).
+ * 3. Joins the frames into a horizontal strip and reduces the WHOLE strip to the same palette
+ *    (so colors don't flicker from one frame to another).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ import sharp from 'sharp';
 
 const [dir, out, sizeArg = '64', colorsArg = '24'] = process.argv.slice(2);
 if (!dir || !out) {
-    console.error('Uso: node tools/blender/pixelize-frames.js <carpeta> <salida.png> [tamaño] [colores]');
+    console.error('Usage: node tools/blender/pixelize-frames.js <folder> <output.png> [size] [colors]');
     process.exit(1);
 }
 const size = Number(sizeArg);
@@ -43,4 +43,4 @@ await sharp({
     .png({ palette: true, colors, dither: 0 })
     .toFile(out);
 
-console.log(`OK ${frames.length} fotogramas de ${size}px, ${colors} colores -> ${out}`);
+console.log(`OK ${frames.length} frames of ${size}px, ${colors} colors -> ${out}`);

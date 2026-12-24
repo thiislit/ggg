@@ -7,7 +7,7 @@ const {
     PORTRAIT_STYLES,
 } = require('./PixelPortrait.js');
 
-/** Imagen falsa N x N con un degradado de colores (como ImageData). */
+/** Fake N x N image with a color gradient (like ImageData). */
 function gradient(n = 16) {
     const data = new Uint8ClampedArray(n * n * 4);
     for (let y = 0; y < n; y++) {
@@ -64,7 +64,7 @@ describe('PixelPortrait filter', () => {
     });
 
     it('darkens pixels next to much brighter ones (outline)', () => {
-        // Mitad izquierda gris, mitad derecha blanca: el borde gris se oscurece
+        // Left half gray, right half white: the gray edge gets darker
         const n = 8;
         const data = new Uint8ClampedArray(n * n * 4);
         for (let i = 0; i < n * n; i++) {
@@ -78,8 +78,8 @@ describe('PixelPortrait filter', () => {
             [255, 255, 255],
         ];
         applyOutline(image, palette);
-        expect(image.data[3 * 4]).toBe(20); // x=3 toca el blanco: contorno
-        expect(image.data[0]).toBe(110); // x=0 no cambia
+        expect(image.data[3 * 4]).toBe(20); // x=3 touches the white: outline
+        expect(image.data[0]).toBe(110); // x=0 does not change
     });
 
     it('saturation 0 turns colors into grey', () => {
@@ -95,7 +95,7 @@ describe('PixelPortrait settings (ADJUST FILTER)', () => {
 
     it('turns a style name into its settings', () => {
         expect(resolvePortraitSettings('RETRO')).toMatchObject({ detail: 32, colors: 8 });
-        expect(resolvePortraitSettings('SNES').saturation).toBe(1.2); // sin 1.2000000000000002
+        expect(resolvePortraitSettings('SNES').saturation).toBe(1.2); // not 1.2000000000000002
     });
 
     it('accepts custom settings and keeps them inside the limits', () => {

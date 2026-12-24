@@ -3,19 +3,19 @@ import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { Onboarding } from '../../managers/Onboarding.js';
 import { t } from '../../managers/I18n.js';
 
-/** Por encima de todo (botones = 10–2000, avisos de voz = 2600). */
+/** Above everything (buttons = 10–2000, voice notices = 2600). */
 const TIP_DEPTH = 2800;
 const PADDING = 22;
 
 /**
- * Consejo de primera vez: ventana 16 bits con flecha que parpadea señalando algo.
- * Se cierra al tocar en cualquier sitio y no vuelve a salir (Onboarding).
- * Texto en la fuente pixel: sin emojis.
+ * First-time tip: 16-bit window with a blinking arrow pointing at something.
+ * It closes when tapping anywhere and never shows again (Onboarding).
+ * Text in the pixel font: no emojis.
  *
  * @param {Phaser.Scene} scene
  * @param {{ id: string, x: number, y: number, text: string, arrow?: 'up' | 'down' | null }} options
- *   (x, y) = centro de la ventana; la flecha sale por arriba o por abajo.
- * @returns {Phaser.GameObjects.Container | null} null si ya se vio
+ *   (x, y) = window center; the arrow comes out from the top or the bottom.
+ * @returns {Phaser.GameObjects.Container | null} null if already seen
  */
 export function showTip(scene, { id, x, y, text, arrow = null }) {
     if (!Onboarding.shouldShowTip(id)) return null;
@@ -62,12 +62,12 @@ export function showTip(scene, { id, x, y, text, arrow = null }) {
         children.push(pointer);
     }
 
-    // Que no se salga de la pantalla por los lados
+    // Keep it from going off screen on the sides
     const clampedX = Math.min(width - w / 2 - 8, Math.max(w / 2 + 8, x));
     const tip = scene.add.container(clampedX, y, children).setDepth(TIP_DEPTH).setScale(0);
     scene.tweens.add({ targets: tip, scale: 1, duration: 250, ease: 'Back.easeOut' });
 
-    // Cerrar al tocar en cualquier sitio (tras un instante, para que el mismo toque no lo cierre)
+    // Close when tapping anywhere (after an instant, so the same tap doesn't close it)
     const dismiss = () => {
         scene.input.off('pointerdown', dismiss);
         Onboarding.markTipSeen(id);

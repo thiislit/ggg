@@ -1,6 +1,6 @@
 const { addPixelFrame, canUsePixelFrames, labelStyleFor, PIXEL_SKIN } = require('./PixelFrame.js');
 
-/** Escena falsa con el mínimo que usa PixelFrame. */
+/** Fake scene with the minimum PixelFrame uses. */
 function fakeScene({ webgl = true, hasTexture = true } = {}) {
     const calls = [];
     const frame = {
@@ -34,7 +34,7 @@ describe('PixelFrame', () => {
         const frame = addPixelFrame(scene, PIXEL_SKIN.BUTTON, 10, 20, 304, 72, 0xdf00ff);
 
         expect(frame).toBe(scene.frame);
-        // 304x72 en pantalla = 76x18 píxeles de plantilla, cortes de 4 px
+        // 304x72 on screen = 76x18 template pixels, 4 px cuts
         expect(scene.calls[0]).toEqual([10, 20, PIXEL_SKIN.BUTTON, undefined, 76, 18, 4, 4, 4, 4]);
         expect(frame.setScale).toHaveBeenCalledWith(4);
         expect(frame.setTint).toHaveBeenCalledWith(0xdf00ff);
@@ -55,9 +55,9 @@ describe('PixelFrame', () => {
     });
 
     it('keeps labels readable on light and dark buttons', () => {
-        expect(labelStyleFor(0xffd700).fill).toBe('#000000'); // dorado
-        expect(labelStyleFor(0x00ff41).fill).toBe('#000000'); // verde
-        expect(labelStyleFor(0x7a008c)).toEqual({ fill: '#ffffff', shadow: true }); // morado oscuro
-        expect(labelStyleFor(0x005c70).fill).toBe('#ffffff'); // azul oscuro
+        expect(labelStyleFor(0xffd700).fill).toBe('#000000'); // gold
+        expect(labelStyleFor(0x00ff41).fill).toBe('#000000'); // green
+        expect(labelStyleFor(0x7a008c)).toEqual({ fill: '#ffffff', shadow: true }); // dark purple
+        expect(labelStyleFor(0x005c70).fill).toBe('#ffffff'); // dark blue
     });
 });

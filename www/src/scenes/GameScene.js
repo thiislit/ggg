@@ -41,7 +41,7 @@ export class GameScene extends Phaser.Scene {
         this.isPlayerRight = false; // Loaded in create
 
         this.currentOpponent = null; // Store current opponent for dialogues
-        this.online = null; // OnlineVersusController (solo en Online Versus)
+        this.online = null; // OnlineVersusController (Online Versus only)
         this.shakeEvent = null; // Timer event for continuous camera shake
     }
 
@@ -51,13 +51,13 @@ export class GameScene extends Phaser.Scene {
         this.stateManager.setState(newState);
     }
 
-    // --- MANEJO DE VIBRACIÓN CONTINUA ---
+    // --- CONTINUOUS SHAKE HANDLING ---
     startContinuousShake() {
         if (this.shakeEvent) return; // Already shaking
 
-        // Iniciar un evento repetido que agite la cámara
+        // Start a repeating event that shakes the camera
         this.shakeEvent = this.time.addEvent({
-            delay: 300, // Duración de cada sacudida individual
+            delay: 300, // Duration of each individual shake
             callback: () => {
                 this.cameras.main.shake(300, 0.02);
             },
@@ -70,33 +70,33 @@ export class GameScene extends Phaser.Scene {
             this.shakeEvent.destroy();
             this.shakeEvent = null;
         }
-        this.cameras.main.shakeEffect.reset(); // Asegurarse de detener cualquier sacudida en progreso
+        this.cameras.main.shakeEffect.reset(); // Make sure any shake in progress stops
     }
 
     async create(data = {}) {
         this.isOnline = !!data.isOnline;
-        // Online Versus: canal ya conectado desde OnlineLobbyScene (sin canal = PRACTICE)
+        // Online Versus: channel already connected from OnlineLobbyScene (no channel = PRACTICE)
         this.online = this.isOnline
             ? new OnlineVersusController(this, {
                   channel: data.channel,
                   rival: data.rival,
-                  series: data.series, // marcador de revanchas (undefined en sala nueva)
+                  series: data.series, // rematch score (undefined in a new room)
               })
             : null;
 
         this.events.once('shutdown', () => {
-            this.online?.destroy(); // Cierra la sala online
+            this.online?.destroy(); // Closes the online room
             this.online = null;
-            // Phaser conserva los datos de inicio si la escena se vuelve a abrir SIN datos
-            // (scene.start('GameScene')). Sin esto, Quick Play o Historia heredarían
-            // { isOnline, channel, rival } de la última partida online.
+            // Phaser keeps the start data if the scene is reopened WITHOUT data
+            // (scene.start('GameScene')). Without this, Quick Play or Story would inherit
+            // { isOnline, channel, rival } from the last online match.
             this.sys.settings.data = {};
         });
 
         /** @type {import('../data/Opponents.js').Opponent} */
         let enemy = OPPONENTS.ZORG; // Initialize with a default valid enemy
 
-        // Cargar Datos
+        // Load data
         this.playerName = DataManager.getName();
         this.playerSpecies = DataManager.getSpecies();
         this.playerPlanet = DataManager.getPlanet();
@@ -104,15 +104,15 @@ export class GameScene extends Phaser.Scene {
 
         this.isPlayerRight = DataManager.isPlayerRight();
 
-        // --- CONFIGURACIÓN DE MODO DE JUEGO ---
+        // --- GAME MODE SETUP ---
         if (CampaignManager.isActive()) {
             const levelConfig = CampaignManager.getCurrentConfig();
             this.difficulty = levelConfig.difficulty;
-            this.cpuName = levelConfig.name; // Ej: "OUTER RIM"
+            this.cpuName = levelConfig.name; // e.g. "OUTER RIM"
             enemy = OPPONENTS.ZORG; // Campaign mode always fights Zorg
             this.p2Health = 3; // For campaign, health is always 3
 
-            // Cambiar fondo según nivel
+            // Change background according to level
             const bgScene = /** @type {import('./BackgroundScene.js').BackgroundScene} */ (
                 this.scene.get('BackgroundScene')
             );
@@ -120,7 +120,7 @@ export class GameScene extends Phaser.Scene {
                 bgScene.changeBackground(levelConfig.bg);
             }
         } else {
-            // MODO RÁPIDO (Estándar)
+            // QUICK MODE (Standard)
             this.difficulty = DataManager.getDifficulty();
 
             let availableOpponents = [...OPPONENTS.QUICK_PLAY_POOL];
@@ -129,15 +129,15 @@ export class GameScene extends Phaser.Scene {
                 availableOpponents.push(OPPONENTS.ZORG); // Add Zorg if story is completed
             }
 
-            // Seleccionar un enemigo aleatorio del pool de Quick Play
+            // Pick a random enemy from the Quick Play pool
             const randomEnemyIndex = Phaser.Math.Between(0, availableOpponents.length - 1);
             enemy = availableOpponents[randomEnemyIndex];
 
             this.p2Health = enemy.stats.health;
             this.cpuName = enemy.name;
 
-            // Fondo de Quick Play: el espacio de siempre (con el tema elegido). Con la historia
-            // completada, el 70% de las veces aparece además un escenario épico de campaña.
+            // Quick Play background: the usual space (with the chosen theme). With the story
+            // completed, 70% of the time an epic campaign scenery also shows up.
             const campaignBackgrounds = [
                 ASSET_KEYS.IMAGES.BG_CAMPAIGN_EASY,
                 ASSET_KEYS.IMAGES.BG_CAMPAIGN_MEDIUM,
@@ -156,7 +156,7 @@ export class GameScene extends Phaser.Scene {
             }
         }
 
-        // Partida online real: el oponente es el otro jugador, no la CPU
+        // Real online match: the opponent is the other player, not the CPU
         const onlineOpponent = this.online?.getOpponent();
         if (onlineOpponent) {
             enemy = onlineOpponent;
@@ -167,28 +167,28 @@ export class GameScene extends Phaser.Scene {
         this.ui = new CombatUI(this, enemy); // Pass enemy here!
         this.currentOpponent = enemy; // Store the determined enemy for later use, e.g., dialogues
 
-        // Reset de Partida
+        // Match reset
         this.p1Health = 3;
         this.playerStats = [0, 0, 0];
         this.activeBubbles = [];
 
         this.fatalityManager = new FatalityManager(this);
-        this.ui.resetAIIndicator(); // Asegurar que el indicador esté en rojo al inicio
+        this.ui.resetAIIndicator(); // Make sure the indicator starts red
 
-        // Asegurar música de batalla
+        // Make sure the battle music is playing
         AudioManager.playMusic(this, ASSET_KEYS.AUDIO.MUSIC_BGM, { volume: 0.5 });
 
-        // Construir Escena
+        // Build scene
         this.buildGame();
         this.applyTheme();
 
-        // Iniciar en IDLE esperando al usuario
+        // Start in IDLE waiting for the user
         this.setState(GAME_STATE.IDLE);
 
-        // --- EFECTO DE ENTRADA PROFESIONAL ---
+        // --- ENTRANCE EFFECT ---
         this.cameras.main.fadeIn(500, 0, 0, 0);
 
-        // Botón inicial de "PLAY"
+        // Initial "PLAY" button
         this.nextRondaBtn = this.ui.createNextRondaBtn(t('PLAY'), this.barY);
         this.setupNextRoundBtnListeners();
 
@@ -204,7 +204,7 @@ export class GameScene extends Phaser.Scene {
         const FOOT_Y = LAYOUT.getGridBottom(height);
         this.barY = FOOT_Y + LAYOUT.COMBAT.TIMER_BAR_OFFSET;
 
-        // 1. Márgenes y Grilla
+        // 1. Margins and grid
         this.ui.updateMainMargins(width, height);
         this.ui.drawGrid();
 
@@ -214,16 +214,16 @@ export class GameScene extends Phaser.Scene {
         const p1X = this.isPlayerRight ? CENTER_X * 1.5 : CENTER_X * 0.5;
         const p2X = this.isPlayerRight ? CENTER_X * 0.5 : CENTER_X * 1.5;
 
-        // 2. HUD y Avatares
+        // 2. HUD and avatars
         this.ui.initHUD(p1X, p2X, HUD_BASE_Y, HEARTS_Y);
         this.ui.initAvatars(p1X, p2X, LAYOUT.getAvatarY(height));
 
-        // 3. Emojis y Barras de Tiempo
+        // 3. Emojis and time bars
         this.ui.initRoundElements(p1X, p2X, LAYOUT.getEmojiY(height));
         this.ui.initTimerBars(width, this.barY);
         this.ui.updateBarPositions(this.isPlayerRight, width);
 
-        // 4. Botones y Controles
+        // 4. Buttons and controls
         this.choiceControls = new ChoiceControls(this, (choiceIndex) =>
             this.handleInput(choiceIndex)
         );
@@ -238,26 +238,26 @@ export class GameScene extends Phaser.Scene {
         this.p2Buttons = controls.cpuButtons;
         this.ui.initControls(width, height, 20);
 
-        // 5. Panel de emojis entre jugadores en la parte inferior (solo Online Versus)
+        // 5. Emoji panel between players at the bottom (Online Versus only)
         this.online?.build({ width, footerTop: FOOT_Y, isPlayerRight: this.isPlayerRight });
 
-        // Posicionar el indicador de la IA inicialmente
-        let indicatorBtnRef; // Referencia al botón (mute o config)
+        // Initial position of the AI indicator
+        let indicatorBtnRef; // Button reference (mute or config)
         if (!this.isPlayerRight) {
-            // Máquina a la derecha
+            // Machine on the right
             indicatorBtnRef = this.ui.elements.muteBtn;
         } else {
-            // Máquina a la izquierda
+            // Machine on the left
             indicatorBtnRef = this.ui.elements.configBtn;
         }
-        // Posicionar encima del centro del botón, con offset vertical para que esté "arriba"
+        // Place above the button's center, with a vertical offset so it sits "on top"
         const indicatorX_initial = indicatorBtnRef.getBounds().centerX;
-        const indicatorY_initial = indicatorBtnRef.getBounds().top - 10; // 10px por encima del borde superior real del botón
+        const indicatorY_initial = indicatorBtnRef.getBounds().top - 10; // 10px above the button's real top edge
 
         this.ui.elements.aiIndicator.setPosition(indicatorX_initial, indicatorY_initial);
 
-        // Referencias para animaciones (Legacy support para FatalityManager si las usa directo)
-        // Idealmente FatalityManager debería usar la UI, pero por ahora mantenemos referencias
+        // References for animations (legacy support for FatalityManager if it uses them directly)
+        // Ideally FatalityManager should use the UI, but for now we keep the references
         this.p1Emoji = this.ui.elements.p1Emoji;
         this.streakBadge = new StreakBadge(this);
         this.p2Emoji = this.ui.elements.p2Emoji;
@@ -270,7 +270,7 @@ export class GameScene extends Phaser.Scene {
     // --- GAMEPLAY LOOP ---
 
     startRound() {
-        // Limpieza previa
+        // Previous cleanup
         if (this.nextRoundTimer) {
             this.nextRoundTimer.remove(false);
             this.nextRoundTimer = null;
@@ -286,7 +286,7 @@ export class GameScene extends Phaser.Scene {
             this.activeBubbles = [];
         }
 
-        // Mostrar Intro si es el inicio de la partida
+        // Show the intro at the start of the match
         if (
             this.p1Health === 3 &&
             this.p2Health === this.currentOpponent.stats.health &&
@@ -299,29 +299,29 @@ export class GameScene extends Phaser.Scene {
         this.ui.hideResultText();
         this.streakBadge.hide();
         this.resetButtonColors();
-        this.ui.resetAIIndicator(); // Reiniciar el indicador de la IA a rojo
+        this.ui.resetAIIndicator(); // Reset the AI indicator to red
 
         if (this.online?.controlsRounds) {
-            // Online real: el indicador se pone verde cuando el rival elige
+            // Real online: the indicator turns green when the rival chooses
             this.online.onRoundStarted();
         } else {
-            // La IA elige su movimiento en los primeros segundos (hasta 3 segundos)
+            // The AI picks its move in the first seconds (up to 3 seconds)
             this.time.delayedCall(Phaser.Math.Between(100, 3000), () => {
-                // Retraso aleatorio entre 0.1 y 3 segundos
-                this.cpuChoiceThisRound = this.getCpuChoice(); // La IA hace su elección
-                this.ui.updateAIIndicator(CONFIG.COLORS.AI_READY_GREEN); // Cambiar el indicador a verde
+                // Random delay between 0.1 and 3 seconds
+                this.cpuChoiceThisRound = this.getCpuChoice(); // The AI makes its choice
+                this.ui.updateAIIndicator(CONFIG.COLORS.AI_READY_GREEN); // Turn the indicator green
             });
         }
 
-        // Cambio de Estado -> COUNTDOWN
+        // State change -> COUNTDOWN
         this.setState(GAME_STATE.COUNTDOWN);
 
-        // Animación visual de inicio
+        // Start visual animation
         this.ui.animateRoundStart(this.isPlayerRight, CONFIG.TIMING.ROUND_DURATION, () => {});
 
-        // Iniciar Timer Lógico
+        // Start the logic timer
         this.ui.runTimer(CONFIG.TIMING.ROUND_DURATION, () => {
-            // Callback si se acaba el tiempo
+            // Callback when time runs out
             if (this.currentState === GAME_STATE.COUNTDOWN) {
                 if (this.online?.controlsRounds) {
                     this.online.lockChoice(-1);
@@ -333,14 +333,14 @@ export class GameScene extends Phaser.Scene {
     }
 
     handleInput(index) {
-        // SOLO permitir input durante la cuenta atrás
+        // ONLY allow input during the countdown
         if (this.currentState !== GAME_STATE.COUNTDOWN) return;
 
-        // Bloquear input inmediato
+        // Lock input immediately
         this.setState(GAME_STATE.LOCKED);
-        this.ui.stopTimer(); // Detener el reloj visual
+        this.ui.stopTimer(); // Stop the visual clock
 
-        // Lógica visual del botón seleccionado
+        // Visual logic of the selected button
         this.playerStats[index]++;
         AudioManager.playSFX(
             this,
@@ -350,7 +350,7 @@ export class GameScene extends Phaser.Scene {
         );
         if (navigator.vibrate) navigator.vibrate(20);
 
-        // Feedback visual en el botón
+        // Visual feedback on the button
         const btn = this.p1Buttons[index];
         if (btn) {
             this.tweens.add({
@@ -366,23 +366,23 @@ export class GameScene extends Phaser.Scene {
         }
 
         if (this.online?.controlsRounds) {
-            // Online real: enviar la jugada (comprometida) y esperar la del rival
+            // Real online: send the (committed) move and wait for the rival's
             this.online.lockChoice(index);
             return;
         }
 
-        // Pequeño delay dramático antes de resolver
+        // Small dramatic delay before resolving
         this.time.delayedCall(800, () => this.resolveRound(index));
     }
 
     resolveRound(playerChoice, rivalChoice = this.cpuChoiceThisRound) {
-        // Aseguramos estado bloqueado (por si viene del timer)
+        // Make sure the state is locked (in case it comes from the timer)
         this.setState(GAME_STATE.LOCKED);
         this.ui.stopTimer();
 
-        const cpuChoice = rivalChoice; // IA: elección ya almacenada. Online: jugada revelada del rival
+        const cpuChoice = rivalChoice; // AI: choice already stored. Online: the rival's revealed move
 
-        // Animación "Rock, Paper, Scissors... Shoot!"
+        // "Rock, Paper, Scissors... Shoot!" animation
         this.ui.animateResolutionShake(this.isPlayerRight, () => {
             this.showResults(playerChoice, cpuChoice);
         });
@@ -392,9 +392,9 @@ export class GameScene extends Phaser.Scene {
         this.setState(GAME_STATE.RESULT);
 
         const outcome = CombatManager.getRoundResult(p1, p2);
-        StatsManager.recordRound(p1, outcome.result); // estadísticas: jugada y resultado
+        StatsManager.recordRound(p1, outcome.result); // stats: move and result
 
-        // Racha de rondas ganadas: insignia en el centro tras el choque
+        // Round win streak: badge in the center after the clash
         this.streakBadge.show(
             this.scale.width / 2,
             this.p1Emoji.y,
@@ -405,7 +405,7 @@ export class GameScene extends Phaser.Scene {
         this.p1Health += outcome.playerHealthChange;
         this.p2Health += outcome.cpuHealthChange;
 
-        // Ejecutar efectos
+        // Run effects
         AudioManager.playSFX(this, outcome.sound);
 
         // Vibrate if player loses a point
@@ -413,16 +413,16 @@ export class GameScene extends Phaser.Scene {
             navigator.vibrate(100);
         }
 
-        // Mostrar Diálogos según el resultado (Solo para la CPU)
+        // Show dialogues according to the result (CPU only)
         if (outcome.result === 'WIN') {
-            this.showDialogue(false, 'LOSE'); // La CPU pierde la ronda
+            this.showDialogue(false, 'LOSE'); // The CPU loses the round
         } else if (outcome.result === 'LOSE') {
-            this.showDialogue(false, 'WIN'); // La CPU gana la ronda
+            this.showDialogue(false, 'WIN'); // The CPU wins the round
         } else {
-            this.showDialogue(false, 'DRAW'); // Empate
+            this.showDialogue(false, 'DRAW'); // Draw
         }
 
-        // Actualizar UI
+        // Update UI
         if (this.isOnline && this.choiceControls) {
             this.choiceControls.showOnlineRivalChoice(p2);
         }
@@ -435,7 +435,7 @@ export class GameScene extends Phaser.Scene {
             outcome.text,
             outcome.color,
             () => {
-                // --- EFECTO DE VIBRACIÓN CONTINUA PARA NIVEL 3 DESPUÉS DE LA PRIMERA RONDA ---
+                // --- CONTINUOUS SHAKE EFFECT FOR LEVEL 3 AFTER THE FIRST ROUND ---
                 if (
                     outcome.result === 'WIN' &&
                     CampaignManager.isActive() &&
@@ -445,7 +445,7 @@ export class GameScene extends Phaser.Scene {
                     this.startContinuousShake();
                 }
 
-                // Decidir siguiente paso (Fatality o Nueva Ronda)
+                // Decide the next step (Fatality or new round)
                 if (this.p2Health <= 0) {
                     this.time.delayedCall(500, () =>
                         this.triggerFatality(p1, this.p2Emoji, this.p1Emoji, true)
@@ -455,10 +455,10 @@ export class GameScene extends Phaser.Scene {
                         this.triggerFatality(p2, this.p1Emoji, this.p2Emoji, false)
                     );
                 } else {
-                    // Esperar un poco y mostrar botón NEXT
+                    // Wait a little and show the NEXT button
                     this.nextRoundTimer = this.time.delayedCall(800, () => {
                         this.setState(GAME_STATE.IDLE); // Volvemos a IDLE
-                        this.online?.onBackToIdle(); // Online: indicador rojo hasta que el rival pulse NEXT
+                        this.online?.onBackToIdle(); // Online: red indicator until the rival presses NEXT
                         this.nextRondaBtn = this.ui.createNextRondaBtn(t('NEXT'), this.barY);
                         this.setupNextRoundBtnListeners();
                     });
@@ -476,7 +476,7 @@ export class GameScene extends Phaser.Scene {
             navigator.vibrate([200, 50, 200]);
         }
 
-        // Ocultar HUD para el fatality
+        // Hide the HUD for the fatality
         this.tweens.add({
             targets: [
                 this.p1Status,
@@ -497,15 +497,15 @@ export class GameScene extends Phaser.Scene {
 
     async finishGame(isPlayerWin) {
         this.setState(GAME_STATE.GAME_OVER);
-        this.stopContinuousShake(); // Asegurarse de detener la vibración al finalizar el juego
+        this.stopContinuousShake(); // Make sure the shake stops when the game ends
 
         let campaignStatus = null;
 
-        // --- LÓGICA DE CAMPAÑA ---
+        // --- CAMPAIGN LOGIC ---
         if (CampaignManager.isActive()) {
             if (isPlayerWin) {
-                // registerWin devuelve una promesa al subir de nivel (advanceLevel es async):
-                // sin await, LEVEL_UP / CAMPAIGN_COMPLETE se perdían y no se llegaba al epílogo.
+                // registerWin returns a promise when leveling up (advanceLevel is async):
+                // without await, LEVEL_UP / CAMPAIGN_COMPLETE were lost and the epilogue was never reached.
                 const result = await CampaignManager.registerWin();
                 campaignStatus = result ? result.status : null;
             } else {
@@ -514,12 +514,12 @@ export class GameScene extends Phaser.Scene {
             }
         }
 
-        // --- LÓGICA ESTÁNDAR (Racha) ---
+        // --- STANDARD LOGIC (streak) ---
         const winnerName = isPlayerWin ? this.playerName : this.cpuName;
         let streakData = { streak: 0, isNewRecord: false };
 
         if (!CampaignManager.isActive() && !this.isOnline) {
-            // Solo contar racha en Quick Play
+            // Only count the streak in Quick Play
             if (isPlayerWin) {
                 streakData = await DataManager.registerQuickPlayWin();
             } else {
@@ -527,7 +527,7 @@ export class GameScene extends Phaser.Scene {
             }
         }
 
-        // --- ESTADÍSTICAS Y LOGROS (el aviso sale en GAME OVER / menú) ---
+        // --- STATS AND ACHIEVEMENTS (the notice shows in GAME OVER / menu) ---
         const realOnline = Boolean(this.online?.isRealMatch);
         StatsManager.recordMatch({
             mode: realOnline ? 'online' : CampaignManager.isActive() ? 'story' : 'quick',
@@ -554,8 +554,8 @@ export class GameScene extends Phaser.Scene {
                         isCampaign: CampaignManager.isActive(),
                         isOnline: this.isOnline,
                         isWin: isPlayerWin,
-                        opponentName: this.cpuName, // online: el nombre del rival
-                        // Online real: la sala sigue abierta en GAME OVER para ofrecer revancha
+                        opponentName: this.cpuName, // online: the rival's name
+                        // Real online: the room stays open in GAME OVER to offer a rematch
                         room: this.online?.releaseRoom(isPlayerWin) || null,
                     });
                 }
@@ -574,7 +574,7 @@ export class GameScene extends Phaser.Scene {
         });
 
         this.nextRondaBtn.on('pointerup', () => {
-            // Solo actuar si estamos en IDLE (prevención de doble click)
+            // Only act while IDLE (prevents double clicks)
             if (this.currentState !== GAME_STATE.IDLE) return;
             if (this.online?.controlsRounds) {
                 this.online.requestRound();
@@ -585,7 +585,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     switchSides() {
-        // Solo permitir cambio de lado si no estamos jugando activamente
+        // Only allow switching sides when not actively playing
         if (this.currentState !== GAME_STATE.IDLE) return;
 
         this.isPlayerRight = !this.isPlayerRight;
@@ -599,7 +599,7 @@ export class GameScene extends Phaser.Scene {
         const p1TargetX = this.isPlayerRight ? CENTER_X * 1.5 : CENTER_X * 0.5;
         const p2TargetX = this.isPlayerRight ? CENTER_X * 0.5 : CENTER_X * 1.5;
 
-        // Animación de cambio (UI Moves)
+        // Switch animation (UI moves)
         this.tweens.add({
             targets: [
                 this.ui.elements.p1Profile,
@@ -613,17 +613,17 @@ export class GameScene extends Phaser.Scene {
             ease: 'Power2',
         });
 
-        let indicatorBtnRef; // Referencia al botón (mute o config)
-        // Si la máquina está a la derecha (!this.isPlayerRight), el indicador va encima del muteBtn
+        let indicatorBtnRef; // Button reference (mute or config)
+        // If the machine is on the right (!this.isPlayerRight), the indicator goes above muteBtn
         if (!this.isPlayerRight) {
             indicatorBtnRef = this.ui.elements.muteBtn;
         } else {
-            // La máquina está a la izquierda (this.isPlayerRight), el indicador va encima del configBtn
+            // The machine is on the left (this.isPlayerRight), the indicator goes above configBtn
             indicatorBtnRef = this.ui.elements.configBtn;
         }
-        // Posicionar encima del centro del botón, con offset vertical para que esté "arriba"
+        // Place above the button's center, with a vertical offset so it sits "on top"
         const aiIndicatorTargetX = indicatorBtnRef.getBounds().centerX;
-        const aiIndicatorTargetY = indicatorBtnRef.getBounds().top - 10; // 10px por encima del borde superior real del botón
+        const aiIndicatorTargetY = indicatorBtnRef.getBounds().top - 10; // 10px above the button's real top edge
 
         this.tweens.add({
             targets: [
@@ -643,12 +643,12 @@ export class GameScene extends Phaser.Scene {
             y: aiIndicatorTargetY,
             duration: 400,
             ease: 'Power2',
-        }); // Mover también en Y
+        }); // Also move in Y
 
         this.p1Emoji.setFlipX(!this.isPlayerRight);
         this.p2Emoji.setFlipX(this.isPlayerRight);
 
-        // Mover botones y textos
+        // Move buttons and texts
         this.choiceControls.move(this.isPlayerRight, width);
         this.online?.onSwitchSides(width, this.isPlayerRight);
         this.tweens.add({
@@ -671,7 +671,7 @@ export class GameScene extends Phaser.Scene {
         this.choiceControls.resetColors();
     }
 
-    // --- UTILIDADES ---
+    // --- UTILITIES ---
 
     getCpuChoice() {
         return OpponentAI.getChoice(this.difficulty, this.playerStats);
@@ -679,11 +679,11 @@ export class GameScene extends Phaser.Scene {
 
     getDialoguePhrase(speaker, type) {
         if (speaker === 'CPU') {
-            // Usar el oponente actualmente cargado en la escena
+            // Use the opponent currently loaded in the scene
             const enemy = this.currentOpponent;
             const typeKey = type.toLowerCase();
             if (enemy.dialogues && enemy.dialogues[typeKey]) {
-                // Frase propia del rival, traducida si existe (OPP_ZORG_INTRO...)
+                // The rival's own line, translated if it exists (OPP_ZORG_INTRO...)
                 const key = `OPP_${enemy.name}_${type}`;
                 const translated = t(key);
                 return translated === key ? enemy.dialogues[typeKey] : translated;
@@ -701,7 +701,7 @@ export class GameScene extends Phaser.Scene {
     }
 
     showDialogue(isP1, type) {
-        // En Online Versus el rival es una persona: se comunica con emojis, no con frases de CPU
+        // In Online Versus the rival is a person: they communicate with emojis, not CPU lines
         if (this.isOnline && !isP1) return;
 
         const speakerKey = isP1 ? 'P1' : 'CPU';
@@ -716,7 +716,7 @@ export class GameScene extends Phaser.Scene {
             : this.isPlayerRight
               ? CENTER_X * 0.5
               : CENTER_X * 1.5;
-        const targetY = LAYOUT.getAvatarY(height) + 160; // Bajado de 140 a 160 para evitar solapar el avatar
+        const targetY = LAYOUT.getAvatarY(height) + 160; // Moved from 140 to 160 to avoid overlapping the avatar
 
         const color = isP1 ? CONFIG.COLORS.P1_BLUE : CONFIG.COLORS.CPU_RED;
 
@@ -754,7 +754,7 @@ export class GameScene extends Phaser.Scene {
         this.sound.pauseAll();
         if (this.currentState === GAME_STATE.COUNTDOWN || this.currentState === GAME_STATE.LOCKED) {
             this.tweens.pauseAll();
-            // Nota: El timer de CombatUI también usa tweens, así que se pausará
+            // Note: the CombatUI timer also uses tweens, so it will be paused
         }
 
         const { width, height } = this.scale;
@@ -774,7 +774,7 @@ export class GameScene extends Phaser.Scene {
             .text(width / 2, height / 2 + 60, t('TAP_TO_RESUME'), {
                 fontFamily: CONFIG.FONTS.MAIN,
                 fontSize: CONFIG.FONTS.SIZES.NORMAL,
-                color: CONFIG.THEME.primaryStr, // Phaser necesita un color en texto (#rrggbb), no un número
+                color: CONFIG.THEME.primaryStr, // Phaser needs a text color (#rrggbb), not a number
             })
             .setOrigin(0.5);
         this.pauseOverlay.add([bg, txt, subTxt]);

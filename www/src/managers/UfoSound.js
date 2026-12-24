@@ -1,9 +1,9 @@
 import { AudioManager } from './AudioManager.js';
 
-/** Volumen de la nave respecto al de efectos (sonido de fondo: discreto). */
+/** Ship volume relative to the effects volume (background sound: discreet). */
 const LEVEL = 0.3;
 
-/** Salida de audio de Phaser (respeta el silencio) o null si no se puede sonar. */
+/** Phaser audio output (respects mute) or null if no sound can play. */
 function audioOut(scene) {
     const manager = /** @type {any} */ (scene.sound);
     const ctx = manager?.context;
@@ -13,7 +13,7 @@ function audioOut(scene) {
     return { ctx, out: manager.destination || ctx.destination, volume, now: ctx.currentTime };
 }
 
-/** Envolvente: sube, se mantiene y baja. */
+/** Envelope: rises, holds and falls. */
 function envelope(gain, now, seconds, volume, attack = 0.4, release = 0.6) {
     gain.setValueAtTime(0.0001, now);
     gain.exponentialRampToValueAtTime(volume, now + attack);
@@ -22,7 +22,7 @@ function envelope(gain, now, seconds, volume, attack = 0.4, release = 0.6) {
 }
 
 /**
- * "Uuuiuuu" de platillo volante: tono que ondula (vibrato), de un lado al otro del estéreo.
+ * Flying-saucer "woo-ee-oo": a wavering tone (vibrato), from one side of the stereo field to the other.
  * @param {Phaser.Scene} scene
  * @param {{ durationMs: number, fromLeft: boolean }} options
  */
@@ -58,7 +58,7 @@ export function playUfoWarble(scene, { durationMs, fromLeft }) {
 }
 
 /**
- * Zumbido del rayo tractor: grave, con temblor, que sube de tono mientras absorbe.
+ * Tractor beam hum: low, trembling, rising in pitch while it absorbs.
  * @param {Phaser.Scene} scene
  * @param {number} durationMs
  */
@@ -91,7 +91,7 @@ export function playUfoBeam(scene, durationMs) {
     });
 }
 
-/** "Fiuuu" del salto al hiperespacio: barrido rapidísimo hacia agudo. */
+/** Hyperspace jump "fwoosh": a very fast sweep upward. */
 export function playUfoWarp(scene) {
     const a = audioOut(scene);
     if (!a) return;

@@ -1,21 +1,21 @@
 // jest.setup.cjs
 /**
- * Este archivo de configuración de Jest se ejecuta antes de cada suite de pruebas.
- * Su propósito es configurar un entorno simulado (mock) para JSDOM que se parezca
- * lo suficiente a un navegador real y a un entorno de Phaser para que los tests unitarios
- * de la lógica del juego puedan ejecutarse sin necesidad de un canvas o de la librería completa de Phaser.
+ * This Jest setup file runs before each test suite.
+ * Its purpose is to set up a simulated (mock) environment for JSDOM that is close
+ * enough to a real browser and a Phaser environment for the game logic unit tests
+ * to run without needing a canvas or the full Phaser library.
  */
 
 // ===================================================================================
-// MOCKS DE APIS DE NAVEGADOR
+// BROWSER API MOCKS
 // ===================================================================================
 
-// JSDOM no incluye estas APIs por defecto, pero son necesarias para ciertas librerías o código.
+// JSDOM does not include these APIs by default, but some libraries or code need them.
 global.TextEncoder = require('util').TextEncoder;
 global.TextDecoder = require('util').TextDecoder;
 
-// Mock del <canvas> de HTML. Phaser intenta obtener un contexto de renderizado,
-// así que proveemos un objeto falso con funciones vacías para evitar errores.
+// Mock of the HTML <canvas>. Phaser tries to get a rendering context,
+// so we provide a fake object with empty functions to avoid errors.
 HTMLCanvasElement.prototype.getContext = () => {
   return {
     fillRect: () => {},
@@ -45,13 +45,13 @@ HTMLCanvasElement.prototype.getContext = () => {
 };
 
 // ===================================================================================
-// MOCKS DE CLASES DE PHASER
+// PHASER CLASS MOCKS
 // ===================================================================================
 
 /**
- * Clase base para todos los GameObjects de Phaser. Provee métodos comunes
- * que se usan en la mayoría de objetos (como setDepth, setScale, etc.).
- * Los métodos retornan `this` para permitir encadenamiento (fluent API).
+ * Base class for all Phaser GameObjects. Provides common methods
+ * used by most objects (like setDepth, setScale, etc.).
+ * The methods return `this` to allow chaining (fluent API).
  */
 class FakeGameObject {
   constructor(scene, x = 0, y = 0) {
@@ -69,7 +69,7 @@ class FakeGameObject {
   destroy() {}
 }
 
-/** Mock de un Container de Phaser. Hereda de FakeGameObject y añade la habilidad de tener hijos. */
+/** Mock of a Phaser Container. Inherits from FakeGameObject and adds the ability to have children. */
 class Container extends FakeGameObject {
   constructor(scene, x, y, children = []) {
     super(scene, x, y);
@@ -85,13 +85,13 @@ class Container extends FakeGameObject {
   }
 }
 
-/** Mock de un Sprite de Phaser. */
+/** Mock of a Phaser Sprite. */
 class Sprite extends FakeGameObject {
   play() { return this; }
   once() { return this; }
 }
 
-/** Mock de un objeto Text de Phaser, con los métodos necesarios para los tests de UI. */
+/** Mock of a Phaser Text object, with the methods needed for UI tests. */
 class Text extends FakeGameObject {
   constructor(scene, x, y, text) {
     super(scene, x, y);
@@ -103,7 +103,7 @@ class Text extends FakeGameObject {
   setText(t) { this.text = t; return this; }
 }
 
-/** Mock de un objeto Graphics de Phaser. */
+/** Mock of a Phaser Graphics object. */
 class Graphics extends FakeGameObject {
   fillStyle() { return this; }
   fillRoundedRect() { return this; }
@@ -112,11 +112,11 @@ class Graphics extends FakeGameObject {
   clear() { return this; }
 }
 
-/** Mock de una Shape (como Rectangle o Circle) de Phaser, con soporte para eventos. */
+/** Mock of a Phaser Shape (like Rectangle or Circle), with event support. */
 class Shape extends FakeGameObject {
     constructor(scene, x, y) {
         super(scene, x, y);
-        // Simular la API de eventos para poder hacer .on() y .emit() en los tests.
+        // Simulate the events API so we can call .on() and .emit() in tests.
         const eventHandlers = {};
         this.on = jest.fn((event, callback) => {
             eventHandlers[event] = callback;
@@ -132,12 +132,12 @@ class Shape extends FakeGameObject {
 }
 
 // ===================================================================================
-// MOCK DE LA SCENE PRINCIPAL DE PHASER
+// MAIN PHASER SCENE MOCK
 // ===================================================================================
 
 /**
- * Mock de una Scene de Phaser. Provee los 'sistemas' que nuestro código usa,
- * como `add` (para crear GameObjects), `tweens` (para animaciones), y `events`.
+ * Mock of a Phaser Scene. Provides the 'systems' our code uses,
+ * like `add` (to create GameObjects), `tweens` (for animations), and `events`.
  */
 class Scene {
   constructor() {
@@ -159,10 +159,10 @@ class Scene {
 }
 
 // ===================================================================================
-// MOCKS GLOBALES
+// GLOBAL MOCKS
 // ===================================================================================
 
-/** Mock del objeto global de Phaser. */
+/** Mock of the global Phaser object. */
 global.Phaser = {
   Scene,
   GameObjects: {
@@ -175,10 +175,10 @@ global.Phaser = {
 };
 
 /**
- * Mock del API de localStorage. Se usa un objeto `store` para simular el almacenamiento.
- * Todos los métodos son `jest.fn()` para que podamos espiar sus llamadas en los tests.
- * Nota: Este mock no se usa directamente, sino a través del módulo `localStorageMock.js`
- * para evitar conflictos con el localStorage de JSDOM.
+ * localStorage API mock. A `store` object is used to simulate storage.
+ * All methods are `jest.fn()` so we can spy on their calls in tests.
+ * Note: This mock is not used directly, but through the `localStorageMock.js` module
+ * to avoid conflicts with JSDOM's localStorage.
  */
 global.localStorage = {
   store: {},
@@ -196,7 +196,7 @@ global.localStorage = {
   })
 };
 
-/** Mock del objeto global de Capacitor para simular la ejecución en un entorno nativo. */
+/** Mock of the global Capacitor object to simulate running in a native environment. */
 global.Capacitor = {
   Plugins: {
     App: { addListener: jest.fn(() => ({ remove: jest.fn() })) },
@@ -213,23 +213,23 @@ global.Capacitor = {
 };
 
 // ===================================================================================
-// LIMPIEZA GLOBAL
+// GLOBAL CLEANUP
 // ===================================================================================
 
 /**
- * Hook que se ejecuta después de CADA test en TODAS las suites.
- * Es crucial para garantizar el aislamiento de los tests y evitar "fugas" de estado.
+ * Hook that runs after EACH test in ALL suites.
+ * It is crucial to guarantee test isolation and avoid state "leaks".
  */
 afterEach(() => {
-  // Restaura todos los mocks creados con jest.spyOn.
+  // Restores all mocks created with jest.spyOn.
   jest.restoreAllMocks();
 
-  // Limpia nuestro mock de localStorage para que un test no afecte al siguiente.
+  // Clears our localStorage mock so one test doesn't affect the next.
   if (global.localStorage && typeof global.localStorage.clear === 'function') {
     global.localStorage.clear();
   }
 
-  // Limpia todos los mocks de jest.fn() dentro de los plugins de Capacitor.
+  // Clears all jest.fn() mocks inside the Capacitor plugins.
   if (global.Capacitor && global.Capacitor.Plugins) {
     for (const key in global.Capacitor.Plugins) {
       if (global.Capacitor.Plugins[key].reset && typeof global.Capacitor.Plugins[key].reset === 'function') {

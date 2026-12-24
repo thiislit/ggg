@@ -9,7 +9,7 @@ export const MAX_PLAYERS = 2;
 
 let cachedClient = null;
 
-/** Cliente de Supabase (librería cargada en index.html como global `supabase`). */
+/** Supabase client (library loaded in index.html as the global `supabase`). */
 export function getSupabaseClient() {
     if (cachedClient) return cachedClient;
     const lib = globalThis.supabase;
@@ -18,7 +18,7 @@ export function getSupabaseClient() {
     return cachedClient;
 }
 
-/** Código numérico de sala, p. ej. "48213". */
+/** Numeric room code, e.g. "48213". */
 export function generateRoomCode(random = Math.random) {
     const min = 10 ** (ROOM_CODE_LENGTH - 1);
     return String(min + Math.floor(random() * 9 * min));
@@ -29,20 +29,20 @@ function generatePlayerId() {
     return `p-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Datos públicos del jugador que ve el rival. */
+/** Public player data the rival sees. */
 export function createPlayerProfile({ name, avatar, species, planet }) {
     return { id: generatePlayerId(), name, avatar, species, planet };
 }
 
 /**
- * Canal real entre dos jugadores usando Supabase Realtime:
- * - Presence: saber quién está en la sala (máximo 2 jugadores).
- * - Broadcast: mensajes de juego (emojis, y más adelante las jugadas).
- * No necesita tablas en la base de datos.
+ * Real channel between two players using Supabase Realtime:
+ * - Presence: know who is in the room (2 players max).
+ * - Broadcast: game messages (emojis and the moves).
+ * No database tables needed.
  *
- * Eventos locales que emite (vía `on`): 'rival-joined', 'rival-left', 'room-full'
- * y 'connection' { connected } cuando se pierde o recupera la conexión.
- * Un rival que vuelve tras un corte (mismo id) vuelve a emitir 'rival-joined'.
+ * Local events it emits (via `on`): 'rival-joined', 'rival-left', 'room-full'
+ * and 'connection' { connected } when the connection is lost or recovered.
+ * A rival who comes back after a drop (same id) emits 'rival-joined' again.
  */
 export class SupabaseOnlineChannel extends OnlineChannel {
     constructor({ client, roomCode, profile, now = Date.now }) {
@@ -62,8 +62,8 @@ export class SupabaseOnlineChannel extends OnlineChannel {
     }
 
     /**
-     * Se conecta a la sala SIN anunciarse todavía y devuelve quién está dentro.
-     * Así el lobby puede decidir: sala ocupada, vacía o llena.
+     * Connects to the room WITHOUT announcing itself yet and returns who is inside.
+     * That way the lobby can decide: room taken, empty or full.
      */
     connect() {
         return new Promise((resolve, reject) => {
@@ -107,7 +107,7 @@ export class SupabaseOnlineChannel extends OnlineChannel {
                 if (status === 'SUBSCRIBED') {
                     if (!subscribed) {
                         subscribed = true;
-                        // Si la sala está vacía puede que no llegue ningún 'sync': no esperamos para siempre.
+                        // If the room is empty no 'sync' may arrive: we don't wait forever.
                         firstSyncTimer = setTimeout(succeed, FIRST_SYNC_TIMEOUT_MS);
                     } else {
                         this.onReconnected();
@@ -124,10 +124,10 @@ export class SupabaseOnlineChannel extends OnlineChannel {
         });
     }
 
-    /** Se anuncia en la sala: a partir de aquí el rival nos ve. */
+    /** Announces itself in the room: from here on the rival sees us. */
     async enter() {
         if (!this.channel || this.closed) return;
-        // Se guarda para volver a anunciarse igual (mismo joinedAt) tras una reconexión
+        // Kept so we can announce ourselves the same way (same joinedAt) after a reconnection
         this.trackedMeta = { ...this.profile, joinedAt: this.now() };
         await this.channel.track(this.trackedMeta);
         this.entered = true;
@@ -135,8 +135,8 @@ export class SupabaseOnlineChannel extends OnlineChannel {
     }
 
     /**
-     * Supabase reconecta solo y vuelve a entrar al canal, pero NO vuelve a anunciar
-     * la presencia: hay que hacer track otra vez o el rival nos daría por desconectados.
+     * Supabase reconnects on its own and re-enters the channel, but does NOT announce
+     * presence again: we must track again or the rival would consider us disconnected.
      */
     onReconnected() {
         if (!this.connected) {
@@ -154,7 +154,7 @@ export class SupabaseOnlineChannel extends OnlineChannel {
         this.receive('connection', { connected: false });
     }
 
-    /** Miembros de la sala ordenados por llegada (el primero es el anfitrión). */
+    /** Room members sorted by arrival (the first one is the host). */
     getMembers() {
         const state = this.channel?.presenceState?.() || {};
         return Object.values(state)
@@ -168,10 +168,10 @@ export class SupabaseOnlineChannel extends OnlineChannel {
     }
 
     /**
-     * Espera hasta `timeoutMs` a que aparezca alguien en la sala (sin anunciarse).
-     * Sirve al unirse justo después de que el anfitrión creó la sala: su presencia
-     * puede tardar un momento en propagarse y la primera lista llegar vacía.
-     * @returns {Promise<any[]>} los miembros presentes (vacío si nadie apareció a tiempo)
+     * Waits up to `timeoutMs` for someone to appear in the room (without announcing).
+     * Useful when joining right after the host created the room: their presence
+     * may take a moment to propagate and the first list may arrive empty.
+     * @returns {Promise<any[]>} the members present (empty if nobody appeared in time)
      */
     waitForOthers(timeoutMs) {
         const others = this.getOthers();
@@ -218,8 +218,8 @@ export class SupabaseOnlineChannel extends OnlineChannel {
 
     send(type, data) {
         if (this.closed || !this.channel) return;
-        // Sin conexión no se envía: Supabase caería a su API REST (en vías de retirarse y
-        // gasta cuota). OnlineMatch reenvía lo pendiente en cuanto se recupera la conexión.
+        // Nothing is sent while offline: Supabase would fall back to its REST API (being retired and
+        // it uses quota). OnlineMatch resends what is pending as soon as the connection is back.
         if (typeof this.channel.state === 'string' && this.channel.state !== 'joined') return;
         this.channel.send({ type: 'broadcast', event: 'msg', payload: { type, data } });
     }

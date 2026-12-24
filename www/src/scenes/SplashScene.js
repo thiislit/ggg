@@ -20,16 +20,16 @@ export class SplashScene extends Phaser.Scene {
     preload() {
         const { width, height } = this.scale;
 
-        // --- TÍTULO (Durante Carga) ---
+        // --- TITLE (while loading) ---
         this.tempTitle = this.createRingTitle(width / 2, height * 0.3);
 
-        // --- BARRA DE CARGA RETRO-ESTILIZADA ---
+        // --- RETRO-STYLED LOADING BAR ---
         const progressBarWidth = 320;
         const progressBarHeight = 24;
         const x = width / 2 - progressBarWidth / 2;
         const y = height / 2 + 100;
 
-        // Fondo de la barra (Marco pixelado)
+        // Bar background (pixelated frame)
         const progressBox = this.add.graphics();
         progressBox.lineStyle(4, 0x555555, 1);
         progressBox.strokeRect(x, y, progressBarWidth, progressBarHeight);
@@ -41,10 +41,10 @@ export class SplashScene extends Phaser.Scene {
         this.load.on('progress', (value) => {
             progressBar.clear();
 
-            // Color de la barra (Cian neón estilo retro)
+            // Bar color (retro neon cyan)
             progressBar.fillStyle(CONFIG.COLORS.P1_BLUE, 1);
 
-            // Dibujar barra segmentada (estilo bloques)
+            // Draw a segmented bar (block style)
             const padding = 4;
             const fullWidth = (progressBarWidth - padding * 2) * value;
             const segmentWidth = 10;
@@ -74,22 +74,22 @@ export class SplashScene extends Phaser.Scene {
             });
         });
 
-        // --- CARGA DINÁMICA DESDE MANIFIESTO ---
+        // --- DYNAMIC LOADING FROM THE MANIFEST ---
 
-        // 1. Scripts externos
+        // 1. External scripts
         this.load.script(
             'webfont',
             'https://ajax.googleapis.com/ajax/libs/webfont/1.6.26/webfont.js'
         );
 
-        // 2. Audio (SFX, Música, Fatalities, etc.)
+        // 2. Audio (SFX, music, fatalities, etc.)
         Object.values(ASSETS.AUDIO)
             .flat()
             .forEach((audio) => {
                 this.load.audio(audio.key, audio.path);
             });
 
-        // 3. Imágenes (Fondos, Avatares)
+        // 3. Images (avatars, UI)
         Object.values(ASSETS.IMAGES)
             .flat()
             .forEach((img) => {
@@ -103,52 +103,52 @@ export class SplashScene extends Phaser.Scene {
     }
 
     async create() {
-        // Inicializar todos los datos del juego desde el almacenamiento
+        // Initialize all game data from storage
         await DataManager.init();
-        // Foto propia del jugador (pixel art) lista antes de que alguna escena la dibuje
+        // The player's own photo (pixel art) ready before any scene draws it
         await loadCustomAvatarTexture(this);
-        await Onboarding.init(); // consejos ya vistos y última versión abierta
-        await StatsManager.init(); // estadísticas y logros
+        await Onboarding.init(); // tips already seen and last version opened
+        await StatsManager.init(); // stats and achievements
 
-        // Inicializar tema de colores antes de que nada se dibuje
+        // Initialize the color theme before anything is drawn
         const savedBg = DataManager.getBgTheme();
         CONFIG.THEME.setFromPalette(savedBg);
 
-        // Inicializar estado de Mute
+        // Initialize mute state
         this.sound.mute = DataManager.isMuted();
 
-        // Inicializar gestor de audio
+        // Initialize the audio manager
         await AudioManager.init(this);
 
-        // Iniciar el fondo animado en paralelo
+        // Start the animated background in parallel
         this.scene.launch('BackgroundScene');
         this.scene.sendToBack('BackgroundScene');
         this.scene.bringToTop();
 
-        // --- ZONA SEGURA (notch / cámara / barra de gestos), en unidades del juego ---
+        // --- SAFE AREA (notch / camera / gesture bar), in game units ---
         const updateSafeArea = () => {
             const insets = getSafeInsets();
             this.game.registry.set('safeTop', insets.top);
             this.game.registry.set('safeBottom', insets.bottom);
         };
         updateSafeArea();
-        // Capacitor publica las zonas un instante después de cargar la página
+        // Capacitor publishes the areas a moment after the page loads
         this.time.delayedCall(400, updateSafeArea);
         window.addEventListener('resize', updateSafeArea);
 
         this.sound.pauseOnBlur = false;
 
         const unlockAudio = () => {
-            // Solo Web Audio tiene `context`; con audio HTML5 no existe y no hay nada que desbloquear
+            // Only Web Audio has `context`; with HTML5 audio it does not exist and there is nothing to unlock
             const audioContext = /** @type {Phaser.Sound.WebAudioSoundManager} */ (this.sound)
                 .context;
             if (audioContext && audioContext.state === 'suspended') {
                 audioContext.resume();
             }
 
-            // Lógica inteligente: Solo reproducir si estamos en escenas que permiten música
+            // Smart logic: only play in scenes that allow music
             // const activeKey = this.scene.key; // SplashScene
-            // O podemos chequear el Manager de escenas global
+            // Or we can check the global scene manager
             const currentScenes = this.game.scene.getScenes(true);
             const isStoryActive = currentScenes.some((s) => s.scene.key === 'StoryScene');
             const isProfileActive = currentScenes.some((s) => s.scene.key === 'ProfileScene');
@@ -173,14 +173,14 @@ export class SplashScene extends Phaser.Scene {
         document.addEventListener('click', unlockAudio);
         document.addEventListener('touchstart', unlockAudio);
 
-        // Limpieza obligatoria al salir de la escena
+        // Mandatory cleanup when leaving the scene
         this.events.once('shutdown', removeAudioListeners);
 
         // --- AUTO-JUMP DEBUG LOGIC ---
         const urlParams = new URLSearchParams(window.location.search);
 
-        // Link de invitación (?room=12345): el menú principal entra directo a esa sala.
-        // Se quita de la barra de direcciones para que recargar no vuelva a unirse.
+        // Invite link (?room=12345): the main menu goes straight into that room.
+        // It is removed from the address bar so reloading does not join again.
         const inviteCode = readInviteCode(window.location.search);
         if (inviteCode) {
             this.registry.set('inviteRoom', inviteCode);
@@ -193,14 +193,14 @@ export class SplashScene extends Phaser.Scene {
             );
         }
 
-        // MODO RESET (Para desarrollo)
+        // RESET MODE (for development)
         if (urlParams.has('reset')) {
             console.warn('RESETTING GAME DATA...');
             DataManager.clear();
-            // O simplemente continuar como usuario nuevo:
+            // Or simply continue as a new user:
         }
 
-        // --- CREAR ANIMACIONES GLOBALES ---
+        // --- CREATE GLOBAL ANIMATIONS ---
         const allAnims = [
             {
                 key: ASSET_KEYS.ANIMATIONS.ANIM_EARTH,
@@ -266,7 +266,7 @@ export class SplashScene extends Phaser.Scene {
             }
         });
 
-        // Mantener planet_rotate como alias para Earth por compatibilidad
+        // Keep planet_rotate as an alias for Earth for compatibility
         if (!this.anims.exists(ASSET_KEYS.ANIMATIONS.PLANET_ROTATE)) {
             this.anims.create({
                 key: ASSET_KEYS.ANIMATIONS.PLANET_ROTATE,
@@ -279,7 +279,7 @@ export class SplashScene extends Phaser.Scene {
             });
         }
 
-        // Parámetro ?level=
+        // ?level= parameter
         const startLevel = urlParams.get('level');
         if (startLevel) {
             this.time.delayedCall(200, () => {
@@ -290,7 +290,7 @@ export class SplashScene extends Phaser.Scene {
             return;
         }
 
-        // Parámetro ?scene=
+        // ?scene= parameter
         const startScene = urlParams.get('scene');
         if (startScene) {
             this.time.delayedCall(200, () => {
@@ -325,7 +325,7 @@ export class SplashScene extends Phaser.Scene {
             return;
         }
 
-        // Verificación de seguridad: Si WebFont no cargó (offline), iniciar igual
+        // Safety check: if WebFont did not load (offline), start anyway
         if (typeof WebFont === 'undefined') {
             console.warn('WebFont no disponible. Iniciando modo offline.');
             this.buildScene();
@@ -350,10 +350,10 @@ export class SplashScene extends Phaser.Scene {
         const fontSize = '48px';
         const color = CONFIG.COLORS.TEXT_MAIN;
 
-        // --- ANILLOS CONCÉNTRICOS ESTILO PIXEL-ART (Nítidos) ---
+        // --- PIXEL-ART CONCENTRIC RINGS (crisp) ---
         const rings = this.add.graphics();
 
-        // Dibujamos anillos sólidos con opacidades fijas para evitar el blur
+        // We draw solid rings with fixed opacities to avoid blur
         rings.lineStyle(8, 0x000000, 0.5);
         rings.strokeCircle(0, 0, radius + 20);
 
@@ -431,7 +431,7 @@ export class SplashScene extends Phaser.Scene {
             ease: 'Sine.easeInOut',
         });
 
-        // Efecto Neón
+        // Neon effect
         const colorCycle = { h: 0.33 };
         this.tweens.add({
             targets: colorCycle,
@@ -448,7 +448,7 @@ export class SplashScene extends Phaser.Scene {
             },
         });
 
-        // BOTÓN DE INICIO PREMIUM (Estilo Arcade con Parpadeo)
+        // PREMIUM START BUTTON (arcade style with blinking)
         const startBtn = new RetroButton(
             this,
             width / 2,
@@ -456,10 +456,10 @@ export class SplashScene extends Phaser.Scene {
             t('TAP_TO_START'),
             CONFIG.COLORS.P1_BLUE,
             () => {
-                // Transición de salida profesional más rápida (400ms)
+                // Faster professional exit transition (400ms)
                 this.cameras.main.fadeOut(400, 0, 0, 0);
                 this.cameras.main.once('camerafadeoutcomplete', () => {
-                    // Pequeño delay de seguridad (50ms) para asegurar negro total
+                    // Small safety delay (50ms) to ensure full black
                     this.time.delayedCall(50, () => {
                         if (!DataManager.hasSeenIntro()) {
                             this.scene.start('StoryScene');
@@ -471,18 +471,18 @@ export class SplashScene extends Phaser.Scene {
             }
         );
 
-        // Añadir parpadeo clásico estilo Arcade
+        // Add classic arcade-style blinking
         this.tweens.add({
             targets: startBtn,
             alpha: 0.3,
             duration: 600,
             yoyo: true,
             repeat: -1,
-            ease: 'Steps(1)', // Cambio brusco para estilo retro
+            ease: 'Steps(1)', // Abrupt change for retro style
         });
 
-        // Primera vez que se abre el juego: elegir idioma (se puede cambiar en OPTIONS).
-        // Al elegir, la pantalla de inicio se vuelve a dibujar ya en ese idioma.
+        // First time the game opens: choose the language (it can be changed in OPTIONS).
+        // When choosing, the start screen is redrawn in that language.
         if (!DataManager.hasChosenLanguage()) {
             this.scene.launch('LanguageScene');
             this.scene.bringToTop('LanguageScene');

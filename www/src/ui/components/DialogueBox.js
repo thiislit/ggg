@@ -37,7 +37,7 @@ export class DialogueBox extends Phaser.GameObjects.Container {
         const bubbleHeight = Math.max(80, measureText.height + padding * 2);
         measureText.destroy();
 
-        // Background and Border: ventana 16 bits, o el globo plano sin WebGL
+        // Background and border: 16-bit window, or the flat bubble without WebGL
         const frame = addPixelFrame(
             this.scene,
             PIXEL_SKIN.PANEL,
@@ -76,7 +76,7 @@ export class DialogueBox extends Phaser.GameObjects.Container {
         });
     }
 
-    /** Globo plano anterior (sin WebGL). */
+    /** Previous flat bubble (no WebGL). */
     drawFlatBubble(bg, bubbleWidth, bubbleHeight) {
         bg.fillStyle(0x000000, 0.8);
         bg.fillRoundedRect(

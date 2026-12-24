@@ -4,14 +4,14 @@ const {
     createPlayerProfile,
 } = require('./SupabaseOnlineChannel.js');
 
-/** Canal falso que imita la API de Supabase Realtime (presence + broadcast). */
+/** Fake channel that mimics the Supabase Realtime API (presence + broadcast). */
 class FakeRealtimeChannel {
     constructor(name, options) {
         this.name = name;
         this.options = options;
         this.listeners = [];
         this.presence = {};
-        this.state = 'closed'; // estado del canal, como en Supabase
+        this.state = 'closed'; // channel state, as in Supabase
         this.sent = [];
         this.untracked = false;
     }
@@ -35,7 +35,7 @@ class FakeRealtimeChannel {
     send(message) {
         this.sent.push(message);
     }
-    // --- helpers de test ---
+    // --- test helpers ---
     setStatus(status) {
         this.state = status === 'SUBSCRIBED' ? 'joined' : 'errored';
         this.statusCallback(status);
@@ -129,7 +129,7 @@ describe('SupabaseOnlineChannel', () => {
             { id: 'a', joinedAt: 1 },
             { id: 'b', joinedAt: 2 },
         ]);
-        await online.enter(); // joinedAt 1000 -> tercero
+        await online.enter(); // joinedAt 1000 -> third
 
         expect(full).toHaveBeenCalled();
     });
@@ -184,16 +184,16 @@ describe('SupabaseOnlineChannel', () => {
         const onConnection = jest.fn();
         online.on('connection', onConnection);
 
-        // Corte: el servidor deja de vernos
+        // Drop: the server stops seeing us
         channel.setStatus('CHANNEL_ERROR');
         delete channel.presence.me;
         expect(onConnection).toHaveBeenLastCalledWith({ connected: false });
 
-        // Supabase reconecta solo y vuelve a llamar con SUBSCRIBED
+        // Supabase reconnects on its own and calls again with SUBSCRIBED
         channel.setStatus('SUBSCRIBED');
         await Promise.resolve();
         expect(onConnection).toHaveBeenLastCalledWith({ connected: true });
-        expect(channel.presence.me[0]).toEqual(firstMeta); // mismo joinedAt: conserva su puesto
+        expect(channel.presence.me[0]).toEqual(firstMeta); // same joinedAt: keeps its place
     });
 
     it('emits rival-joined again when the same rival comes back after a drop', async () => {
@@ -242,7 +242,7 @@ describe('SupabaseOnlineChannel', () => {
         const { online, getChannel } = setup();
         const connecting = online.connect();
         getChannel().setStatus('SUBSCRIBED');
-        getChannel().sync(); // primera lista: vacía (el anfitrión aún no se propagó)
+        getChannel().sync(); // first list: empty (the host hasn't propagated yet)
         await expect(connecting).resolves.toEqual([]);
 
         const waiting = online.waitForOthers(4000);

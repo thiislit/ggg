@@ -1,23 +1,23 @@
 import { GAME_WIDTH, GAME_HEIGHT } from '../constants/game.js';
 
 /**
- * Pantalla completa en cualquier teléfono.
+ * Full screen on any phone.
  *
- * El juego se diseñó a 720x1280 (16:9), pero los teléfonos actuales son más alargados
- * (19.5:9, 20:9...). Para no dejar franjas negras, el ancho queda fijo en 720 y el alto
- * se calcula según la proporción real de la pantalla.
+ * The game was designed at 720x1280 (16:9), but current phones are taller
+ * (19.5:9, 20:9...). To avoid black bars, the width stays fixed at 720 and the height
+ * is computed from the screen's real aspect ratio.
  *
- * La zona de la cámara (notch, isla, cámara perforada) se lee de las "safe areas":
- * - App Android (Capacitor): variables CSS --safe-area-inset-* que inyecta SystemBars.
- * - iOS / navegador: env(safe-area-inset-*) (requiere viewport-fit=cover en index.html).
+ * The camera area (notch, island, punch-hole camera) is read from the "safe areas":
+ * - Android app (Capacitor): CSS variables --safe-area-inset-* injected by SystemBars.
+ * - iOS / browser: env(safe-area-inset-*) (requires viewport-fit=cover in index.html).
  */
 
-/** Alto máximo (21:9). Más alargado que esto se ajusta con franjas, para no deformar el diseño. */
+/** Maximum height (21:9). Anything taller is letterboxed, so the design isn't distorted. */
 export const MAX_GAME_HEIGHT = 1700;
 
 /**
- * Alto del juego para una pantalla de `viewWidth` x `viewHeight` (en píxeles CSS).
- * Nunca menos que el diseño original (tablets y plegables abiertos se ven como antes).
+ * Game height for a `viewWidth` x `viewHeight` screen (in CSS pixels).
+ * Never less than the original design (tablets and open foldables look as before).
  */
 export function computeGameHeight(viewWidth, viewHeight) {
     if (!viewWidth || !viewHeight) return GAME_HEIGHT;
@@ -25,7 +25,7 @@ export function computeGameHeight(viewWidth, viewHeight) {
     return Math.min(MAX_GAME_HEIGHT, Math.max(GAME_HEIGHT, height));
 }
 
-/** Lee un inset en píxeles CSS: primero la variable de Capacitor y si no, env(). */
+/** Reads an inset in CSS pixels: first the Capacitor variable, otherwise env(). */
 function readInset(side, doc = globalThis.document) {
     if (!doc?.body) return 0;
     const fromVar = parseFloat(
@@ -42,8 +42,8 @@ function readInset(side, doc = globalThis.document) {
 }
 
 /**
- * Zonas seguras en unidades del juego (las del canvas de 720 de ancho).
- * @param {number} viewWidth Ancho visible en píxeles CSS
+ * Safe areas in game units (those of the 720-wide canvas).
+ * @param {number} viewWidth Visible width in CSS pixels
  * @returns {{ top: number, bottom: number }}
  */
 export function getSafeInsets(viewWidth = globalThis.innerWidth) {
@@ -55,8 +55,8 @@ export function getSafeInsets(viewWidth = globalThis.innerWidth) {
 }
 
 /**
- * Posición vertical que respeta la zona de la cámara: `y` si ya está por debajo,
- * o justo debajo del notch (+ `margin`) si quedaría tapado.
+ * Vertical position that respects the camera area: `y` if it is already below,
+ * or just below the notch (+ `margin`) if it would be covered.
  * @param {{ game: { registry: { get: (key: string) => any } } }} scene
  */
 export function belowSafeTop(scene, y, margin = 40) {
@@ -65,8 +65,8 @@ export function belowSafeTop(scene, y, margin = 40) {
 }
 
 /**
- * Igual que `belowSafeTop` pero para el borde inferior (barra de inicio del iPhone,
- * esquinas redondeadas): `y` si ya está por encima, o subido lo necesario.
+ * Same as `belowSafeTop` but for the bottom edge (iPhone home bar,
+ * rounded corners): `y` if it is already above, or raised as needed.
  * @param {{ scale: { height: number }, game: { registry: { get: (key: string) => any } } }} scene
  */
 export function aboveSafeBottom(scene, y, margin = 30) {

@@ -8,10 +8,10 @@ import { LANGUAGES, detectDeviceLanguage } from '../managers/I18n.js';
 import { pixelText } from '../ui/components/PixelText.js';
 
 /**
- * Primera vez que se abre el juego: elegir idioma (ENGLISH / ESPAÑOL).
- * Los textos de esta pantalla van en los dos idiomas (aún no se sabe cuál lee el jugador).
- * El idioma del teléfono aparece primero y resaltado. Emite 'language-chosen' al elegir.
- * Se puede cambiar después en OPTIONS → LANGUAGE.
+ * First time the game opens: choose the language (ENGLISH / ESPAÑOL).
+ * This screen's texts are in both languages (we don't know yet which one the player reads).
+ * The phone's language appears first and highlighted. Emits 'language-chosen' on choosing.
+ * It can be changed later in OPTIONS → LANGUAGE.
  */
 export class LanguageScene extends Phaser.Scene {
     constructor() {
@@ -40,7 +40,7 @@ export class LanguageScene extends Phaser.Scene {
         text(top + 70, 'LANGUAGE\nIDIOMA', '24px', colors.PRIMARY_STR);
         text(top + 150, 'CHOOSE YOUR LANGUAGE\nELIGE TU IDIOMA', '11px', CONFIG.PALETTE.SUBTLE_STR);
 
-        // El idioma del teléfono, primero y resaltado
+        // The phone's language, first and highlighted
         const suggested = detectDeviceLanguage();
         const ordered = [
             ...LANGUAGES.filter((l) => l.code === suggested),

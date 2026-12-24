@@ -3,17 +3,17 @@ import { LAYOUT } from '../../data/Layout.js';
 import { PIXEL_SKIN, addPixelFrame, canUsePixelFrames } from './PixelFrame.js';
 import { t } from '../../managers/I18n.js';
 
-/** Barra 16 bits: bloques por lado, del botón PLAY hacia fuera. */
+/** 16-bit bar: blocks per side, from the PLAY button outward. */
 const SEGMENTS = 10;
 const BAR_HEIGHT = 28;
 const BAR_PIXEL = 2;
-/** Distancia desde el centro donde empieza la barra (deja libre el botón PLAY). */
+/** Distance from the center where the bar starts (leaves the PLAY button free). */
 const INNER_GAP = 70;
 const WARNING_COLOR = 0xff0000;
 
 /**
- * Una barra de tiempo 16 bits: ventana pixel + bloques que se apagan desde fuera
- * hacia el centro. Imita lo que CombatUI espera de la barra plana
+ * A 16-bit time bar: pixel window + blocks that switch off from the outside
+ * toward the center. Mimics what CombatUI expects from the flat bar
  * (setVisible, alpha, setFillStyle...).
  */
 class PixelTimeBar extends Phaser.GameObjects.Container {
@@ -33,7 +33,7 @@ class PixelTimeBar extends Phaser.GameObjects.Container {
         const gap = 4;
         const inner = length - border * 2;
         const segmentWidth = (inner - gap * (SEGMENTS - 1)) / SEGMENTS;
-        /** Bloques ordenados del centro (0) hacia fuera. */
+        /** Blocks ordered from the center (0) outward. */
         this.segments = Array.from({ length: SEGMENTS }, (_, i) => {
             const offset = border + segmentWidth / 2 + i * (segmentWidth + gap);
             return scene.add.rectangle(
@@ -53,14 +53,14 @@ class PixelTimeBar extends Phaser.GameObjects.Container {
         return this;
     }
 
-    /** @param {number} fraction Tiempo restante (1 = lleno, 0 = vacío) */
+    /** @param {number} fraction Remaining time (1 = full, 0 = empty) */
     setRemaining(fraction) {
         const visible = Math.ceil(fraction * SEGMENTS);
         this.segments.forEach((segment, i) => segment.setVisible(i < visible));
     }
 }
 
-/** Visualización y ciclo de vida de las barras de tiempo de una ronda. */
+/** Display and lifecycle of a round's time bars. */
 export class CombatTimer {
     constructor(scene, elements) {
         this.scene = scene;
@@ -137,7 +137,7 @@ export class CombatTimer {
             .setDepth(102);
     }
 
-    /** Versión 16 bits: dos barras de bloques simétricas (no necesitan máscaras). */
+    /** 16-bit version: two symmetric block bars (they need no masks). */
     initPixelBars(width, barY) {
         this.pixelBars = true;
         const centerX = width / 2;
@@ -173,7 +173,7 @@ export class CombatTimer {
     }
 
     updatePositions(isPlayerRight, width) {
-        if (this.pixelBars) return; // simétricas: no cambian al cambiar de lado
+        if (this.pixelBars) return; // symmetric: they don't change when switching sides
         const { timeBar1, timeBar2, maskLeft, maskRight } = this.elements;
         if (isPlayerRight) {
             timeBar1

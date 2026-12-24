@@ -1,6 +1,6 @@
 // www/src/ui/components/Switch.test.js
 
-// Mocks de dependencias locales antes de cualquier import
+// Mocks of local dependencies before any import
 jest.mock('../../data/config.js', () => ({
     CONFIG: {
         THEME: {
@@ -22,18 +22,18 @@ jest.mock('../../data/config.js', () => ({
 
 jest.mock('../../constants/AssetKeys.js', () => ({
     ASSET_KEYS: {
-        AUDIO: { SFX_BUTTON: 'sfx_button' }, // Solo la clave necesaria
+        AUDIO: { SFX_BUTTON: 'sfx_button' }, // Only the key needed
     },
 }));
 
 jest.mock('../../managers/AudioManager.js', () => ({
     AudioManager: {
         playSFX: jest.fn(),
-        // otros métodos si son usados en Switch
+        // other methods if used in Switch
     },
 }));
 
-// Ahora hacemos el import normal del componente (después de los mocks)
+// Now we do the normal component import (after the mocks)
 const { Switch } = require('./Switch.js');
 const { AudioManager } = require('../../managers/AudioManager.js');
 const { ASSET_KEYS } = require('../../constants/AssetKeys.js'); // Add this import
@@ -42,7 +42,7 @@ describe('Switch Component', () => {
     let mockScene;
 
     beforeEach(() => {
-        // Configuramos un "scene" mock que Phaser necesita
+        // Set up a "scene" mock that Phaser needs
         mockScene = new Phaser.Scene();
         jest.clearAllMocks();
     });
@@ -55,17 +55,17 @@ describe('Switch Component', () => {
     test('should call AudioManager.playSFX when toggled', () => {
         const instance = new Switch(mockScene, 0, 0, false, jest.fn());
 
-        // Simular el evento de usuario
+        // Simulate the user event
         instance.inputArea.emit('pointerup');
 
-        // Verificar que AudioManager.playSFX se haya llamado
+        // Check that AudioManager.playSFX was called
         expect(AudioManager.playSFX).toHaveBeenCalledWith(mockScene, ASSET_KEYS.AUDIO.SFX_BUTTON);
     });
 
     test('should redraw when refreshColors is called', () => {
         const instance = new Switch(mockScene, 0, 0, false, jest.fn());
 
-        // Espiar el método drawSwitch *después* de que el constructor lo haya llamado una vez
+        // Spy on the drawSwitch method *after* the constructor called it once
         const drawSwitchSpy = jest.spyOn(instance, 'drawSwitch');
 
         instance.refreshColors();

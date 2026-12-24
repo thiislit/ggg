@@ -8,15 +8,15 @@ const BADGE_DEPTH = 1550;
 const W = 132;
 const H = 96;
 
-/** Color de cada nivel de racha (1 = tema, 2 = oro, 3 = oro + fuego). */
+/** Color of each streak level (1 = theme, 2 = gold, 3 = gold + fire). */
 function tierColor(tier) {
     return tier >= 2 ? CONFIG.PALETTE.GOLD : CONFIG.THEME.primary;
 }
 
 /**
- * Insignia de racha en el centro del combate: "RACHA / x3 / ¡EN LLAMAS!".
- * Aparece desde 2 rondas ganadas seguidas, más grande y dorada al subir.
- * Si se pierde una racha de 2 o más, la insignia se rompe y cae.
+ * Streak badge in the center of the combat: "STREAK / x3 / ON FIRE!".
+ * Appears from 2 rounds won in a row, bigger and golden as it rises.
+ * If a streak of 2 or more is lost, the badge breaks and falls.
  */
 export class StreakBadge {
     constructor(scene) {
@@ -28,7 +28,7 @@ export class StreakBadge {
      * @param {number} x
      * @param {number} y
      * @param {{ value: number, broken: number }} streak
-     * @param {number} delay ms tras el choque
+     * @param {number} delay ms after the clash
      */
     show(x, y, { value, broken }, delay = 0) {
         this.hide();
@@ -80,7 +80,7 @@ export class StreakBadge {
         });
         if (tier >= 2) {
             sparkBurst(this.scene, x, y, CONFIG.PALETTE.GOLD_STR, tier === 3 ? 40 : 22);
-            // Latido continuo mientras dure
+            // Continuous pulse while it lasts
             this.scene.tweens.add({
                 targets: badge,
                 scale: 1.12 + 0.08 * tier,

@@ -16,7 +16,7 @@ export class FatalityManager {
     }
 
     playRockFatality(target, attacker, isPlayerWin, onComplete) {
-        // --- SMASH DE ROCA ---
+        // --- ROCK SMASH ---
         AudioManager.playSFX(this.scene, 'fatality_rock');
         this.scene.cameras.main.shake(4000, 0.05);
         this.scene.cameras.main.flash(500, 255, 255, 255);
@@ -37,7 +37,7 @@ export class FatalityManager {
     }
 
     playPaperFatality(target, attacker, isPlayerWin, onComplete) {
-        // --- WRAP DE PAPEL ---
+        // --- PAPER WRAP ---
         AudioManager.playSFX(this.scene, 'fatality_paper');
         target.setTint(CONFIG.PALETTE.OFF);
 
@@ -63,7 +63,7 @@ export class FatalityManager {
     }
 
     playScissorFatality(target, attacker, isPlayerWin, onComplete) {
-        // --- CORTE LETAL ---
+        // --- LETHAL CUT ---
         AudioManager.playSFX(this.scene, 'fatality_scissor');
         const slash = this.scene.add.graphics();
         slash.lineStyle(10, 0xffffff);

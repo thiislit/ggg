@@ -1,15 +1,15 @@
-// Helper para persistencia de datos usando Capacitor Preferences
-// Si no estamos en móvil, cae automáticamente a localStorage
+// Helper for data persistence using Capacitor Preferences
+// When not on mobile, it automatically falls back to localStorage
 
-// Función utilitaria para obtener las preferencias activas
+// Utility function to get the active preferences
 const getActivePreferences = () =>
     window.Capacitor && window.Capacitor.Plugins ? window.Capacitor.Plugins.Preferences : null;
 
-// Usamos el mock en entorno de test (cargado con require para evitar que se incluya en el bundle de producción)
-// y el real en producción/desarrollo.
+// We use the mock in the test environment (loaded with require so it isn't included in the production bundle)
+// and the real one in production/development.
 const getActiveLocalStorage = () => {
-    // Esta comprobación asegura que el código se ejecute de forma segura en ambos entornos.
-    // `process` solo existe en el entorno de Node.js (y por lo tanto, en Jest).
+    // This check ensures the code runs safely in both environments.
+    // `process` only exists in the Node.js environment (and therefore in Jest).
     if (typeof process !== 'undefined' && process.env.NODE_ENV === 'test') {
         return require('./__mocks__/localStorageMock.js').localStorageMock;
     }
@@ -18,7 +18,7 @@ const getActiveLocalStorage = () => {
 
 export const Storage = {
     /**
-     * Obtiene un valor y lo parsea automáticamente desde JSON para preservar tipos.
+     * Gets a value and parses it automatically from JSON to preserve types.
      */
     async get(key, defaultValue) {
         const preferences = getActivePreferences();
@@ -37,20 +37,20 @@ export const Storage = {
 
             if (rawValue === null) return defaultValue;
 
-            // Intentar parsear JSON para recuperar tipos (number, boolean, object)
+            // Try to parse JSON to recover types (number, boolean, object)
             try {
                 return JSON.parse(rawValue);
             } catch {
-                return rawValue; // Si no es JSON, devolver como string
+                return rawValue; // If it isn't JSON, return it as a string
             }
         } catch (e) {
-            console.error(`[Storage] Fallo al leer ${key}:`, e);
+            console.error(`[Storage] Failed to read ${key}:`, e);
             return defaultValue;
         }
     },
 
     /**
-     * Guarda un valor convirtiéndolo a JSON.
+     * Saves a value converting it to JSON.
      */
     async set(key, value) {
         const preferences = getActivePreferences();
@@ -63,12 +63,12 @@ export const Storage = {
                 localStorage.setItem(key, stringValue);
             }
         } catch (e) {
-            console.error(`[Storage] Fallo al guardar ${key}:`, e);
+            console.error(`[Storage] Failed to save ${key}:`, e);
         }
     },
 
     /**
-     * Elimina una clave específica.
+     * Removes a specific key.
      */
     async remove(key) {
         const preferences = getActivePreferences();
@@ -80,12 +80,12 @@ export const Storage = {
                 localStorage.removeItem(key);
             }
         } catch (e) {
-            console.error(`[Storage] Fallo al eliminar ${key}:`, e);
+            console.error(`[Storage] Failed to remove ${key}:`, e);
         }
     },
 
     /**
-     * Limpia todo el almacenamiento relacionado con la app.
+     * Clears all the app's storage.
      */
     async clear() {
         const preferences = getActivePreferences();
@@ -97,7 +97,7 @@ export const Storage = {
                 localStorage.clear();
             }
         } catch (e) {
-            console.error('[Storage] Fallo al limpiar almacenamiento:', e);
+            console.error('[Storage] Failed to clear storage:', e);
         }
     },
 };

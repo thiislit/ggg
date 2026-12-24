@@ -20,23 +20,23 @@ import {
 
 const MAX_CREATE_ATTEMPTS = 3;
 const MATCH_START_DELAY_MS = 1200;
-/** Tecla OK: verde, para que se encuentre de un vistazo. */
+/** OK key: green, so it can be spotted at a glance. */
 const OK_KEY_COLOR = CONFIG.PALETTE.CONFIRM;
 
-/** Margen extra al unirse antes de decir "ROOM NOT FOUND" (sala recién creada). */
+/** Extra margin when joining before saying "ROOM NOT FOUND" (freshly created room). */
 const JOIN_WAIT_MS = 4000;
 
 /**
- * Sala del modo Online Versus: crear una sala (muestra un código) o unirse
- * escribiendo el código del amigo. Cuando hay 2 jugadores arranca GameScene
- * entregándole el canal ya conectado.
+ * Online Versus room: create a room (shows a code) or join one
+ * by typing the friend's code. When there are 2 players GameScene starts
+ * and receives the already connected channel.
  */
 export class OnlineLobbyScene extends Phaser.Scene {
     constructor() {
         super('OnlineLobbyScene');
     }
 
-    /** @param {{ joinCode?: string }} [data] joinCode: venía en un link de invitación */
+    /** @param {{ joinCode?: string }} [data] joinCode: came in an invite link */
     create(data) {
         const { width, height } = this.scale;
         this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
@@ -74,7 +74,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         else this.showMenu();
     }
 
-    // --- VISTAS ---
+    // --- VIEWS ---
 
     showMenu(message = '') {
         this.resetFlow();
@@ -143,10 +143,10 @@ export class OnlineLobbyScene extends Phaser.Scene {
         );
     }
 
-    /** Abre el menú de compartir del teléfono (o copia el código si no hay). */
+    /** Opens the phone's share menu (or copies the code if there is none). */
     async shareCode(code) {
         const result = await shareRoomCode(code);
-        if (!this.waitingText) return; // la vista cambió mientras se compartía
+        if (!this.waitingText) return; // the view changed while sharing
         if (result === 'copied') this.flashWaitingText(t('CODE_COPIED'));
         else if (result === 'unavailable') this.flashWaitingText(t('SHARE_UNAVAILABLE'));
     }
@@ -203,7 +203,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         );
     }
 
-    // --- FLUJOS ---
+    // --- FLOWS ---
 
     async createRoom() {
         const flow = this.resetFlow();
@@ -215,7 +215,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
                 const others = await channel.connect();
                 if (flow !== this.flowId) return channel.close();
                 if (others.length > 0) {
-                    channel.close(); // Código en uso: probar otro
+                    channel.close(); // Code in use: try another
                     continue;
                 }
                 this.useChannel(channel);
@@ -239,7 +239,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
             const channel = this.newChannel(code);
             let others = await channel.connect();
             if (flow !== this.flowId) return channel.close();
-            // Sala recién creada: la presencia del anfitrión puede tardar un momento
+            // Freshly created room: the host's presence may take a moment
             if (others.length === 0) {
                 others = await channel.waitForOthers(JOIN_WAIT_MS);
                 if (flow !== this.flowId) return channel.close();
@@ -275,7 +275,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.updateOkKey();
     }
 
-    /** OK apagado mientras faltan dígitos; encendido y latiendo con el código completo. */
+    /** OK disabled while digits are missing; enabled and pulsing with the full code. */
     updateOkKey() {
         const ok = this.okKey;
         if (!ok?.active) return;
@@ -304,7 +304,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.matchTimer = this.time.delayedCall(MATCH_START_DELAY_MS, () => {
             this.matchTimer = null;
             const currentRival = this.channel?.rival;
-            if (!currentRival) return; // Se fue durante la espera: onRivalLeft ya actualizó la vista
+            if (!currentRival) return; // They left during the wait: onRivalLeft already updated the view
             this.startGame({ channel: this.channel, rival: currentRival });
         });
     }
@@ -326,7 +326,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         });
     }
 
-    // --- CANAL ---
+    // --- CHANNEL ---
 
     newChannel(code) {
         return new SupabaseOnlineChannel({
@@ -334,7 +334,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
             roomCode: code,
             profile: createPlayerProfile({
                 name: DataManager.getName(),
-                avatar: DataManager.getPublicAvatar(), // la foto propia nunca se envía
+                avatar: DataManager.getPublicAvatar(), // the player's own photo is never sent
                 species: DataManager.getSpecies(),
                 planet: DataManager.getPlanet(),
             }),
@@ -355,7 +355,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         this.channelListeners = [];
     }
 
-    /** Cancela lo que estuviera en curso (sala, conexión) y devuelve el id del nuevo flujo. */
+    /** Cancels whatever was in progress (room, connection) and returns the id of the new flow. */
     resetFlow() {
         this.flowId += 1;
         this.matchTimer?.remove(false);
@@ -415,7 +415,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         );
     }
 
-    /** Recuadro del código sin WebGL (diseño plano anterior). */
+    /** Code box without WebGL (previous flat design). */
     drawFlatCodeBox(width, height) {
         const bg = this.track(this.add.graphics());
         bg.fillStyle(0x000000, 0.7);
@@ -431,8 +431,8 @@ export class OnlineLobbyScene extends Phaser.Scene {
     }
 
     /**
-     * Tecla del teclado de código. Con `fill` es un botón relleno de ese color
-     * (la tecla OK, verde); sin él, una ventana oscura con borde del tema.
+     * Code keypad key. With `fill` it is a button filled with that color
+     * (the OK key, green); without it, a dark window with a theme border.
      */
     addKey(x, y, w, h, label, onPress, { fill = null } = {}) {
         const container = this.track(this.add.container(x, y));
@@ -442,7 +442,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         const bg = this.add.graphics();
         const draw = (alpha) => {
             if (frame) {
-                // 16 bits: al presionar, se ilumina
+                // 16-bit: lights up when pressed
                 frame.setAlpha(alpha > 0.6 ? 0.6 : 1);
                 return;
             }
@@ -460,7 +460,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
                 color: fill ? '#000000' : CONFIG.THEME.primaryStr,
             })
             .setOrigin(0.5);
-        if (fill && frame) text.setY(-2); // centrado sobre el relieve del botón
+        if (fill && frame) text.setY(-2); // centered over the button's bevel
         container.add([frame, bg, text].filter(Boolean));
         container.setSize(w, h).setInteractive({ useHandCursor: true });
         container.on('pointerdown', () => {

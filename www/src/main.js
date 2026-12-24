@@ -6,7 +6,7 @@ import { SettingsScene } from './scenes/SettingsScene.js';
 import { BackgroundScene } from './scenes/BackgroundScene.js';
 import { ProfileScene } from './scenes/ProfileScene.js';
 import { StoryScene } from './scenes/StoryScene.js';
-import { EpilogueScene } from './scenes/EpilogueScene.js'; // Importar la nueva escena
+import { EpilogueScene } from './scenes/EpilogueScene.js'; // Import the new scene
 import { OnlineLobbyScene } from './scenes/OnlineLobbyScene.js';
 import { VoiceSettingsScene } from './scenes/VoiceSettingsScene.js';
 import { PhotoScene } from './scenes/PhotoScene.js';
@@ -21,15 +21,15 @@ import { installPixelTransitions } from './ui/PixelTransition.js';
 const config = {
     type: Phaser.AUTO,
     width: GAME_WIDTH,
-    // Alto según la proporción real de la pantalla: sin franjas negras en teléfonos alargados
+    // Height from the screen's real aspect ratio: no black bars on tall phones
     height: computeGameHeight(window.innerWidth, window.innerHeight),
-    backgroundColor: '#000000', // Color base negro (se verá mientras carga el fondo)
+    backgroundColor: '#000000', // Black base color (seen while the background loads)
     pixelArt: true,
     scale: {
         mode: Phaser.Scale.FIT,
         autoCenter: Phaser.Scale.CENTER_BOTH,
     },
-    // El orden importa: SplashScene arranca primero y ella lanza el background
+    // Order matters: SplashScene starts first and it launches the background
     scene: [
         SplashScene,
         StoryScene,
@@ -49,12 +49,12 @@ const config = {
     ],
 };
 
-// Transiciones 16 bits: los fundidos de pantalla también se pixelan
+// 16-bit transitions: screen fades also pixelate
 installPixelTransitions(Phaser.Cameras.Scene2D.Camera);
 
 const game = new Phaser.Game(config);
 
-// Acceso de solo lectura para las pruebas en navegador (e2e/) y depuración desde la consola
+// Read-only access for the browser tests (e2e/) and debugging from the console
 window.__RPS_GAME__ = game;
 
 // Initialize MobileManager
