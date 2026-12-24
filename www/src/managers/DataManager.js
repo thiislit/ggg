@@ -82,7 +82,7 @@ export const DataManager = {
      * @type {PlayerProfile}
      */
     profile: {
-        name: 'PLAYER 1',
+        name: DEFAULT_PLAYER_NAME,
         species: GAME_DATA.SPECIES.HUMAN,
         planet: GAME_DATA.PLANETS.EARTH,
         avatar: GAME_DATA.AVATARS.PLAYER_AVATAR_MICHAEL, // Use a player avatar as default

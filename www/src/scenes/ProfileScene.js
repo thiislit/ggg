@@ -434,7 +434,7 @@ export class ProfileScene extends Phaser.Scene {
         // In case the browser scrolled the page when opening the keyboard: put it back
         window.scrollTo(0, 0);
         this.cursor.setVisible(false);
-        const finalName = this.nameTxt.text.trim() || 'PLAYER 1';
+        const finalName = this.nameTxt.text.trim() || t('DEFAULT_PLAYER_NAME');
         this.nameTxt.setText(finalName);
         DataManager.setName(finalName);
     }

@@ -179,5 +179,5 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 ## Quality status
 
 - `npm run verify`: lint + type check (`tsc`, JS with JSDoc) + unit tests (Jest). Runs in CI and before each Netlify deploy.
-- `npm run test:e2e`: real browser tests (Playwright/Chromium) of startup, a Quick Play round and the online/Quick Play separation. Run in CI.
-- Pending: an e2e test of the full campaign flow (start → profile → menu → combat → result → epilogue).
+- `npm run test:e2e`: real browser tests (Playwright/Chromium). `e2e/smoke.spec.js`: startup, a Quick Play round and the online/Quick Play separation. `e2e/story.spec.js`: first launch (language → title → story intro → profile → menu) and the whole Story mode (3 sectors → epilogue → credits → menu). Run in CI.
+- `CHANGELOG.md`: notable changes per version; add to `[Unreleased]` with each change.

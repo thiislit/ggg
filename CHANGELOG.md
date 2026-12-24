@@ -1,0 +1,78 @@
+# Changelog
+
+All notable changes to RPS Retro. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
+and versions follow [Semantic Versioning](https://semver.org/). The version lives in `package.json`
+(`npm version x.y.z --no-git-tag-version` syncs web, Android and iOS); players see the highlights of each
+release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
+
+## [Unreleased]
+
+### Added
+- Spaceship-window background: 4 parallax pixel-art layers (nebulas, stars, planets, asteroids) drawn in code, on every screen and in sync between them.
+- Pixel-art UI icons (gear, speaker, microphone, trophy, lock, camera, switch sides, tutorial hand) instead of system emojis.
+- Background rocket (random takeoffs and planet voyages) and UFO (cruise and tractor-beam abduction), with synthesized sounds.
+- Privacy policy in English and Spanish, opened in the player's language.
+- iOS permission prompts (camera, photos, microphone) in English and Spanish.
+- Browser tests for the first launch (language, story intro, profile, menu) and the whole Story mode up to the epilogue.
+
+### Changed
+- The game switches language completely: the default player name ("PLAYER 1" / "JUGADOR 1") and the credits are translated too, and counts use the singular for 1 ("1 WIN IN A ROW", "RECORD: 1 WIN").
+- Capacitor 8.6.3 → 8.7.2; `npm audit` reports no production vulnerabilities.
+- Code, comments, tests and docs are in English; player-facing text lives only in `data/i18n/`.
+- GameScene split into focused modules (MatchSetup, MatchEnd, combat layout, dialogues, shake) and a shared OptionRow component for the settings rows.
+
+### Fixed
+- Brand-new players saw the WHAT'S NEW window right after the story intro.
+
+### Removed
+- 13 background images no longer used (-1.9 MB of loading).
+- The unused pause overlay.
+
+## [1.2.0] - 2026-12-06
+
+### Added
+- Voice messages in Online Versus (push to talk, 5 s), off by default and only when both players turn them on, with a VOICE CHAT panel (mic level, mic test, rival volume).
+- Your own photo as a 16-bit pixel-art avatar, with quick styles and ADJUST FILTER fine controls.
+- Mutual pixel-art photo sharing with the online rival (show / hide).
+- Stats and 11 achievements, first-time tips and the WHAT'S NEW screen.
+- English / Spanish with a first-launch language picker.
+- Invite links that join the room directly, with a preview card, and a SHARE CODE button.
+- Rematch in the same room with a running series score.
+- 16-bit interface: pixel buttons, panels, combat screen, timer bars, rounded screen border and pixel transitions.
+- Hand clash effect with sparks and hit-stop, and a round win streak badge.
+- Animated pixel logo in the main menu.
+
+### Changed
+- Full screen on modern phones (edge to edge, immersive mode, safe areas).
+
+### Fixed
+- Joining a room right after it was created said "ROOM NOT FOUND".
+- App icon and splash showed the wrong name.
+- On iPhone, the keyboard covered the name field.
+
+### Removed
+- 34 unused images (APK 34 MB → 27 MB).
+
+## [1.1.0] - 2026-11-26
+
+### Added
+- Online Versus: 1 vs 1 matches with a room code over Supabase Realtime, with emoji reactions, fair moves (commit / reveal) and recovery from network drops.
+- Native Android and iOS icons and splash screens.
+- CI on GitHub Actions (lint, type check, unit and browser tests) gating the Netlify deploys.
+
+### Changed
+- Online logic moved out of GameScene into OnlineVersusController.
+- Music and images compressed (about 15 MB less).
+
+### Fixed
+- Quick Play and Story no longer inherit the Online Versus state.
+
+## [1.0.0] - 2025-12-28
+
+### Added
+- First complete version: Story mode with Captain Robert and Zorg (3 sectors and epilogue), Quick Play against CPU opponents, profiles, fatalities, dialogues and settings.
+
+[Unreleased]: https://github.com/thiislit/ggg/compare/b6f91a4...HEAD
+[1.2.0]: https://github.com/thiislit/ggg/compare/28244e1...b6f91a4
+[1.1.0]: https://github.com/thiislit/ggg/compare/1710aba...28244e1
+[1.0.0]: https://github.com/thiislit/ggg/commit/1710aba

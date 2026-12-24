@@ -7,25 +7,10 @@ import {
     waitForGameState,
     tapGame,
     tapMenu,
+    tapNextRoundButton,
+    tapChoice,
     MENU,
 } from './helpers.js';
-
-/** Taps the PLAY/NEXT button of the combat scene. */
-async function tapNextRoundButton(page) {
-    const btn = await readScene(page, 'GameScene', (s) => ({
-        x: s.nextRondaBtn.x,
-        y: s.nextRondaBtn.y,
-    }));
-    await tapGame(page, btn.x, btn.y);
-}
-
-/** Taps the player's rock (0), paper (1) or scissors (2). */
-async function tapChoice(page, index) {
-    const pos = await readScene(page, 'GameScene', (s) =>
-        s.p1Buttons.map((b) => ({ x: b.x, y: b.y }))
-    );
-    await tapGame(page, pos[index].x, pos[index].y);
-}
 
 async function startQuickPlay(page) {
     await tapMenu(page, MENU.QUICK_PLAY);
@@ -42,7 +27,7 @@ test.describe('RPS Retro in the browser', () => {
     });
 
     test.afterEach(() => {
-        expect(errors, 'El juego no debe lanzar errores de JavaScript').toEqual([]);
+        expect(errors, 'The game must not throw JavaScript errors').toEqual([]);
     });
 
     test('starts and shows the menu with the version', async ({ page }) => {

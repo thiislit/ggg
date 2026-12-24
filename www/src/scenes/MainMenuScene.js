@@ -240,7 +240,10 @@ export class MainMenuScene extends Phaser.Scene {
 
         // Player who updated the game: show what's new once.
         // Pending achievements (e.g. story completed) are notified afterwards, without overlapping.
-        const news = await Onboarding.takeWhatsNew(APP_VERSION, DataManager.hasSeenIntro());
+        const news = await Onboarding.takeWhatsNew(
+            APP_VERSION,
+            Onboarding.returningAtLaunch // not hasSeenIntro(): a new player has just seen the intro
+        );
         if (news.length && this.sys.isActive()) {
             this.time.delayedCall(600, () => {
                 this.scene.launch('WhatsNewScene', { entries: news });

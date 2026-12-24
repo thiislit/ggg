@@ -107,7 +107,8 @@ export class SplashScene extends Phaser.Scene {
         await DataManager.init();
         // The player's own photo (pixel art) ready before any scene draws it
         await loadCustomAvatarTexture(this);
-        await Onboarding.init(); // tips already seen and last version opened
+        // tips already seen, last version opened, and whether this player had played before
+        await Onboarding.init({ returningPlayer: DataManager.hasSeenIntro() });
         await StatsManager.init(); // stats and achievements
 
         // Initialize the color theme before anything is drawn

@@ -41,8 +41,15 @@ export function whatsNewSince(previous, current, entries = WHATS_NEW) {
 export const Onboarding = {
     seen: new Set(),
     lastVersion: null,
+    /** The player had already played when the game opened (decided before this session's intro). */
+    returningAtLaunch: false,
 
-    async init() {
+    /**
+     * @param {{ returningPlayer?: boolean }} [options] returningPlayer: read at startup,
+     *   before the first-launch intro marks the player as having seen it.
+     */
+    async init({ returningPlayer = false } = {}) {
+        this.returningAtLaunch = returningPlayer;
         const seen = await Storage.get(KEYS.TIPS_SEEN, []);
         this.seen = new Set(Array.isArray(seen) ? seen : []);
         this.lastVersion = await Storage.get(KEYS.LAST_VERSION, null);

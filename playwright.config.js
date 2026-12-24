@@ -1,5 +1,5 @@
 // Real browser (Chromium) tests of the game served from www/.
-// Ejecutar: npm run test:e2e
+// Run: npm run test:e2e
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = 4173;
@@ -15,7 +15,7 @@ export default defineConfig({
         baseURL: `http://localhost:${PORT}`,
         // Same vertical format as a phone
         ...devices['Pixel 7'],
-        trace: 'retain-on-failure',
+        trace: 'on-first-retry', // recording every run made the long story test ~1.5 min slower
         screenshot: 'only-on-failure',
     },
     projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],

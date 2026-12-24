@@ -80,11 +80,12 @@ export async function tapMenu(page, index) {
     await page.waitForFunction((i) => {
         const button =
             window.__RPS_GAME__.scene.getScene('MainMenuScene').menuButtons?.[i]?.instance;
-        return (
-            button &&
-            button.alpha === 1 &&
-            !window.__RPS_GAME__.scene.getScene('MainMenuScene').tweens.isTweening(button)
-        );
+        if (!button || button.alpha !== 1) return false;
+        // Done when no tween is moving it any more (STORY keeps pulsing its scale forever)
+        const tweens = window.__RPS_GAME__.scene.getScene('MainMenuScene').tweens;
+        return tweens
+            .getTweensOf(button)
+            .every((tween) => !tween.data.some((d) => d.key === 'x' || d.key === 'y'));
     }, index);
     await page.waitForTimeout(300); // end of the entrance slide
     const { x, y } = await page.evaluate((i) => {
@@ -96,3 +97,51 @@ export async function tapMenu(page, index) {
 
 /** Order of the buttons in MainMenuScene.menuButtons (OPTIONS is the gear). */
 export const MENU = { STORY: 0, ONLINE: 1, QUICK_PLAY: 2, PROFILE: 3 };
+
+/**
+ * Taps the button or text that shows `text` in a scene (RetroButton labels included).
+ * Waits until it exists, so it also works for buttons that appear with a delay.
+ */
+export async function tapText(page, sceneKey, text) {
+    const find = ({ key, label }) => {
+        const scene = window.__RPS_GAME__.scene.getScene(key);
+        if (!scene?.sys.isActive()) return null;
+        const matches = (o) => o.label?.text === label || (o.type === 'Text' && o.text === label);
+        const walk = (list, parent) => {
+            for (const o of list) {
+                if (matches(o) && o.visible !== false) {
+                    const target = o.label ? o : parent || o;
+                    const m = target.getWorldTransformMatrix();
+                    return { x: m.tx, y: m.ty };
+                }
+                if (o.list) {
+                    const found = walk(o.list, o);
+                    if (found) return found;
+                }
+            }
+            return null;
+        };
+        return walk(scene.children.list, null);
+    };
+    const handle = await page.waitForFunction(find, { key: sceneKey, label: text });
+    const { x, y } = await handle.jsonValue();
+    await tapGame(page, x, y);
+}
+
+/** Taps the PLAY/NEXT button of the combat scene. */
+export async function tapNextRoundButton(page) {
+    await page.waitForFunction(() => window.__RPS_GAME__.scene.getScene('GameScene').nextRondaBtn);
+    const btn = await readScene(page, 'GameScene', (s) => ({
+        x: s.nextRondaBtn.x,
+        y: s.nextRondaBtn.y,
+    }));
+    await tapGame(page, btn.x, btn.y);
+}
+
+/** Taps the player's rock (0), paper (1) or scissors (2). */
+export async function tapChoice(page, index) {
+    const pos = await readScene(page, 'GameScene', (s) =>
+        s.p1Buttons.map((b) => ({ x: b.x, y: b.y }))
+    );
+    await tapGame(page, pos[index].x, pos[index].y);
+}

@@ -26,6 +26,7 @@ ggg/
 ├── source_design/             # Original designs and resources
 ├── ARCHITECTURE.md            # How the code is organized and the working rules
 ├── TESTS.md                   # Test architecture documentation
+├── CHANGELOG.md               # Notable changes per version
 └── jest.config.cjs            # Jest configuration (ESM / JSDOM)
 ```
 

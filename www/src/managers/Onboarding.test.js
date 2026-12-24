@@ -66,4 +66,11 @@ describe('Onboarding', () => {
         await Onboarding.init();
         expect(await Onboarding.takeWhatsNew('1.2.0', true)).toEqual([]);
     });
+
+    it('remembers at startup whether the player had played before', async () => {
+        await Onboarding.init({ returningPlayer: true });
+        expect(Onboarding.returningAtLaunch).toBe(true);
+        await Onboarding.init(); // first launch: the intro has not been seen yet
+        expect(Onboarding.returningAtLaunch).toBe(false);
+    });
 });
