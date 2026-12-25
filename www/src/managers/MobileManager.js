@@ -37,7 +37,8 @@ export const MobileManager = {
                 App.exitApp();
             } else if (key === 'ProfileScene') {
                 currentScene.scene.start('MainMenuScene');
-            } else if (key === 'FeedbackScene') {
+            } else if (key === 'FeedbackScene' || key === 'StatsScene' || key === 'RivalsScene') {
+                // Overlays on top of another screen: close and go back to it
                 currentScene.scene.stop();
             } else if (key === 'SettingsScene') {
                 currentScene.events.emit('settings-closed');

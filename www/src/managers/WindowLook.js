@@ -131,6 +131,7 @@ export const TURN_SCREENS = new Set([
     'ProfileScene',
     'SettingsScene',
     'StatsScene',
+    'RivalsScene',
     'VoiceSettingsScene',
     'OnlineLobbyScene',
     'GameOverScene',

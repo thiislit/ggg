@@ -17,13 +17,15 @@ import { StatsManager } from './StatsManager.js';
  *   isOnline: boolean,
  *   isRealOnline: boolean,
  *   playerHealth: number,
+ *   opponent?: string,
  *   achievementContext?: object,
- * }} match isOnline also covers online PRACTICE; isRealOnline only a match against a person
+ * }} match isOnline also covers online PRACTICE; isRealOnline only a match against a person.
+ *   opponent: the CPU rival's name, for its record in RIVAL FILES
  * @param {{ campaign?: any, data?: any, stats?: any }} [deps] Injectable for tests
  * @returns {Promise<MatchEndResult>}
  */
 export async function recordMatchEnd(
-    { isPlayerWin, isOnline, isRealOnline, playerHealth, achievementContext = {} },
+    { isPlayerWin, isOnline, isRealOnline, playerHealth, opponent, achievementContext = {} },
     { campaign = CampaignManager, data = DataManager, stats = StatsManager } = {}
 ) {
     const isStory = campaign.isActive();
@@ -51,6 +53,7 @@ export async function recordMatchEnd(
         mode: isRealOnline ? 'online' : isStory ? 'story' : 'quick',
         isWin: isPlayerWin,
         flawless: isPlayerWin && playerHealth >= 3,
+        opponent,
     });
     stats.check(achievementContext); // the notice shows later, in GAME OVER / menu
 

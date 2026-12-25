@@ -7,6 +7,9 @@ import { Storage } from './Storage.js';
  */
 
 const KEYS = { STATS: 'stats', ACHIEVEMENTS: 'achievements' };
+/** Wins against a CPU rival needed to reveal its personality (RIVAL FILES). */
+export const REVEAL_WINS = 2;
+
 /** Move indexes: 0 rock, 1 paper, 2 scissors. */
 export const CHOICE_NAMES = ['ROCK', 'PAPER', 'SCISSORS'];
 
@@ -24,6 +27,8 @@ export function emptyStats() {
         choiceWins: [0, 0, 0],
         flawless: 0,
         voiceSent: 0,
+        /** Record against each CPU rival: { [name]: { wins, losses } } */
+        rivals: {},
     };
 }
 
@@ -107,6 +112,8 @@ export const StatsManager = {
     /** { [id]: unlock date (ms) } */
     unlocked: {},
     pending: [],
+    /** Rivals whose personality was just revealed, not yet announced. */
+    pendingReveals: [],
 
     async init() {
         const saved = await Storage.get(KEYS.STATS, null);
@@ -114,6 +121,7 @@ export const StatsManager = {
         const unlocked = await Storage.get(KEYS.ACHIEVEMENTS, {});
         this.unlocked = unlocked && typeof unlocked === 'object' ? unlocked : {};
         this.pending = [];
+        this.pendingReveals = [];
     },
 
     save() {
@@ -138,10 +146,12 @@ export const StatsManager = {
 
     /**
      * A match ended.
-     * @param {{ mode: 'story' | 'quick' | 'online', isWin: boolean, flawless?: boolean }} match
+     * @param {{ mode: 'story' | 'quick' | 'online', isWin: boolean, flawless?: boolean,
+     *           opponent?: string }} match opponent: the CPU rival's name (not for online)
      */
-    recordMatch({ mode, isWin, flawless = false }) {
+    recordMatch({ mode, isWin, flawless = false, opponent }) {
         const s = this.stats;
+        if (opponent && mode !== 'online') this.recordRival(opponent, isWin);
         s.matches++;
         if (mode === 'online') s.onlineMatches++;
         if (isWin) {
@@ -152,6 +162,26 @@ export const StatsManager = {
             if (flawless) s.flawless++;
         }
         this.save();
+    },
+
+    /** Adds a win or loss against a CPU rival; the second win reveals its personality. */
+    recordRival(name, isWin) {
+        if (!this.stats.rivals || typeof this.stats.rivals !== 'object') this.stats.rivals = {};
+        const rivals = this.stats.rivals;
+        const record = (rivals[name] = rivals[name] || { wins: 0, losses: 0 });
+        if (isWin) {
+            record.wins++;
+            if (record.wins === REVEAL_WINS) this.pendingReveals.push(name);
+        } else {
+            record.losses++;
+        }
+    },
+
+    /** Rivals revealed and not yet announced (and empties the queue). */
+    takeReveals() {
+        const list = this.pendingReveals;
+        this.pendingReveals = [];
+        return list;
     },
 
     recordVoiceSent() {

@@ -406,6 +406,7 @@ export class GameScene extends Phaser.Scene {
             isOnline: this.isOnline,
             isRealOnline: Boolean(this.online?.isRealMatch),
             playerHealth: this.p1Health,
+            opponent: this.currentOpponent?.name, // its record in RIVAL FILES
             achievementContext: achievementContext(),
         });
 

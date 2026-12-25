@@ -12,6 +12,8 @@ import { t } from '../managers/I18n.js';
 import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
 import { ICON, addIcon } from '../ui/components/PixelIcons.js';
 import { playSynth } from '../managers/SynthSound.js';
+import { RetroButton } from '../ui/components/RetroButton.js';
+import { aboveSafeBottom } from '../managers/ScreenFit.js';
 
 const GOLD_STR = CONFIG.PALETTE.GOLD_STR;
 
@@ -96,7 +98,7 @@ export class StatsScene extends Phaser.Scene {
             .setOrigin(0.5);
 
         const listTop = height * 0.445;
-        const step = (height * 0.88 - listTop) / ACHIEVEMENTS.length;
+        const step = (height * 0.84 - listTop) / ACHIEVEMENTS.length;
 
         // Dark window behind the list, like the numbers above (readable over the moving space)
         const listBottom = listTop + (ACHIEVEMENTS.length - 1) * step;
@@ -149,8 +151,27 @@ export class StatsScene extends Phaser.Scene {
                 .setOrigin(1, 0.5);
         });
 
+        // RIVAL FILES: what each CPU rival is like (opens on top)
+        new RetroButton(
+            this,
+            width / 2,
+            height * 0.885,
+            t('RIVALS_BUTTON'),
+            CONFIG.PALETTE.GOLD,
+            () => {
+                this.scene.launch('RivalsScene');
+                this.scene.bringToTop('RivalsScene');
+            },
+            0.85
+        ).setClickSound('panelOpen');
+
         this.add
-            .text(width / 2, height * 0.935, t('BACK'), font('18px', colors.PRIMARY_STR))
+            .text(
+                width / 2,
+                aboveSafeBottom(this, height * 0.95, 40),
+                t('BACK'),
+                font('18px', colors.PRIMARY_STR)
+            )
             .setOrigin(0.5)
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => {

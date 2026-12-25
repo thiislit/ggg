@@ -25,6 +25,14 @@ const match = (extra) => ({
 });
 
 describe('recordMatchEnd', () => {
+    it('passes the CPU rival on, for its record in RIVAL FILES', async () => {
+        const d = deps();
+        await recordMatchEnd(match({ opponent: 'MATEO' }), d);
+        expect(d.stats.recordMatch).toHaveBeenCalledWith(
+            expect.objectContaining({ mode: 'quick', opponent: 'MATEO' })
+        );
+    });
+
     it('Quick Play win: counts the streak and records a flawless quick match', async () => {
         const d = deps();
         const result = await recordMatchEnd(match(), d);

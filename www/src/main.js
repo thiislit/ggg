@@ -14,6 +14,7 @@ import { WhatsNewScene } from './scenes/WhatsNewScene.js';
 import { UpdateScene } from './scenes/UpdateScene.js';
 import { FeedbackScene } from './scenes/FeedbackScene.js';
 import { StatsScene } from './scenes/StatsScene.js';
+import { RivalsScene } from './scenes/RivalsScene.js';
 import { LanguageScene } from './scenes/LanguageScene.js';
 import { MobileManager } from './managers/MobileManager.js'; // Import MobileManager
 import { GAME_WIDTH } from './constants/game.js';
@@ -48,6 +49,7 @@ const config = {
         UpdateScene,
         FeedbackScene,
         StatsScene,
+        RivalsScene,
         LanguageScene,
         EpilogueScene,
     ],

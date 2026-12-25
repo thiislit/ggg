@@ -12,7 +12,7 @@ jest.mock('./Storage.js', () => {
 });
 
 const { Storage } = require('./Storage.js');
-const { StatsManager, ACHIEVEMENTS, favoriteChoice } = require('./StatsManager.js');
+const { StatsManager, ACHIEVEMENTS, favoriteChoice, REVEAL_WINS } = require('./StatsManager.js');
 
 beforeEach(async () => {
     Object.keys(Storage.data).forEach((key) => delete Storage.data[key]);
@@ -20,6 +20,34 @@ beforeEach(async () => {
 });
 
 describe('StatsManager', () => {
+    it('keeps a record against each CPU rival, but not for online matches', () => {
+        StatsManager.recordMatch({ mode: 'quick', isWin: true, opponent: 'ECHO' });
+        StatsManager.recordMatch({ mode: 'quick', isWin: false, opponent: 'ECHO' });
+        StatsManager.recordMatch({ mode: 'story', isWin: true, opponent: 'ZORG' });
+        StatsManager.recordMatch({ mode: 'online', isWin: true, opponent: 'PLAYER 2' });
+        expect(StatsManager.stats.rivals).toEqual({
+            ECHO: { wins: 1, losses: 1 },
+            ZORG: { wins: 1, losses: 0 },
+        });
+        expect(Storage.data.stats.rivals.ECHO).toEqual({ wins: 1, losses: 1 });
+    });
+
+    it('announces a rival once, on the win that reveals its personality', () => {
+        for (let i = 0; i < REVEAL_WINS + 2; i++) {
+            StatsManager.recordMatch({ mode: 'quick', isWin: true, opponent: 'RAPTOR' });
+        }
+        expect(StatsManager.takeReveals()).toEqual(['RAPTOR']);
+        expect(StatsManager.takeReveals()).toEqual([]);
+    });
+
+    it('old saves without rival records still work', async () => {
+        Storage.data.stats = { matches: 5, wins: 2 };
+        await StatsManager.init();
+        StatsManager.recordMatch({ mode: 'quick', isWin: true, opponent: 'OSCAR' });
+        expect(StatsManager.stats.matches).toBe(6);
+        expect(StatsManager.stats.rivals.OSCAR).toEqual({ wins: 1, losses: 0 });
+    });
+
     it('counts rounds, moves and wins per move', () => {
         StatsManager.recordRound(0, 'WIN');
         StatsManager.recordRound(0, 'LOSE');

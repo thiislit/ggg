@@ -28,35 +28,53 @@ export function checkAchievements(scene) {
     flushAchievementToasts(scene);
 }
 
-/** Shows, one after another, the unlocked achievements not yet announced. */
+/**
+ * Shows, one after another, the unlocked achievements not yet announced, and then
+ * the rivals whose personality was just revealed (RIVAL FILES).
+ */
 export function flushAchievementToasts(scene) {
-    const list = StatsManager.takePending();
-    list.forEach((achievement, i) => {
+    const notices = [
+        ...StatsManager.takePending().map((achievement) => ({
+            header: t('ACHIEVEMENT_UNLOCKED'),
+            title: t(`ACH_${achievement.id}_T`),
+            icon: ICON.TROPHY,
+        })),
+        ...StatsManager.takeReveals().map((name) => ({
+            header: t('RIVAL_REVEALED'),
+            title: name,
+            icon: ICON.LOCK_OPEN,
+        })),
+    ];
+    notices.forEach((notice, i) => {
         scene.time.delayedCall(i * (HOLD_MS + 700), () => {
-            if (scene.sys.isActive()) showToast(scene, achievement);
+            if (scene.sys.isActive()) showToast(scene, notice);
         });
     });
-    return list.length;
+    return notices.length;
 }
 
-/** Golden "ACHIEVEMENT UNLOCKED" notice that drops from the top. */
-function showToast(scene, achievement) {
+/**
+ * Golden notice that drops from the top ("ACHIEVEMENT UNLOCKED", "PERSONALITY REVEALED").
+ * @param {Phaser.Scene} scene
+ * @param {{ header: string, title: string, icon: string }} notice
+ */
+function showToast(scene, { header: headerText, title: titleText, icon }) {
     const { width } = scene.scale;
     const y = belowSafeTop(scene, 90, 70);
     const w = Math.min(width - 40, 600);
     const frame =
         addPixelFrame(scene, PIXEL_SKIN.PANEL, 0, 0, w, 104, GOLD, 3) ||
         scene.add.rectangle(0, 0, w, 104, 0x000000, 0.95).setStrokeStyle(4, GOLD);
-    const trophy = addIcon(scene, -w / 2 + 50, 0, ICON.TROPHY, 3);
+    const trophy = addIcon(scene, -w / 2 + 50, 0, icon, 3);
     const header = scene.add
-        .text(-w / 2 + 92, -16, t('ACHIEVEMENT_UNLOCKED'), {
+        .text(-w / 2 + 92, -16, headerText, {
             fontFamily: CONFIG.FONTS.MAIN,
             fontSize: '11px',
             color: CONFIG.PALETTE.GOLD_STR,
         })
         .setOrigin(0, 0.5);
     const title = scene.add
-        .text(-w / 2 + 92, 16, t(`ACH_${achievement.id}_T`), {
+        .text(-w / 2 + 92, 16, titleText, {
             fontFamily: CONFIG.FONTS.MAIN,
             fontSize: '16px',
             color: '#ffffff',

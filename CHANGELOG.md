@@ -7,6 +7,10 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 
 ## [Unreleased]
 
+### Added
+- RIVAL FILES, opened from STATS: a card for each CPU rival with your record against it. Beat a rival twice to reveal its personality (how it plays and a tip to beat it); a golden PERSONALITY REVEALED notice announces it.
+- The Android back button also closes STATS and RIVAL FILES.
+
 ## [1.4.0] - 2026-12-24
 
 ### Added
