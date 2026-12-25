@@ -8,6 +8,7 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 ## [Unreleased]
 
 ### Added
+- The phone is a window to space: tilting it (or moving the mouse) looks around, far space moving more than the asteroids near the glass. Opening a menu screen turns the ship, and in a match the ship speeds up on a won round, is pushed back on a lost one, goes faster in the decisive round and jumps when you win. LESS MOTION turns it all off.
 - FEEDBACK in OPTIONS: players write a bug or an idea and it reaches Sentry with the game version, language and platform (no name or profile).
 
 ### Changed

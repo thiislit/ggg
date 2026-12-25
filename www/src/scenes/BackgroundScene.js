@@ -2,7 +2,8 @@ import { CONFIG } from '../data/config.js';
 import { DataManager } from '../managers/DataManager.js';
 import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { scheduleShootingStars } from '../ui/components/StarField.js';
-import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
+import { createSpaceParallax, turnShip } from '../ui/components/SpaceParallax.js';
+import { startWindowLook, screenTurnDirection } from '../managers/WindowLook.js';
 import { scheduleRockets, launchTakeoff, launchVoyage } from '../ui/components/Rocket.js';
 import { scheduleUfos, launchUfoCruise, launchUfoAbduction } from '../ui/components/Ufo.js';
 
@@ -12,6 +13,21 @@ const THEMES = [ASSET_KEYS.IMAGES.BG_GREEN, ASSET_KEYS.IMAGES.BG_PURPLE, ASSET_K
 export class BackgroundScene extends Phaser.Scene {
     constructor() {
         super('BackgroundScene');
+    }
+
+    /** Turns the ship a little every time a menu screen opens (once per game). */
+    watchScreenChanges() {
+        if (this.watchingScreens) return;
+        this.watchingScreens = true;
+        let current = null;
+        this.game.scene.scenes.forEach((scene) => {
+            const key = scene.sys.settings.key;
+            scene.events.on(Phaser.Scenes.Events.CREATE, () => {
+                const direction = screenTurnDirection(current, key);
+                if (direction) turnShip(direction);
+                if (key !== 'BackgroundScene') current = key;
+            });
+        });
     }
 
     async create() {
@@ -25,6 +41,10 @@ export class BackgroundScene extends Phaser.Scene {
         // sliding backward in layers (nebulas, stars, planets, asteroids)
         this.parallax = createSpaceParallax(this, DataManager.getBgTheme());
         scheduleShootingStars(this);
+
+        // The phone is a window: tilting it (or moving the pointer) looks around space
+        startWindowLook();
+        this.watchScreenChanges();
 
         // Rocket that takes off or travels to a planet, every now and then
         scheduleRockets(this);

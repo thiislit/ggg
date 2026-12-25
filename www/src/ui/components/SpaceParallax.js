@@ -3,22 +3,39 @@
  * Each layer is a pixel art texture that repeats horizontally without seams (TileSprite):
  * far layers move slowly and near ones fast, and everything sways a little as if the ship were floating.
  *
+ * The phone works as a window: tilting it (or moving the pointer) shifts every layer
+ * by its distance, far space more than the asteroids close to the glass, and changing
+ * screen turns the ship a little. See WindowLook.js for the sensors.
+ *
  * The textures are drawn in code at 1/4 resolution (PX = 4) with 16-bit style
  * ordered dithering. Later they can be swapped for AI-made images without touching the rest:
  * just load an image with the same texture key.
  */
+import { isMotionReduced } from '../../managers/Motion.js';
+
 const PX = 4; // each texture pixel takes 4×4 on screen
 const TEX = 512; // texture side (power of 2: repeats without rescaling) = 2048 px on screen
 
+/** Extra rows drawn above and below the screen, so looking up or down never shows an edge. */
+const MARGIN = 30;
+/** Texels the farthest layer shifts at full tilt, sideways and up/down (Y + bob <= MARGIN). */
+const LOOK_X = 40;
+const LOOK_Y = 24;
+/** Texels the whole landscape slides on each screen change (a turn has no parallax). */
+const PAN_STEP = 170;
+/** How long a turn takes: it starts slow, speeds up and slows down again. */
+export const TURN_MS = 2000;
+
 /**
  * Layers from back to front. speed: screen px per second. bob: how much it sways (texels).
- * @type {{ key: string, speed: number, depth: number, bob: number, draw: Function }[]}
+ * look: how much it follows the window view (1 = far away, small = close to the glass).
+ * @type {{ key: string, speed: number, depth: number, bob: number, look: number, draw: Function }[]}
  */
 const LAYERS = [
-    { key: 'px_nebula', speed: 6, depth: -99, bob: 0.5, draw: drawNebula },
-    { key: 'px_far_stars', speed: 14, depth: -98, bob: 1, draw: drawFarStars },
-    { key: 'px_planets', speed: 30, depth: -97, bob: 1.5, draw: drawPlanets },
-    { key: 'px_asteroids', speed: 95, depth: -45, bob: 3, draw: drawAsteroids },
+    { key: 'px_nebula', speed: 6, depth: -99, bob: 0.5, look: 1, draw: drawNebula },
+    { key: 'px_far_stars', speed: 14, depth: -98, bob: 1, look: 0.8, draw: drawFarStars },
+    { key: 'px_planets', speed: 30, depth: -97, bob: 1.5, look: 0.5, draw: drawPlanets },
+    { key: 'px_asteroids', speed: 95, depth: -45, bob: 3, look: 0.18, draw: drawAsteroids },
 ];
 
 /** Seeded random generator: the landscape always comes out the same. */
@@ -255,15 +272,105 @@ function ensureLayerTexture(scene, layer, visH, seed) {
 /**
  * The voyage is a single one for the whole game: every screen that shows the background
  * reads the same distance travelled, so it does not jump when opening profile, options, etc.
- * speed: 1 = normal (can be changed to speed up, slow down or "jump to hyperspace").
+ * speed: 1 = normal (the hyperspace jump drives it directly).
+ * cruise: steady extra factor (e.g. faster during a decisive round).
+ * pulses: short speed-ups or brakes, see pulseVoyage().
+ * @type {{ distance: number, speed: number, last: number, cruise: number,
+ *          pulses: { peak: number, start: number, ms: number }[] }}
  */
-export const voyage = { distance: 0, speed: 1, last: 0 };
+export const voyage = { distance: 0, speed: 1, last: 0, cruise: 1, pulses: [] };
 
-/** Advances the voyage once per frame, even if several scenes ask for it at once. */
-function advanceVoyage(now) {
-    if (voyage.last) voyage.distance += Math.min(100, now - voyage.last) * voyage.speed;
-    voyage.last = now;
+/**
+ * Where the window looks. x/y go from -1 to 1 (right/down positive) and ease toward
+ * targetX/targetY, which WindowLook.js sets from the tilt or the pointer.
+ * pan: accumulated turn of the ship on screen changes (texels). A turn goes from panFrom
+ *      to panTarget in TURN_MS, starting at turnStart.
+ *      It moves every layer the same, like turning your head.
+ */
+export const view = {
+    x: 0,
+    y: 0,
+    targetX: 0,
+    targetY: 0,
+    pan: 0,
+    panFrom: 0,
+    panTarget: 0,
+    turnStart: 0,
+};
+
+/**
+ * Smooth start and end (ease in-out) for t from 0 to 1.
+ * @param {number} t
+ */
+export const easeInOut = (t) => {
+    const k = Math.max(0, Math.min(1, t));
+    return (1 - Math.cos(Math.PI * k)) / 2;
+};
+
+/**
+ * Speed multiplier of the active pulses: each one rises and falls as half a sine wave
+ * (peak > 1 speeds up, peak < 1 brakes, peak < 0 pushes the ship back). Pulses multiply each other.
+ * @param {{ peak: number, start: number, ms: number }[]} pulses
+ * @param {number} now ms
+ */
+export function pulseFactor(pulses, now) {
+    let factor = 1;
+    for (const pulse of pulses) {
+        const t = (now - pulse.start) / pulse.ms;
+        if (t > 0 && t < 1) factor *= 1 + (pulse.peak - 1) * Math.sin(Math.PI * t);
+    }
+    return factor;
 }
+
+/**
+ * Short speed-up (peak > 1), brake (peak < 1) or push back (peak < 0). Skipped with LESS MOTION.
+ * @param {number} peak speed multiplier at the middle of the pulse
+ * @param {number} ms duration
+ */
+export function pulseVoyage(peak, ms, now = performance.now()) {
+    if (isMotionReduced()) return;
+    voyage.pulses.push({ peak, start: now, ms });
+}
+
+/** Steady speed factor (1 = normal). Kept at 1 with LESS MOTION. */
+export function setCruise(factor) {
+    voyage.cruise = isMotionReduced() ? 1 : factor;
+}
+
+/**
+ * The ship turns a little toward the new screen and speeds up for a moment.
+ * @param {number} direction 1 = to the right (going in), -1 = to the left (going back)
+ */
+export function turnShip(direction) {
+    if (isMotionReduced()) return;
+    // A new turn starts from wherever the previous one is
+    view.panFrom = view.pan;
+    view.panTarget += direction * PAN_STEP;
+    view.turnStart = performance.now();
+    pulseVoyage(4, 1800);
+}
+
+/** Moves `value` toward `target` with a time constant of `tau` ms (frame-rate independent). */
+export const ease = (value, target, dt, tau) =>
+    value + (target - value) * (1 - Math.exp(-dt / tau));
+
+/** Advances the voyage and the view once per frame, even if several scenes ask for it at once. */
+function advanceVoyage(now) {
+    if (now === voyage.last) return;
+    const dt = voyage.last ? Math.min(100, now - voyage.last) : 0;
+    voyage.last = now;
+    voyage.distance += dt * voyage.speed * voyage.cruise * pulseFactor(voyage.pulses, now);
+    if (voyage.pulses.length) {
+        voyage.pulses = voyage.pulses.filter((pulse) => now - pulse.start < pulse.ms);
+    }
+    view.x = ease(view.x, view.targetX, dt, 160);
+    view.y = ease(view.y, view.targetY, dt, 160);
+    const turn = easeInOut((now - view.turnStart) / TURN_MS);
+    view.pan = view.panFrom + (view.panTarget - view.panFrom) * turn;
+}
+
+/** Wraps a texel offset into [0, TEX), so the numbers never grow without limit. */
+const wrapTex = (v) => ((v % TEX) + TEX) % TEX;
 
 /** Nebula tint according to the theme chosen in options (purple = original colors). */
 const THEME_TINTS = { bg_green: 0x9dffb0, bg_blue: 0x9cc8ff };
@@ -278,7 +385,7 @@ export function createSpaceParallax(scene, themeId) {
     const { width, height } = scene.scale;
     const visH = Math.ceil(height / PX); // visible texture rows
     const sprites = LAYERS.map((layer, i) => {
-        ensureLayerTexture(scene, layer, visH, 1234 + i * 977);
+        ensureLayerTexture(scene, layer, visH + 2 * MARGIN, 1234 + i * 977);
         return scene.add
             .tileSprite(0, 0, Math.ceil(width / PX), visH, layer.key)
             .setOrigin(0)
@@ -294,8 +401,11 @@ export function createSpaceParallax(scene, themeId) {
         // Sway: only toward positive values, so the texture edge never shows
         const sway = (Math.sin(now * 0.0007) + 1) / 2;
         sprites.forEach((sprite, i) => {
-            sprite.tilePositionX = ((voyage.distance * LAYERS[i].speed) / 1000 / PX) % TEX;
-            sprite.tilePositionY = sway * LAYERS[i].bob;
+            const layer = LAYERS[i];
+            const lookX = view.x * LOOK_X * layer.look + view.pan;
+            sprite.tilePositionX = wrapTex((voyage.distance * layer.speed) / 1000 / PX + lookX);
+            // Looking up shows what is above: the landscape moves down
+            sprite.tilePositionY = MARGIN + sway * layer.bob - view.y * LOOK_Y * layer.look;
         });
     };
     onUpdate();

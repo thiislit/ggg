@@ -26,6 +26,7 @@ import { recordMatchEnd } from '../managers/MatchEnd.js';
 import { CombatDialogues } from './combat/CombatDialogues.js';
 import { ContinuousShake } from './combat/ContinuousShake.js';
 import { playHyperspaceJump } from '../ui/components/HyperspaceJump.js';
+import { reactToRound, reactToMatchEnd } from './combat/VoyageReactions.js';
 import { fighterColumns, aiIndicatorAnchor, animateSideSwitch } from './combat/CombatLayout.js';
 
 /** Sound of each move: 0 rock, 1 paper, 2 scissors. */
@@ -80,6 +81,7 @@ export class GameScene extends Phaser.Scene {
             : null;
 
         this.events.once('shutdown', () => {
+            reactToMatchEnd(false); // the space outside goes back to normal speed
             this.online?.destroy(); // closes the online room
             this.online = null;
             // Phaser keeps the start data if the scene is reopened WITHOUT data
@@ -306,6 +308,11 @@ export class GameScene extends Phaser.Scene {
 
         this.p1Health += outcome.playerHealthChange;
         this.p2Health += outcome.cpuHealthChange;
+        // At the moment of the clash the ship speeds up (round won) or is pushed back (round lost)
+        const [playerLives, rivalLives] = [this.p1Health, this.p2Health];
+        this.time.delayedCall(CLASH_HIT_MS, () =>
+            reactToRound(outcome.result, playerLives, rivalLives)
+        );
 
         AudioManager.playSFX(this, outcome.sound);
         if (outcome.playerHealthChange < 0 && DataManager.isVibrateEnabled() && navigator.vibrate) {
@@ -391,6 +398,7 @@ export class GameScene extends Phaser.Scene {
     async finishGame(isPlayerWin) {
         this.setState(GAME_STATE.GAME_OVER);
         this.shake.stop();
+        reactToMatchEnd(isPlayerWin);
 
         const { campaignStatus, streak, isNewRecord } = await recordMatchEnd({
             isPlayerWin,
