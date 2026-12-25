@@ -96,7 +96,7 @@ __mocks__/                  Test stand-ins that don't load the real Phaser
 
 ## Stats, achievements and tips
 
-- `managers/StatsManager.js` (with tests): matches, wins per mode, rounds, moves per type, perfect wins, voice messages sent; 11 achievements with progress. Stored on the phone (`stats`, `achievements`). GameScene records rounds (`showResults`) and matches (`finishGame`).
+- `managers/StatsManager.js` (with tests): matches, wins per mode, rounds, moves per type, perfect wins, voice messages sent, the record against each CPU rival; 14 achievements with progress (3 of them for RIVAL FILES). Stored on the phone (`stats`, `achievements`). GameScene records rounds (`showResults`) and matches (`finishGame`).
 - Golden "ACHIEVEMENT UNLOCKED" notices (`ui/components/AchievementToast.js`): on GAME OVER, the main menu (after WHAT'S NEW), the profile (photo) and when sending a voice message.
 - **STATS** screen (`scenes/StatsScene.js`): opened by tapping the record in the main menu (🏆 … ►).
 - **RIVAL FILES** (`scenes/RivalsScene.js`, opened from STATS): one card per CPU rival (ZORG + the 7 Quick Play rivals) with your wins and losses against it. `StatsManager.recordMatch` keeps `stats.rivals` (`{ [name]: { wins, losses } }`, never for online matches); after `REVEAL_WINS` (2) wins the card shows its personality (`STYLE_<STYLE>_NAME/_HINT/_TIP` texts) and GAME OVER shows a golden "PERSONALITY REVEALED" notice. The card logic is in `managers/RivalFiles.js` (with tests).
@@ -203,8 +203,14 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 - `CombatUI.js`: extract the selection, result and life panels as components.
 - `DataManager.js`: keep only the state and move content transformations to pure data modules.
 
+## Performance
+
+- `?dev` in the address shows `managers/DevFps.js`: real FPS and the scenes drawn this frame (bottom-left).
+- `coverScenesBelow` (`ui/components/SpaceParallax.js`): a screen that creates its own space is opaque, so the scenes below it are hidden (`sys.setVisible(false)`) from its first frame and shown again on its shutdown. Stacked screens (RIVAL FILES over STATS, VOICE over OPTIONS) restore in order.
+- Measured on the Android emulator (WebView over CDP): the game step takes ~1.4 ms in the menu and ~3.6 ms in a match; the frame pacing (~19 ms) comes from the emulator.
+
 ## Quality status
 
 - `npm run verify`: lint + type check (`tsc`, JS with JSDoc) + unit tests (Jest). Runs in CI and before each Netlify deploy.
-- `npm run test:e2e`: real browser tests (Playwright/Chromium). `e2e/smoke.spec.js`: startup, a Quick Play round and the online/Quick Play separation. `e2e/story.spec.js`: first launch (language → title → story intro → profile → menu) and the whole Story mode (3 sectors → epilogue → credits → menu). Run in CI.
+- `npm run test:e2e`: real browser tests (Playwright/Chromium). `e2e/smoke.spec.js`: startup, a Quick Play round and the online/Quick Play separation. `e2e/story.spec.js`: first launch (language → title → story intro → profile → menu) and the whole Story mode (3 sectors → epilogue → credits → menu). `e2e/online.spec.js`: two tabs play a full Online Versus match and a rematch through a stand-in for Supabase (BroadcastChannel between the tabs, no network). Run in CI.
 - `CHANGELOG.md`: notable changes per version; add to `[Unreleased]` with each change.

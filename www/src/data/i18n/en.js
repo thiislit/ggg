@@ -295,6 +295,12 @@ export const EN = {
     ACH_selfie_D: 'USE YOUR OWN PIXEL PHOTO',
     ACH_walkie_T: 'WALKIE-TALKIE',
     ACH_walkie_D: 'SEND A VOICE MESSAGE',
+    ACH_detective_T: 'DETECTIVE',
+    ACH_detective_D: 'REVEAL 3 RIVAL PERSONALITIES',
+    'ACH_grand-tour_T': 'GALACTIC TOUR',
+    'ACH_grand-tour_D': 'BEAT EVERY RIVAL AT LEAST ONCE',
+    'ACH_case-closed_T': 'CASE CLOSED',
+    'ACH_case-closed_D': 'REVEAL EVERY RIVAL PERSONALITY',
 
     // --- WHAT'S NEW ---
     WN_TITLE: "WHAT'S NEW",

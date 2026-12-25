@@ -381,6 +381,27 @@ const THEME_TINTS = { bg_green: 0x9dffb0, bg_blue: 0x9cc8ff };
 export const themeTint = (themeId) => THEME_TINTS[themeId] ?? 0xffffff;
 
 /**
+ * The space of a screen is opaque and fills it: whatever is drawn below (the shared
+ * background, the menu under STATS, the match under OPTIONS) cannot be seen. Those scenes
+ * stop being drawn while this one is open, which saves a lot of work on modest phones,
+ * and come back when it closes. Done on the first frame, once the screen is on top.
+ * @param {Phaser.Scene} scene
+ * @returns {Phaser.Scene[]} the scenes hidden
+ */
+export function coverScenesBelow(scene) {
+    const list = scene.game.scene.scenes;
+    const index = list.indexOf(scene);
+    const covered = list
+        .slice(0, Math.max(0, index))
+        .filter(
+            (other) => other.sys.settings.visible && (other.sys.isActive() || other.sys.isPaused())
+        );
+    covered.forEach((other) => other.sys.setVisible(false));
+    scene.events.once('shutdown', () => covered.forEach((other) => other.sys.setVisible(true)));
+    return covered;
+}
+
+/**
  * Creates the moving background (in any scene: it goes below everything).
  * @param {Phaser.Scene} scene
  * @param {string} [themeId] color theme to tint the nebula
@@ -415,5 +436,11 @@ export function createSpaceParallax(scene, themeId) {
     onUpdate();
     scene.events.on('update', onUpdate);
     scene.events.once('shutdown', () => scene.events.off('update', onUpdate));
+    // A screen with its own space covers everything below (the shared background has nothing below)
+    if (scene.sys.settings.key !== 'BackgroundScene') {
+        const cover = () => coverScenesBelow(scene);
+        scene.events.once('update', cover);
+        scene.events.once('shutdown', () => scene.events.off('update', cover));
+    }
     return { sprites, setTheme };
 }

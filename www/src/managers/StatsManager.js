@@ -1,4 +1,5 @@
 import { Storage } from './Storage.js';
+import { OPPONENTS } from '../data/Opponents.js';
 
 /**
  * Player stats and achievements (only on this phone, no server).
@@ -9,6 +10,15 @@ import { Storage } from './Storage.js';
 const KEYS = { STATS: 'stats', ACHIEVEMENTS: 'achievements' };
 /** Wins against a CPU rival needed to reveal its personality (RIVAL FILES). */
 export const REVEAL_WINS = 2;
+
+/** Every CPU rival's name (story boss + Quick Play), for the RIVAL FILES achievements. */
+export const RIVAL_NAMES = [OPPONENTS.ZORG, ...OPPONENTS.QUICK_PLAY_POOL].map((o) => o.name);
+
+/** How many rivals you have beaten at least `minWins` times. */
+export function rivalsBeaten(stats, minWins = 1) {
+    const rivals = stats.rivals || {};
+    return RIVAL_NAMES.filter((name) => (rivals[name]?.wins || 0) >= minWins).length;
+}
 
 /** Move indexes: 0 rock, 1 paper, 2 scissors. */
 export const CHOICE_NAMES = ['ROCK', 'PAPER', 'SCISSORS'];
@@ -98,6 +108,24 @@ export const ACHIEVEMENTS = [
         title: 'WALKIE-TALKIE',
         desc: 'SEND A VOICE MESSAGE',
         progress: (s) => [s.voiceSent, 1],
+    },
+    {
+        id: 'detective',
+        title: 'DETECTIVE',
+        desc: 'REVEAL 3 RIVAL PERSONALITIES',
+        progress: (s) => [rivalsBeaten(s, REVEAL_WINS), 3],
+    },
+    {
+        id: 'grand-tour',
+        title: 'GALACTIC TOUR',
+        desc: 'BEAT EVERY RIVAL AT LEAST ONCE',
+        progress: (s) => [rivalsBeaten(s), RIVAL_NAMES.length],
+    },
+    {
+        id: 'case-closed',
+        title: 'CASE CLOSED',
+        desc: 'REVEAL EVERY RIVAL PERSONALITY',
+        progress: (s) => [rivalsBeaten(s, REVEAL_WINS), RIVAL_NAMES.length],
     },
 ];
 

@@ -58,13 +58,13 @@ export class StatsScene extends Phaser.Scene {
             .setInteractive();
         createSpaceParallax(this, DataManager.getBgTheme()); // space sliding by, below everything
         this.add
-            .text(width / 2, height * 0.07, t('STATS_TITLE'), font('28px', colors.PRIMARY_STR))
+            .text(width / 2, height * 0.06, t('STATS_TITLE'), font('28px', colors.PRIMARY_STR))
             .setOrigin(0.5);
 
         // --- Numbers: 2 columns x 4 rows inside a window ---
         const rows = statRows(StatsManager.stats, DataManager.getBestStreak());
-        const gridTop = height * 0.13;
-        const rowH = height * 0.052;
+        const gridTop = height * 0.115;
+        const rowH = height * 0.04;
         addPixelFrame(
             this,
             PIXEL_SKIN.PANEL,
@@ -88,7 +88,7 @@ export class StatsScene extends Phaser.Scene {
         this.add
             .text(
                 width / 2,
-                height * 0.4,
+                height * 0.315,
                 t('ACHIEVEMENTS_COUNT', {
                     N: StatsManager.unlockedCount(),
                     TOTAL: ACHIEVEMENTS.length,
@@ -97,8 +97,8 @@ export class StatsScene extends Phaser.Scene {
             )
             .setOrigin(0.5);
 
-        const listTop = height * 0.445;
-        const step = (height * 0.84 - listTop) / ACHIEVEMENTS.length;
+        const listTop = height * 0.355;
+        const step = (height * 0.845 - listTop) / ACHIEVEMENTS.length;
 
         // Dark window behind the list, like the numbers above (readable over the moving space)
         const listBottom = listTop + (ACHIEVEMENTS.length - 1) * step;

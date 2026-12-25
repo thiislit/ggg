@@ -9,7 +9,15 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 
 ### Added
 - RIVAL FILES, opened from STATS: a card for each CPU rival with your record against it. Beat a rival twice to reveal its personality (how it plays and a tip to beat it); a golden PERSONALITY REVEALED notice announces it.
+- Three RIVAL FILES achievements: DETECTIVE (reveal 3 personalities), GALACTIC TOUR (beat every rival) and CASE CLOSED (reveal them all). STATS fits the 14 achievements on short screens too.
+- Developer FPS meter (`?dev` in the address): frame rate and the scenes being drawn.
+- Browser test of a full two-player online match (room code, the same result on both phones, rematch) with a stand-in for Supabase, no network needed.
 - The Android back button also closes STATS, RIVAL FILES, WHAT'S NEW, VOICE settings and the photo screen, and leaves the online lobby to the menu.
+
+### Changed
+- Screens with their own moving space (profile, options, stats, rival files...) stop drawing whatever they cover below (the shared background, the menu or the match) until they close. The game itself uses 1.5–3.5 ms per frame on the emulator, so no low-end mode is needed.
+
+- Browser tests run one file at a time: running side by side they starved each other (5 s rounds, two tabs online) and failed at random.
 
 ### Fixed
 - Choosing a move before the CPU had picked its own lost the first round on the spot (and later rounds reused the CPU's previous move); the CPU now chooses at the latest when the round resolves, without seeing your move.

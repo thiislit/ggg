@@ -298,6 +298,12 @@ export const ES = {
     ACH_selfie_D: 'USA TU PROPIA FOTO PIXEL',
     ACH_walkie_T: 'WALKIE-TALKIE',
     ACH_walkie_D: 'ENVÍA UN MENSAJE DE VOZ',
+    ACH_detective_T: 'DETECTIVE',
+    ACH_detective_D: 'DESCUBRE 3 PERSONALIDADES DE RIVALES',
+    'ACH_grand-tour_T': 'GIRA GALÁCTICA',
+    'ACH_grand-tour_D': 'VENCE A CADA RIVAL AL MENOS UNA VEZ',
+    'ACH_case-closed_T': 'CASO CERRADO',
+    'ACH_case-closed_D': 'DESCUBRE TODAS LAS PERSONALIDADES',
 
     // --- NOVEDADES ---
     WN_TITLE: 'NOVEDADES',

@@ -9,6 +9,9 @@ export default defineConfig({
     timeout: 60_000,
     expect: { timeout: 15_000 },
     fullyParallel: false,
+    // One file at a time: the rounds last 5 s and the online test runs two tabs, so files
+    // running side by side starved each other and failed at random
+    workers: 1,
     retries: process.env.CI ? 1 : 0,
     reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
     use: {

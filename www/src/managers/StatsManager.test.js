@@ -12,7 +12,13 @@ jest.mock('./Storage.js', () => {
 });
 
 const { Storage } = require('./Storage.js');
-const { StatsManager, ACHIEVEMENTS, favoriteChoice, REVEAL_WINS } = require('./StatsManager.js');
+const {
+    StatsManager,
+    ACHIEVEMENTS,
+    favoriteChoice,
+    REVEAL_WINS,
+    RIVAL_NAMES,
+} = require('./StatsManager.js');
 
 beforeEach(async () => {
     Object.keys(Storage.data).forEach((key) => delete Storage.data[key]);
@@ -38,6 +44,30 @@ describe('StatsManager', () => {
         }
         expect(StatsManager.takeReveals()).toEqual(['RAPTOR']);
         expect(StatsManager.takeReveals()).toEqual([]);
+    });
+
+    it('RIVAL FILES achievements: reveal 3, beat everyone, reveal everyone', () => {
+        const unlocked = () =>
+            ACHIEVEMENTS.filter((a) => StatsManager.isUnlocked(a.id)).map((a) => a.id);
+        const beat = (name, times) => {
+            for (let i = 0; i < times; i++) {
+                StatsManager.recordMatch({ mode: 'quick', isWin: true, opponent: name });
+            }
+        };
+        RIVAL_NAMES.slice(0, 3).forEach((name) => beat(name, REVEAL_WINS));
+        StatsManager.check();
+        expect(unlocked()).toContain('detective');
+        expect(unlocked()).not.toContain('grand-tour');
+
+        RIVAL_NAMES.slice(3).forEach((name) => beat(name, 1));
+        StatsManager.check();
+        expect(unlocked()).toContain('grand-tour');
+        expect(unlocked()).not.toContain('case-closed');
+
+        RIVAL_NAMES.slice(3).forEach((name) => beat(name, REVEAL_WINS - 1));
+        StatsManager.check();
+        expect(unlocked()).toContain('case-closed');
+        expect(RIVAL_NAMES).toHaveLength(8);
     });
 
     it('old saves without rival records still work', async () => {

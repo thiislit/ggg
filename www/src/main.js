@@ -20,6 +20,7 @@ import { MobileManager } from './managers/MobileManager.js'; // Import MobileMan
 import { GAME_WIDTH } from './constants/game.js';
 import { computeGameHeight } from './managers/ScreenFit.js';
 import { installPixelTransitions } from './ui/PixelTransition.js';
+import { startFpsMeter } from './managers/DevFps.js';
 
 const config = {
     type: Phaser.AUTO,
@@ -65,3 +66,6 @@ window.__RPS_GAME__ = game;
 
 // Initialize MobileManager
 MobileManager.init(game);
+
+// Developers only (?dev): frame rate and drawn scenes in the bottom-left corner
+startFpsMeter(game);
