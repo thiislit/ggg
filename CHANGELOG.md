@@ -8,6 +8,7 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 ## [Unreleased]
 
 ### Added
+- Every CPU opponent has a personality that can be discovered and exploited: OCTAVIUS loves rock, MATEO loves scissors, ECHO copies your last move, RAPTOR hunts it, OSCAR cycles, MICHAEL keeps his move until he loses, and JOHN and ZORG read your habits. Their intro lines give a hint. The difficulty sets how much the personality shows; on HARD every opponent also reads your habits.
 - The phone is a window to space: tilting it (or moving the mouse) looks around, far space moving more than the asteroids near the glass. Opening a menu screen turns the ship, and in a match the ship speeds up on a won round, is pushed back on a lost one, goes faster in the decisive round and jumps when you win. LESS MOTION turns it all off.
 - FEEDBACK in OPTIONS: players write a bug or an idea and it reaches Sentry with the game version, language and platform (no name or profile).
 

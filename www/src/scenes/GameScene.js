@@ -50,7 +50,8 @@ export class GameScene extends Phaser.Scene {
         super('GameScene');
         this.p1Health = 3;
         this.p2Health = 3;
-        this.playerStats = [0, 0, 0]; // times the player used rock, paper, scissors (for the AI)
+        /** @type {import('../managers/OpponentAI.js').Round[]} rounds of this match (the AI reads them) */
+        this.roundHistory = [];
         this.playerName = DEFAULT_PLAYER_NAME;
 
         this.stateManager = new GameStateManager(this);
@@ -123,7 +124,7 @@ export class GameScene extends Phaser.Scene {
 
         // Match reset
         this.p1Health = 3;
-        this.playerStats = [0, 0, 0];
+        this.roundHistory = [];
         this.activeBubbles = [];
 
         this.fatalityManager = new FatalityManager(this);
@@ -209,7 +210,7 @@ export class GameScene extends Phaser.Scene {
         if (
             this.p1Health === 3 &&
             this.p2Health === this.currentOpponent.stats.health &&
-            this.playerStats.every((s) => s === 0)
+            this.roundHistory.length === 0
         ) {
             this.dialogues.show(false, 'INTRO');
         }
@@ -252,7 +253,6 @@ export class GameScene extends Phaser.Scene {
         this.setState(GAME_STATE.LOCKED);
         this.ui.stopTimer();
 
-        this.playerStats[index]++;
         AudioManager.playSFX(this, CHOICE_SFX[index]);
         if (navigator.vibrate) navigator.vibrate(20);
 
@@ -297,6 +297,7 @@ export class GameScene extends Phaser.Scene {
 
         const outcome = CombatManager.getRoundResult(p1, p2);
         StatsManager.recordRound(p1, outcome.result);
+        this.roundHistory.push({ player: p1, cpu: p2, result: outcome.result });
 
         // Round win streak: badge in the center after the clash
         this.streakBadge.show(
@@ -464,7 +465,12 @@ export class GameScene extends Phaser.Scene {
     }
 
     getCpuChoice() {
-        return OpponentAI.getChoice(this.difficulty, this.playerStats);
+        // Each rival has a personality (data/Opponents.js); the difficulty sets how much it shows
+        return OpponentAI.getChoice(
+            this.difficulty,
+            this.roundHistory,
+            this.currentOpponent?.style
+        );
     }
 
     applyTheme() {

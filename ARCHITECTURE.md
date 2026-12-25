@@ -161,6 +161,7 @@ MainMenuScene ─► OnlineLobbyScene ─► GameScene (+ OnlineVersusController
 | Piece | Responsibility |
 |---|---|
 | `managers/MatchSetup.js` | Opponent, difficulty and scenery for Story / Quick Play (pure, with tests) |
+| `managers/OpponentAI.js` | CPU move: each opponent has a personality (`style` in `data/Opponents.js`: BRUTE, SCISSORS_FAN, MIRROR, HUNTER, CYCLE, STUBBORN, READER). `DIFFICULTY_MIX` sets how often it follows its style, uses the habit reader (`predictPlayer`: replays the match and keeps the human habit that guessed best) or plays at random. It reads `GameScene.roundHistory` and picks before the player chooses. Tests simulate hundreds of matches to check the balance (random players can't be beaten, every style can be exploited, EASY < MEDIUM < HARD) |
 | `managers/MatchEnd.js` | What a finished match saves: campaign progress, Quick Play streak, stats and achievements (with tests) |
 | `scenes/combat/CombatLayout.js` | Fighter columns, rival indicator position and the side-switch animation |
 | `scenes/combat/CombatDialogues.js` | Speech bubbles and shuffled line decks |

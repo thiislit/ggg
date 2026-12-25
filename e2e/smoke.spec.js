@@ -55,9 +55,9 @@ test.describe('RPS Retro in the browser', () => {
         const after = await readScene(page, 'GameScene', (s) => ({
             p1: s.p1Health,
             p2: s.p2Health,
-            stats: s.playerStats,
+            moves: s.roundHistory.map((round) => round.player),
         }));
-        expect(after.stats).toEqual([1, 0, 0]);
+        expect(after.moves).toEqual([0]); // the AI remembers the round
         // Won, lost or drew: at most one life less in total
         expect(after.p1 + after.p2).toBeGreaterThanOrEqual(5);
     });
