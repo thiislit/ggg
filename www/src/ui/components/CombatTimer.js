@@ -2,6 +2,7 @@ import { CONFIG } from '../../data/config.js';
 import { LAYOUT } from '../../data/Layout.js';
 import { PIXEL_SKIN, addPixelFrame, canUsePixelFrames } from './PixelFrame.js';
 import { t } from '../../managers/I18n.js';
+import { playSynth } from '../../managers/SynthSound.js';
 
 /** 16-bit bar: blocks per side, from the PLAY button outward. */
 const SEGMENTS = 10;
@@ -196,7 +197,17 @@ export class CombatTimer {
         }
     }
 
+    /** Tick on the last 3 seconds; the last one is higher. */
+    countdownSound(remaining) {
+        if (remaining === this.lastRemaining) return;
+        this.lastRemaining = remaining;
+        if (remaining >= 1 && remaining <= 3) {
+            playSynth(this.scene, 'tick', { final: remaining === 1 });
+        }
+    }
+
     start(duration, onTimeout) {
+        this.lastRemaining = null;
         if (this.pixelBars) {
             this.startPixel(duration, onTimeout);
             return;
@@ -207,6 +218,7 @@ export class CombatTimer {
             duration,
             onUpdate: (tween) => {
                 const remaining = Math.ceil((1 - tween.progress) * 5);
+                this.countdownSound(remaining);
                 this.elements.timeText1.setText(`${remaining}s`);
                 this.elements.timeText2.setText(`${remaining}s`);
                 if (tween.progress > 0.7) {
@@ -229,6 +241,7 @@ export class CombatTimer {
             onUpdate: () => {
                 const progress = this.progress.value;
                 const remaining = Math.ceil((1 - progress) * 5);
+                this.countdownSound(remaining);
                 this.elements.timeText1.setText(`${remaining}s`);
                 this.elements.timeText2.setText(`${remaining}s`);
                 bars.forEach((bar) => {

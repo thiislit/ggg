@@ -8,6 +8,7 @@ jest.mock('../../constants/AssetKeys.js', () => ({
     ASSET_KEYS: { AUDIO: { SFX_BUTTON: 'sfx_button' } },
 }));
 jest.mock('../../managers/AudioManager.js', () => ({ AudioManager: { playSFX: jest.fn() } }));
+jest.mock('../../managers/SynthSound.js', () => ({ playSynth: jest.fn() }));
 jest.mock('./Switch.js', () => ({
     Switch: jest.fn().mockImplementation((scene, x, y, value, onChange) => ({
         x,
@@ -20,7 +21,7 @@ jest.mock('./Switch.js', () => ({
 
 const { SwitchRow, SelectorRow, OPTION_ROW } = require('./OptionRow.js');
 const { CONFIG } = require('../../data/config.js');
-const { AudioManager } = require('../../managers/AudioManager.js');
+const { playSynth } = require('../../managers/SynthSound.js');
 
 /** Minimal text object: remembers its text, color and tap handler. */
 class FakeText {
@@ -103,7 +104,8 @@ describe('OptionRow', () => {
 
         left.tap(null, 0, 0, undefined);
         expect(row.selected.value).toBe('HARD');
-        expect(AudioManager.playSFX).toHaveBeenCalledTimes(3);
+        expect(playSynth).toHaveBeenCalledTimes(3);
+        expect(playSynth).toHaveBeenCalledWith(scene, 'arrow');
         expect(scene.tweens.add).toHaveBeenCalledTimes(3); // value pulse
     });
 

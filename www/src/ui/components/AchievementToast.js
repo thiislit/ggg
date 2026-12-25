@@ -1,6 +1,4 @@
 import { CONFIG } from '../../data/config.js';
-import { ASSET_KEYS } from '../../constants/AssetKeys.js';
-import { AudioManager } from '../../managers/AudioManager.js';
 import { DataManager } from '../../managers/DataManager.js';
 import { StatsManager } from '../../managers/StatsManager.js';
 import { CUSTOM_AVATAR_KEY } from '../../managers/CustomAvatar.js';
@@ -8,6 +6,7 @@ import { belowSafeTop } from '../../managers/ScreenFit.js';
 import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { t } from '../../managers/I18n.js';
 import { ICON, addIcon } from './PixelIcons.js';
+import { playSynth } from '../../managers/SynthSound.js';
 
 const GOLD = CONFIG.PALETTE.GOLD;
 const TOAST_DEPTH = 3000;
@@ -66,7 +65,7 @@ function showToast(scene, achievement) {
     const toast = scene.add
         .container(width / 2, -80, [frame, trophy, header, title])
         .setDepth(TOAST_DEPTH);
-    AudioManager.playSFX(scene, ASSET_KEYS.AUDIO.SFX_REVEAL);
+    playSynth(scene, 'achievement');
     scene.tweens.add({
         targets: toast,
         y,

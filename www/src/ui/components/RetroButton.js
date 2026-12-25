@@ -2,6 +2,7 @@ import Phaser from 'phaser'; // Import Phaser via importmap
 import { CONFIG } from '../../data/config.js';
 import { AudioManager } from '../../managers/AudioManager.js';
 import { PIXEL_SKIN, DEFAULT_PIXEL, addPixelFrame, labelStyleFor, fitText } from './PixelFrame.js';
+import { playSynth } from '../../managers/SynthSound.js';
 
 const WIDTH = 304;
 const HEIGHT = 72;
@@ -107,8 +108,18 @@ export class RetroButton extends Phaser.GameObjects.Container {
         this.label.y = this.labelY + (isPressed ? PRESS_OFFSET : 0);
     }
 
+    /**
+     * Uses a generated sound instead of the click ('confirm', 'back'...).
+     * @param {string} name a sound of managers/SynthSfx.js
+     */
+    setClickSound(name) {
+        this.clickSound = name;
+        return this;
+    }
+
     onDown() {
-        AudioManager.playSFX(this.scene, 'sfx_button');
+        if (this.clickSound) playSynth(this.scene, this.clickSound);
+        else AudioManager.playSFX(this.scene, 'sfx_button');
         if (navigator.vibrate) navigator.vibrate(20);
 
         if (this.skin) {

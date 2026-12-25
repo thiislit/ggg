@@ -33,10 +33,11 @@ jest.mock('../../managers/AudioManager.js', () => ({
     },
 }));
 
+jest.mock('../../managers/SynthSound.js', () => ({ playSynth: jest.fn() }));
+
 // Now we do the normal component import (after the mocks)
 const { Switch } = require('./Switch.js');
-const { AudioManager } = require('../../managers/AudioManager.js');
-const { ASSET_KEYS } = require('../../constants/AssetKeys.js'); // Add this import
+const { playSynth } = require('../../managers/SynthSound.js');
 
 describe('Switch Component', () => {
     let mockScene;
@@ -52,14 +53,14 @@ describe('Switch Component', () => {
         expect(instance).toBeDefined();
     });
 
-    test('should call AudioManager.playSFX when toggled', () => {
+    test('plays the on sound, then the off sound, when toggled', () => {
         const instance = new Switch(mockScene, 0, 0, false, jest.fn());
 
         // Simulate the user event
         instance.inputArea.emit('pointerup');
-
-        // Check that AudioManager.playSFX was called
-        expect(AudioManager.playSFX).toHaveBeenCalledWith(mockScene, ASSET_KEYS.AUDIO.SFX_BUTTON);
+        expect(playSynth).toHaveBeenLastCalledWith(mockScene, 'switchOn');
+        instance.inputArea.emit('pointerup');
+        expect(playSynth).toHaveBeenLastCalledWith(mockScene, 'switchOff');
     });
 
     test('should redraw when refreshColors is called', () => {

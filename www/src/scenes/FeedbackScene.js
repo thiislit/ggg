@@ -5,6 +5,7 @@ import { RetroButton } from '../ui/components/RetroButton.js';
 import { PIXEL_SKIN, addPixelFrame, fitText } from '../ui/components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
 import { sendFeedback, FEEDBACK_MAX_LENGTH } from '../managers/Feedback.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 /** Text box area, as fractions of the game screen (top half: the keyboard covers the bottom). */
 const BOX = { top: 0.3, height: 0.2, side: 60 };
@@ -20,6 +21,7 @@ export class FeedbackScene extends Phaser.Scene {
     }
 
     create() {
+        playSynth(this, 'panelOpen');
         this.sent = false;
         const { width, height } = this.scale;
         const colors = CONFIG.THEME;
@@ -86,7 +88,7 @@ export class FeedbackScene extends Phaser.Scene {
             t('FEEDBACK_SEND'),
             CONFIG.PALETTE.CONFIRM,
             () => this.send()
-        );
+        ).setClickSound('confirm');
         this.add
             .text(width / 2, height * 0.71, t('CANCEL'), font('14px', CONFIG.PALETTE.SUBTLE_STR))
             .setOrigin(0.5)
@@ -159,11 +161,13 @@ export class FeedbackScene extends Phaser.Scene {
         const text = this.textBox.value;
         if (!text.trim()) {
             this.status.setColor(CONFIG.PALETTE.DANGER_STR).setText(t('FEEDBACK_EMPTY'));
+            playSynth(this, 'error');
             this.textBox.focus();
             return;
         }
         if (!sendFeedback(text)) {
             this.status.setColor(CONFIG.PALETTE.DANGER_STR).setText(t('FEEDBACK_FAILED'));
+            playSynth(this, 'error');
             return;
         }
         this.sent = true;

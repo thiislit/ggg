@@ -326,10 +326,12 @@ export function pulseFactor(pulses, now) {
  * Short speed-up (peak > 1), brake (peak < 1) or push back (peak < 0). Skipped with LESS MOTION.
  * @param {number} peak speed multiplier at the middle of the pulse
  * @param {number} ms duration
+ * @returns {boolean} false if skipped
  */
 export function pulseVoyage(peak, ms, now = performance.now()) {
-    if (isMotionReduced()) return;
+    if (isMotionReduced()) return false;
     voyage.pulses.push({ peak, start: now, ms });
+    return true;
 }
 
 /** Steady speed factor (1 = normal). Kept at 1 with LESS MOTION. */
@@ -340,14 +342,16 @@ export function setCruise(factor) {
 /**
  * The ship turns a little toward the new screen and speeds up for a moment.
  * @param {number} direction 1 = to the right (going in), -1 = to the left (going back)
+ * @returns {boolean} false if skipped (LESS MOTION)
  */
 export function turnShip(direction) {
-    if (isMotionReduced()) return;
+    if (isMotionReduced()) return false;
     // A new turn starts from wherever the previous one is
     view.panFrom = view.pan;
     view.panTarget += direction * PAN_STEP;
     view.turnStart = performance.now();
     pulseVoyage(4, 1800);
+    return true;
 }
 
 /** Moves `value` toward `target` with a time constant of `tau` ms (frame-rate independent). */

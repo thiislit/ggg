@@ -18,6 +18,7 @@ import {
     ROOM_CODE_LENGTH,
     MAX_PLAYERS,
 } from '../managers/SupabaseOnlineChannel.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 const MAX_CREATE_ATTEMPTS = 3;
 const MATCH_START_DELAY_MS = 1200;
@@ -86,6 +87,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
             message || (isConfigured ? t('LOBBY_INTRO') : t('LOBBY_NOT_CONFIGURED')),
             message ? CONFIG.PALETTE.DANGER_STR : null
         );
+        if (message) playSynth(this, 'error');
 
         let y = height * 0.4;
         const gap = height * 0.11;
@@ -104,7 +106,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         );
         this.addButton(width / 2, height * 0.88, t('BACK'), CONFIG.THEME.SECONDARY, () =>
             this.scene.start('MainMenuScene')
-        );
+        ).setClickSound('back');
     }
 
     showWaiting(code) {
@@ -165,6 +167,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
         const { width, height } = this.scale;
         this.enteredCode = '';
         this.setStatus(message || t('ENTER_CODE'), message ? CONFIG.PALETTE.DANGER_STR : null);
+        if (message) playSynth(this, 'error');
         this.codeText = this.addCodeDisplay(this.formatCode(''));
 
         const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '⌫', '0', 'OK'];
@@ -192,7 +195,7 @@ export class OnlineLobbyScene extends Phaser.Scene {
 
         this.addButton(width / 2, height * 0.88, t('BACK'), CONFIG.THEME.SECONDARY, () =>
             this.showMenu()
-        );
+        ).setClickSound('back');
     }
 
     showConnecting(text) {
@@ -270,7 +273,9 @@ export class OnlineLobbyScene extends Phaser.Scene {
     }
 
     onKey(key) {
-        AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+        // Digits click like keys; delete goes back; OK is a normal button
+        if (key === 'OK') AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+        else playSynth(this, key === '⌫' ? 'back' : 'typing');
         if (key === '⌫') {
             this.enteredCode = this.enteredCode.slice(0, -1);
         } else if (key === 'OK') {

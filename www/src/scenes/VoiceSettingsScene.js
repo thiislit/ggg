@@ -1,7 +1,6 @@
 import { DataManager } from '../managers/DataManager.js';
 import { AudioManager } from '../managers/AudioManager.js';
 import { CONFIG } from '../data/config.js';
-import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { SwitchRow } from '../ui/components/OptionRow.js';
 import { Slider } from '../ui/components/Slider.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
@@ -15,6 +14,7 @@ import {
     getAudioContext,
     playVoiceClip,
 } from '../managers/VoiceClip.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 const TEST_MS = 3000;
 const METER_BLOCKS = 10;
@@ -136,7 +136,7 @@ export class VoiceSettingsScene extends Phaser.Scene {
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', (p, x, y, event) => {
                 event?.stopPropagation();
-                AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                playSynth(this, 'back');
                 this.events.emit('voice-settings-closed');
                 this.scene.stop();
             });

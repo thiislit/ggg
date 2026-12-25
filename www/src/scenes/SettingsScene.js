@@ -9,6 +9,7 @@ import { Slider } from '../ui/components/Slider.js';
 import { PIXEL_SKIN, addPixelFrame, labelStyleFor } from '../ui/components/PixelFrame.js';
 import { t, tValue, getLanguage, LANGUAGES } from '../managers/I18n.js';
 import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 /** Value color of each difficulty in OPTIONS. */
 const DIFFICULTY_COLORS = {
@@ -199,7 +200,7 @@ export class SettingsScene extends Phaser.Scene {
 
         this.closeBtn.on('pointerdown', (pointer, localX, localY, event) => {
             if (event) event.stopPropagation();
-            AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+            playSynth(this, 'back');
             this.events.emit('settings-closed');
             this.scene.stop();
         });

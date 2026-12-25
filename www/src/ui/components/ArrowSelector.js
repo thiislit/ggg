@@ -1,6 +1,6 @@
 import { CONFIG } from '../../data/config.js';
-import { AudioManager } from '../../managers/AudioManager.js';
 import { PIXEL_SKIN, addPixelFrame, addPixelImage } from './PixelFrame.js';
+import { playSynth } from '../../managers/SynthSound.js';
 
 /**
  * Selector Component with lateral arrows.
@@ -75,7 +75,7 @@ export class ArrowSelector extends Phaser.GameObjects.Container {
 
         // Click Animation & Sound
         arrow.on('pointerdown', () => {
-            AudioManager.playSFX(this.scene, 'sfx_button');
+            playSynth(this.scene, 'arrow');
             this.scene.tweens.add({
                 targets: arrow,
                 scale: 1.3,

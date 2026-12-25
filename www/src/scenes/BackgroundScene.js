@@ -6,6 +6,7 @@ import { createSpaceParallax, turnShip } from '../ui/components/SpaceParallax.js
 import { startWindowLook, screenTurnDirection } from '../managers/WindowLook.js';
 import { scheduleRockets, launchTakeoff, launchVoyage } from '../ui/components/Rocket.js';
 import { scheduleUfos, launchUfoCruise, launchUfoAbduction } from '../ui/components/Ufo.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 /** Color themes chosen in options (they tint the background nebula). */
 const THEMES = [ASSET_KEYS.IMAGES.BG_GREEN, ASSET_KEYS.IMAGES.BG_PURPLE, ASSET_KEYS.IMAGES.BG_BLUE];
@@ -24,7 +25,7 @@ export class BackgroundScene extends Phaser.Scene {
             const key = scene.sys.settings.key;
             scene.events.on(Phaser.Scenes.Events.CREATE, () => {
                 const direction = screenTurnDirection(current, key);
-                if (direction) turnShip(direction);
+                if (direction && turnShip(direction)) playSynth(this, 'shipTurn', { direction });
                 if (key !== 'BackgroundScene') current = key;
             });
         });

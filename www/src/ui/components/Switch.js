@@ -1,8 +1,7 @@
 import { CONFIG } from '../../data/config.js';
-import { ASSET_KEYS } from '../../constants/AssetKeys.js';
-import { AudioManager } from '../../managers/AudioManager.js';
 import { PIXEL_SKIN, addPixelFrame, addPixelImage, paintPiece } from './PixelFrame.js';
 import { t } from '../../managers/I18n.js';
+import { playSynth } from '../../managers/SynthSound.js';
 
 export class Switch extends Phaser.GameObjects.Container {
     /**
@@ -80,7 +79,7 @@ export class Switch extends Phaser.GameObjects.Container {
         this.inputArea.on('pointerup', (pointer, localX, localY, event) => {
             if (event) event.stopPropagation();
             this.toggle();
-            AudioManager.playSFX(this.scene, ASSET_KEYS.AUDIO.SFX_BUTTON);
+            playSynth(this.scene, this.currentState ? 'switchOn' : 'switchOff');
         });
     }
 

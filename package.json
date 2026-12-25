@@ -19,7 +19,8 @@
     "version:sync": "node scripts/sync-version.mjs",
     "version": "node scripts/sync-version.mjs && git add www/src/constants/version.js android/app/build.gradle ios/App/App.xcodeproj/project.pbxproj www/version.json",
     "typecheck": "tsc -p tsconfig.json",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "sounds:page": "node scripts/build-sound-test.mjs"
   },
   "keywords": [],
   "author": "",

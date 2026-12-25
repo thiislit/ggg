@@ -1,6 +1,4 @@
 import { CONFIG } from '../data/config.js';
-import { ASSET_KEYS } from '../constants/AssetKeys.js';
-import { AudioManager } from '../managers/AudioManager.js';
 import { DataManager } from '../managers/DataManager.js';
 import {
     StatsManager,
@@ -13,6 +11,7 @@ import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
 import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
 import { ICON, addIcon } from '../ui/components/PixelIcons.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 const GOLD_STR = CONFIG.PALETTE.GOLD_STR;
 
@@ -155,7 +154,7 @@ export class StatsScene extends Phaser.Scene {
             .setOrigin(0.5)
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', () => {
-                AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                playSynth(this, 'back');
                 this.scene.stop();
             });
         this.cameras.main.fadeIn(250, 0, 0, 0);

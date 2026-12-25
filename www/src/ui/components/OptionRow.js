@@ -1,7 +1,6 @@
 import { CONFIG } from '../../data/config.js';
-import { ASSET_KEYS } from '../../constants/AssetKeys.js';
-import { AudioManager } from '../../managers/AudioManager.js';
 import { Switch } from './Switch.js';
+import { playSynth } from '../../managers/SynthSound.js';
 
 /** Row layout, relative to the screen center (the same for every row). */
 export const OPTION_ROW = {
@@ -124,7 +123,7 @@ export class SelectorRow extends OptionRow {
             .setInteractive({ useHandCursor: true })
             .on('pointerdown', (pointer, localX, localY, event) => {
                 event?.stopPropagation?.();
-                AudioManager.playSFX(this.scene, ASSET_KEYS.AUDIO.SFX_BUTTON);
+                playSynth(this.scene, 'arrow');
                 this.step(direction);
             });
     }

@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RPS Retro · Sonidos / Sounds</title>
+<style>
+  body { background: #0b0718; color: #f2e9ff; font-family: system-ui, sans-serif; margin: 0; padding: 24px; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  h1 { color: #ff4fd8; font-size: 22px; margin: 0 0 4px; letter-spacing: 1px; }
+  p.lead { color: #b9a8d6; margin: 0 0 18px; max-width: 760px; }
+  .vol { display: flex; gap: 10px; align-items: center; margin-bottom: 20px; color: #b9a8d6; }
+  #lang { background: #1d1238; color: #8ff0ff; border: 2px solid #5a3a9a; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+  h2 { font-size: 16px; color: #8ff0ff; border-bottom: 1px solid #33285a; padding-bottom: 6px; margin-top: 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .grid button { background: #1d1238; color: inherit; border: 2px solid #5a3a9a; border-radius: 8px; padding: 12px; text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px; }
+  .grid button:hover { border-color: #ff4fd8; background: #2a1950; }
+  .grid button:active { transform: translateY(1px); }
+  .grid button span { font-weight: 700; font-size: 15px; }
+  .grid button small { color: #b9a8d6; font-size: 12px; min-height: 14px; }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 data-es="RPS RETRO · SONIDOS" data-en="RPS RETRO · SOUNDS">RPS RETRO · SONIDOS</h1>
+      <p class="lead" data-es="Efectos de sonido generados en código (estilo chiptune, sin archivos). Pulsa cada uno para escucharlo. Con auriculares se oye cómo el giro de la nave cruza de un lado a otro." data-en="Sound effects generated in code (chiptune style, no audio files). Press each one to listen. With headphones you can hear the ship turn cross from one side to the other.">Efectos de sonido generados en código (estilo chiptune, sin archivos). Pulsa cada uno para escucharlo. Con auriculares se oye cómo el giro de la nave cruza de un lado a otro.</p>
+    </div>
+    <button id="lang" onclick="toggleLanguage()">English</button>
+  </header>
+  <label class="vol"><span data-es="Volumen" data-en="Volume">Volumen</span> <input id="vol" type="range" min="0" max="1" step="0.05" value="0.8"></label>
+
+    <section>
+      <h2 data-es="1. Fin de partida y progreso" data-en="1. End of match and progress">1. Fin de partida y progreso</h2>
+      <div class="grid">
+        <button onclick="play('victory')"><span data-es="▶ Victoria" data-en="▶ Victory">▶ Victoria</span><small data-es="Pantalla final cuando ganas" data-en="End screen when you win">Pantalla final cuando ganas</small></button>
+        <button onclick="play('defeat')"><span data-es="▶ Derrota" data-en="▶ Defeat">▶ Derrota</span><small data-es="Pantalla final cuando pierdes" data-en="End screen when you lose">Pantalla final cuando pierdes</small></button>
+        <button onclick="play('levelUp')"><span data-es="▶ Nivel superado" data-en="▶ Level up">▶ Nivel superado</span><small data-es="Modo Historia: sector asegurado" data-en="Story mode: sector secured">Modo Historia: sector asegurado</small></button>
+        <button onclick="play('achievement')"><span data-es="▶ Logro" data-en="▶ Achievement">▶ Logro</span><small data-es="Aviso de logro desbloqueado" data-en="Achievement unlocked notice">Aviso de logro desbloqueado</small></button>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-es="2. Combate" data-en="2. Combat">2. Combate</h2>
+      <div class="grid">
+        <button onclick="countdown()"><span data-es="▶ Cuenta atrás" data-en="▶ Countdown">▶ Cuenta atrás</span><small data-es="Los 3 últimos segundos para elegir (tic, tic, TIC)" data-en="Last 3 seconds to choose (tick, tick, TICK)">Los 3 últimos segundos para elegir (tic, tic, TIC)</small></button>
+        <button onclick="play('rivalReady')"><span data-es="▶ Rival listo" data-en="▶ Rival ready">▶ Rival listo</span><small data-es="La máquina o el rival online ya eligió" data-en="The CPU or the online rival has chosen">La máquina o el rival online ya eligió</small></button>
+        <button onclick="play('heartLost')"><span data-es="▶ Pierdes un corazón" data-en="▶ Heart lost">▶ Pierdes un corazón</span><small data-es="En el choque de manos, al perder una vida" data-en="At the hand clash, when you lose a life">En el choque de manos, al perder una vida</small></button>
+        <button onclick="play('streak', { level: 2 })"><span data-es="▶ Racha x2" data-en="▶ Streak x2">▶ Racha x2</span><small data-es="Insignia de racha de victorias" data-en="Win streak badge">Insignia de racha de victorias</small></button>
+        <button onclick="play('streak', { level: 3 })"><span data-es="▶ Racha x3" data-en="▶ Streak x3">▶ Racha x3</span><small data-es="Cada racha suena más aguda" data-en="Each streak sounds higher">Cada racha suena más aguda</small></button>
+        <button onclick="play('streak', { level: 5 })"><span data-es="▶ Racha x5" data-en="▶ Streak x5">▶ Racha x5</span><small data-es="" data-en=""></small></button>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-es="3. Interfaz" data-en="3. Interface">3. Interfaz</h2>
+      <div class="grid">
+        <button onclick="play('confirm')"><span data-es="▶ Confirmar" data-en="▶ Confirm">▶ Confirmar</span><small data-es="GUARDAR PERFIL, ENVIAR comentario" data-en="CONFIRM PROFILE, SEND feedback">GUARDAR PERFIL, ENVIAR comentario</small></button>
+        <button onclick="play('back')"><span data-es="▶ Volver" data-en="▶ Back">▶ Volver</span><small data-es="VOLVER en opciones, logros, voz y online; borrar en el teclado" data-en="BACK in options, stats, voice and online; delete on the keypad">VOLVER en opciones, logros, voz y online; borrar en el teclado</small></button>
+        <button onclick="play('switchOn')"><span data-es="▶ Interruptor ON" data-en="▶ Switch ON">▶ Interruptor ON</span><small data-es="Activar una opción" data-en="Turning an option on">Activar una opción</small></button>
+        <button onclick="play('switchOff')"><span data-es="▶ Interruptor OFF" data-en="▶ Switch OFF">▶ Interruptor OFF</span><small data-es="Desactivar una opción" data-en="Turning an option off">Desactivar una opción</small></button>
+        <button onclick="play('arrow')"><span data-es="▶ Flechas" data-en="▶ Arrows">▶ Flechas</span><small data-es="Planeta, avatar, especie, dificultad, idioma..." data-en="Planet, avatar, species, difficulty, language...">Planeta, avatar, especie, dificultad, idioma...</small></button>
+        <button onclick="play('error')"><span data-es="▶ Error" data-en="▶ Error">▶ Error</span><small data-es="Servidor online caído, comentario vacío" data-en="Online server down, empty feedback">Servidor online caído, comentario vacío</small></button>
+        <button onclick="typingDemo()"><span data-es="▶ Escribir" data-en="▶ Typing">▶ Escribir</span><small data-es="Cada letra del nombre y cada número del código de sala" data-en="Each letter of the name and each digit of the room code">Cada letra del nombre y cada número del código de sala</small></button>
+        <button onclick="play('panelOpen')"><span data-es="▶ Abrir panel" data-en="▶ Panel opens">▶ Abrir panel</span><small data-es="Comentarios, novedades, aviso de versión nueva" data-en="Feedback, what's new, new version notice">Comentarios, novedades, aviso de versión nueva</small></button>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-es="4. El fondo (la nave)" data-en="4. The background (the ship)">4. El fondo (la nave)</h2>
+      <div class="grid">
+        <button onclick="play('shipTurn', { direction: 1 })"><span data-es="▶ Giro a la derecha" data-en="▶ Turn right">▶ Giro a la derecha</span><small data-es="Al entrar en perfil, opciones, logros, online..." data-en="Opening profile, options, stats, online...">Al entrar en perfil, opciones, logros, online...</small></button>
+        <button onclick="play('shipTurn', { direction: -1 })"><span data-es="▶ Giro a la izquierda" data-en="▶ Turn left">▶ Giro a la izquierda</span><small data-es="Al volver al menú" data-en="Going back to the menu">Al volver al menú</small></button>
+        <button onclick="play('boost')"><span data-es="▶ Acelerón" data-en="▶ Boost">▶ Acelerón</span><small data-es="Ganas una ronda: la nave acelera" data-en="You win a round: the ship speeds up">Ganas una ronda: la nave acelera</small></button>
+        <button onclick="play('pushBack')"><span data-es="▶ Retroceso" data-en="▶ Push back">▶ Retroceso</span><small data-es="Pierdes una ronda: el golpe empuja la nave" data-en="You lose a round: the hit pushes the ship back">Pierdes una ronda: el golpe empuja la nave</small></button>
+      </div>
+    </section>
+<script>
+/**
+ * Chiptune sound effects generated in code (Web Audio, no files).
+ *
+ * Each sound is a function (ctx, out, options) that schedules oscillators and noise on
+ * the AudioContext `ctx`, connected to the node `out`, and returns its length in seconds.
+ * The game plays them through Phaser's sound manager (mute and effects volume apply);
+ * the sound test page plays them straight to the speakers.
+ */
+
+/** Frequency of a note name such as 'C5', 'F#4' or 'Bb3' (A4 = 440 Hz). */
+function noteFreq(name) {
+    const match = /^([A-G])([#b]?)(-?\d)$/.exec(name);
+    if (!match) throw new Error(`Bad note: ${name}`);
+    const steps = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 }[match[1]];
+    const accidental = match[2] === '#' ? 1 : match[2] === 'b' ? -1 : 0;
+    const octave = Number(match[3]) - 4;
+    return 440 * Math.pow(2, (steps + accidental + octave * 12) / 12);
+}
+
+const freqOf = (f) => (typeof f === 'string' ? noteFreq(f) : f);
+
+/**
+ * One oscillator note with a quick attack and a decay.
+ * @param {AudioContext} ctx
+ * @param {AudioNode} out
+ * @param {{ type?: OscillatorType, freq: number | string, to?: number | string, at?: number,
+ *           dur: number, vol?: number, attack?: number, vibrato?: number }} n
+ */
+function tone(ctx, out, n) {
+    const start = ctx.currentTime + (n.at || 0);
+    const end = start + n.dur;
+    const osc = ctx.createOscillator();
+    osc.type = n.type || 'square';
+    osc.frequency.setValueAtTime(freqOf(n.freq), start);
+    if (n.to) osc.frequency.exponentialRampToValueAtTime(freqOf(n.to), end);
+    if (n.vibrato) {
+        const lfo = ctx.createOscillator();
+        const depth = ctx.createGain();
+        lfo.frequency.value = 6;
+        depth.gain.value = n.vibrato;
+        lfo.connect(depth).connect(osc.frequency);
+        lfo.start(start);
+        lfo.stop(end);
+    }
+    const gain = ctx.createGain();
+    const vol = n.vol ?? 0.2;
+    const attack = n.attack ?? 0.005;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(vol, start + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    osc.connect(gain).connect(out);
+    osc.start(start);
+    osc.stop(end + 0.02);
+    return (n.at || 0) + n.dur;
+}
+
+/**
+ * A burst of filtered noise (hits, whooshes, clicks).
+ * @param {AudioContext} ctx
+ * @param {AudioNode} out
+ * @param {{ at?: number, dur: number, vol?: number, filter?: BiquadFilterType,
+ *           freq: number, to?: number, q?: number, attack?: number, pan?: [number, number] }} n
+ */
+function noise(ctx, out, n) {
+    const start = ctx.currentTime + (n.at || 0);
+    const end = start + n.dur;
+    const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (n.dur + 0.05)), ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = n.filter || 'bandpass';
+    filter.Q.value = n.q ?? 1;
+    filter.frequency.setValueAtTime(n.freq, start);
+    if (n.to) filter.frequency.exponentialRampToValueAtTime(n.to, end);
+    const gain = ctx.createGain();
+    const vol = n.vol ?? 0.2;
+    const attack = n.attack ?? 0.005;
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.exponentialRampToValueAtTime(vol, start + attack);
+    gain.gain.exponentialRampToValueAtTime(0.0001, end);
+    let node = src.connect(filter).connect(gain);
+    if (n.pan && ctx.createStereoPanner) {
+        const panner = ctx.createStereoPanner();
+        panner.pan.setValueAtTime(n.pan[0], start);
+        panner.pan.linearRampToValueAtTime(n.pan[1], end);
+        node = node.connect(panner);
+    }
+    node.connect(out);
+    src.start(start);
+    src.stop(end + 0.05);
+    return (n.at || 0) + n.dur;
+}
+
+/**
+ * A little melody: notes one after another at a tempo, with an optional bass line.
+ * @param {AudioContext} ctx
+ * @param {AudioNode} out
+ * @param {{ notes: [string, number][], bass?: [string, number][], beat: number,
+ *           type?: OscillatorType, vol?: number, at?: number }} m
+ *   Each note is [name, beats]; '-' is a rest.
+ */
+function melody(ctx, out, m) {
+    const play = (line, opts) => {
+        let t = m.at || 0;
+        for (const [name, beats] of line) {
+            const dur = beats * m.beat;
+            if (name !== '-') tone(ctx, out, { ...opts, freq: name, at: t, dur: dur * 0.95 });
+            t += dur;
+        }
+        return t;
+    };
+    const end = play(m.notes, { type: m.type || 'square', vol: m.vol ?? 0.16, attack: 0.01 });
+    if (m.bass) play(m.bass, { type: 'triangle', vol: (m.vol ?? 0.16) * 1.4, attack: 0.01 });
+    return end;
+}
+
+/** Every effect, by name. Options vary per sound (see each one). */
+const SYNTH_SFX = {
+    // ---------------------------------------------------------- end of match and progress
+
+    /** Victory fanfare (GAME OVER screen, you won). */
+    victory: (ctx, out) =>
+        melody(ctx, out, {
+            beat: 0.11,
+            vol: 0.11,
+            notes: [
+                ['G4', 1],
+                ['C5', 1],
+                ['E5', 1],
+                ['G5', 2],
+                ['E5', 1],
+                ['G5', 1],
+                ['C6', 6],
+            ],
+            bass: [
+                ['C3', 3],
+                ['G3', 3],
+                ['C3', 1],
+                ['E3', 1],
+                ['C4', 5],
+            ],
+        }),
+
+    /** Defeat tune (GAME OVER screen, you lost): slow and falling. */
+    defeat: (ctx, out) => {
+        const end = melody(ctx, out, {
+            beat: 0.2,
+            type: 'triangle',
+            vol: 0.13,
+            notes: [
+                ['G4', 1],
+                ['F#4', 1],
+                ['F4', 1],
+                ['E4', 4],
+            ],
+            bass: [
+                ['C3', 3],
+                ['C2', 4],
+            ],
+        });
+        tone(ctx, out, {
+            type: 'square',
+            freq: 'E4',
+            to: 'B3',
+            at: 0.6,
+            dur: 0.8,
+            vol: 0.05,
+            vibrato: 6,
+        });
+        return end;
+    },
+
+    /** Story level passed: quick rising arpeggio with a sparkle. */
+    levelUp: (ctx, out) => {
+        const notes = ['C5', 'E5', 'G5', 'C6', 'E6', 'G6'];
+        notes.forEach((freq, i) => tone(ctx, out, { freq, at: i * 0.06, dur: 0.12, vol: 0.14 }));
+        tone(ctx, out, { type: 'triangle', freq: 'C7', at: 0.36, dur: 0.5, vol: 0.1, vibrato: 20 });
+        return 0.9;
+    },
+
+    /** Achievement unlocked: three bright notes with an echo. */
+    achievement: (ctx, out) => {
+        ['G5', 'C6', 'E6'].forEach((freq, i) => {
+            tone(ctx, out, { freq, at: i * 0.08, dur: 0.18, vol: 0.14 });
+            tone(ctx, out, { freq, at: 0.3 + i * 0.08, dur: 0.18, vol: 0.05 }); // echo
+        });
+        tone(ctx, out, {
+            type: 'triangle',
+            freq: 'C7',
+            at: 0.16,
+            dur: 0.6,
+            vol: 0.06,
+            vibrato: 25,
+        });
+        return 0.8;
+    },
+
+    // ---------------------------------------------------------- combat
+
+    /** Countdown tick (last seconds). Option final: the last one, higher and longer. */
+    tick: (ctx, out, { final = false } = {}) =>
+        tone(ctx, out, {
+            freq: final ? 1320 : 880,
+            dur: final ? 0.12 : 0.05,
+            vol: final ? 0.14 : 0.1,
+        }),
+
+    /** The rival has chosen: soft two-note ping. */
+    rivalReady: (ctx, out) => {
+        tone(ctx, out, { type: 'triangle', freq: 'E6', dur: 0.08, vol: 0.12 });
+        return tone(ctx, out, { type: 'triangle', freq: 'B6', at: 0.07, dur: 0.16, vol: 0.12 });
+    },
+
+    /** A heart is lost: dry crunch falling down. */
+    heartLost: (ctx, out) => {
+        noise(ctx, out, { filter: 'lowpass', freq: 1800, to: 200, dur: 0.22, vol: 0.25 });
+        return tone(ctx, out, { freq: 320, to: 70, dur: 0.28, vol: 0.14 });
+    },
+
+    /** Win streak badge. Option level: 2, 3, 4... climbs higher each time. */
+    streak: (ctx, out, { level = 2 } = {}) => {
+        const root = noteFreq('C5') * Math.pow(2, (Math.min(level - 2, 5) / 12) * 2);
+        [1, 1.25, 1.5, 2].forEach((k, i) =>
+            tone(ctx, out, { freq: root * k, at: i * 0.05, dur: 0.1, vol: 0.12 })
+        );
+        return 0.35;
+    },
+
+    // ---------------------------------------------------------- interface
+
+    /** Confirm / go into a screen: blip going up. */
+    confirm: (ctx, out) => {
+        tone(ctx, out, { freq: 'A5', dur: 0.06, vol: 0.12 });
+        return tone(ctx, out, { freq: 'E6', at: 0.05, dur: 0.09, vol: 0.12 });
+    },
+
+    /** Back / cancel: blip going down. */
+    back: (ctx, out) => {
+        tone(ctx, out, { freq: 'E6', dur: 0.06, vol: 0.12 });
+        return tone(ctx, out, { freq: 'A5', at: 0.05, dur: 0.09, vol: 0.12 });
+    },
+
+    /** Switch turned on: rising slide. */
+    switchOn: (ctx, out) =>
+        tone(ctx, out, { type: 'triangle', freq: 500, to: 1000, dur: 0.1, vol: 0.18 }),
+
+    /** Switch turned off: falling slide. */
+    switchOff: (ctx, out) =>
+        tone(ctx, out, { type: 'triangle', freq: 1000, to: 500, dur: 0.1, vol: 0.18 }),
+
+    /** Selector arrows: very short, soft tick. */
+    arrow: (ctx, out) => tone(ctx, out, { type: 'triangle', freq: 1250, dur: 0.035, vol: 0.14 }),
+
+    /** Error (server down, empty message): two low buzzes. */
+    error: (ctx, out) => {
+        tone(ctx, out, { freq: 150, dur: 0.09, vol: 0.12 });
+        tone(ctx, out, { freq: 153, dur: 0.09, vol: 0.06, type: 'sawtooth' });
+        tone(ctx, out, { freq: 150, at: 0.13, dur: 0.12, vol: 0.12 });
+        return tone(ctx, out, { freq: 153, at: 0.13, dur: 0.12, vol: 0.06, type: 'sawtooth' });
+    },
+
+    /** A key typed in the name: tiny click with a slightly different pitch each time. */
+    typing: (ctx, out) =>
+        noise(ctx, out, {
+            filter: 'highpass',
+            freq: 2500 + Math.random() * 1500,
+            dur: 0.03,
+            vol: 0.14,
+            attack: 0.001,
+        }),
+
+    /** A panel opens (feedback, what's new...): soft rising whoosh. */
+    panelOpen: (ctx, out) =>
+        noise(ctx, out, { freq: 400, to: 2200, q: 2, dur: 0.25, vol: 0.7, attack: 0.08 }),
+
+    // ---------------------------------------------------------- background (the ship)
+
+    /** The ship turns on a screen change. Option direction: 1 = right, -1 = left. */
+    shipTurn: (ctx, out, { direction = 1 } = {}) =>
+        noise(ctx, out, {
+            freq: 300,
+            to: 1300,
+            q: 1.5,
+            dur: 0.9,
+            vol: 0.75,
+            attack: 0.35,
+            pan: [-0.7 * direction, 0.7 * direction],
+        }),
+
+    /** Speed-up after a won round: engine rising. */
+    boost: (ctx, out) => {
+        noise(ctx, out, {
+            filter: 'lowpass',
+            freq: 300,
+            to: 2400,
+            dur: 0.8,
+            vol: 0.3,
+            attack: 0.25,
+        });
+        return tone(ctx, out, {
+            type: 'sawtooth',
+            freq: 90,
+            to: 260,
+            dur: 0.8,
+            vol: 0.08,
+            attack: 0.2,
+        });
+    },
+
+    /** Pushed back after a lost round: low thud and a falling rush. */
+    pushBack: (ctx, out) => {
+        tone(ctx, out, { type: 'sine', freq: 110, to: 38, dur: 0.45, vol: 0.24 });
+        return noise(ctx, out, { filter: 'lowpass', freq: 2000, to: 150, dur: 0.9, vol: 0.14 });
+    },
+};
+
+
+let ctx = null;
+let master = null;
+function audio() {
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    master = ctx.createGain();
+    master.connect(ctx.destination);
+  }
+  master.gain.value = Number(document.getElementById('vol').value);
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function play(name, options) { audio(); SYNTH_SFX[name](ctx, master, options); }
+function countdown() {
+  play('tick');
+  setTimeout(() => play('tick'), 1000);
+  setTimeout(() => play('tick', { final: true }), 2000);
+}
+function typingDemo() {
+  for (let i = 0; i < 5; i++) setTimeout(() => play('typing'), i * 140);
+}
+let language = 'es';
+const LANG_BUTTON = { es: 'English', en: 'Español' };
+function toggleLanguage() {
+  language = language === 'es' ? 'en' : 'es';
+  document.documentElement.lang = language;
+  document.querySelectorAll('[data-es]').forEach((el) => { el.textContent = el.dataset[language]; });
+  document.getElementById('lang').textContent = LANG_BUTTON[language];
+}
+</script>
+</body>
+</html>

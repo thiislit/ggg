@@ -3,6 +3,7 @@ import { PIXEL_SKIN, addPixelFrame } from './PixelFrame.js';
 import { sparkBurst } from './ClashEffect.js';
 import { streakTier } from '../../managers/RoundStreak.js';
 import { t } from '../../managers/I18n.js';
+import { playSynth } from '../../managers/SynthSound.js';
 
 const BADGE_DEPTH = 1550;
 const W = 132;
@@ -65,6 +66,7 @@ export class StreakBadge {
     }
 
     pop(x, y, value, tier) {
+        playSynth(this.scene, 'streak', { level: value });
         const color = tierColor(tier);
         const colorStr = tier >= 2 ? CONFIG.PALETTE.GOLD_STR : CONFIG.THEME.primaryStr;
         const word = tier === 3 ? t('STREAK_UNSTOPPABLE') : tier === 2 ? t('STREAK_FIRE') : '';

@@ -10,6 +10,7 @@ import { t } from '../managers/I18n.js';
 import { playClash, resetClash, CLASH_HIT_MS } from './components/ClashEffect.js';
 import { ICON, addIconButton } from './components/PixelIcons.js';
 import { shakeCamera, flashCamera } from '../managers/Motion.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 /** Pixel size of the 16-bit screen frame (4-pixel border = 12 px). */
 const BORDER_PIXEL = 3;
@@ -418,6 +419,7 @@ export class CombatUI {
             p2Idle: p2Choice === -1,
             onHit: () => {
                 this.playImpactEffect(p1Result === 'WIN' ? 1.0 : 0.8);
+                if (p1Result === 'LOSE') playSynth(this.scene, 'heartLost');
                 this.updateHeartsUI(this.elements.p1Hearts, p1Health);
                 this.updateHeartsUI(this.elements.p2Hearts, p2Health);
             },

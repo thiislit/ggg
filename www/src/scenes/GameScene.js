@@ -312,7 +312,7 @@ export class GameScene extends Phaser.Scene {
         // At the moment of the clash the ship speeds up (round won) or is pushed back (round lost)
         const [playerLives, rivalLives] = [this.p1Health, this.p2Health];
         this.time.delayedCall(CLASH_HIT_MS, () =>
-            reactToRound(outcome.result, playerLives, rivalLives)
+            reactToRound(outcome.result, playerLives, rivalLives, this)
         );
 
         AudioManager.playSFX(this, outcome.sound);

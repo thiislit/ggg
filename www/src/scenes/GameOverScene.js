@@ -3,6 +3,7 @@ import { flushAchievementToasts } from '../ui/components/AchievementToast.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { RematchHandshake } from '../managers/RematchHandshake.js';
 import { t, tCount, displayName } from '../managers/I18n.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 export class GameOverScene extends Phaser.Scene {
     constructor() {
@@ -63,6 +64,10 @@ export class GameOverScene extends Phaser.Scene {
             titleText = isZorgWinner ? t('DEFEATED_BY') : t('WINNER');
             isWin = !isZorgWinner;
         }
+
+        // Result tune: level passed, victory or defeat
+        const tune = status === 'LEVEL_UP' ? 'levelUp' : isWin ? 'victory' : 'defeat';
+        this.time.delayedCall(250, () => playSynth(this, tune));
 
         this.add
             .text(width / 2, height * 0.25, titleText, {

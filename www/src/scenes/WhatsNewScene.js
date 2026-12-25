@@ -4,6 +4,7 @@ import { ASSET_KEYS } from '../constants/AssetKeys.js';
 import { RetroButton } from '../ui/components/RetroButton.js';
 import { PIXEL_SKIN, addPixelFrame } from '../ui/components/PixelFrame.js';
 import { t, tList } from '../managers/I18n.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 /**
  * WHAT'S NEW: window with the version's news, above the main menu.
@@ -16,6 +17,7 @@ export class WhatsNewScene extends Phaser.Scene {
 
     /** @param {{ entries?: { version: string, items: string[] }[] }} data */
     create(data) {
+        playSynth(this, 'panelOpen');
         const { width, height } = this.scale;
         const colors = CONFIG.THEME;
         const entries = data?.entries || [];

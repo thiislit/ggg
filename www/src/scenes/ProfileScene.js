@@ -21,6 +21,7 @@ import { t, tValue } from '../managers/I18n.js';
 import { createSpaceParallax } from '../ui/components/SpaceParallax.js';
 import { ICON, addIcon } from '../ui/components/PixelIcons.js';
 import { PROFILE_SECTIONS, profileLayout } from '../ui/ProfileLayout.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 export class ProfileScene extends Phaser.Scene {
     constructor() {
@@ -387,7 +388,9 @@ export class ProfileScene extends Phaser.Scene {
             }
         };
 
-        new RetroButton(this, centerX, btnY, btnText, colors.PRIMARY, btnAction);
+        new RetroButton(this, centerX, btnY, btnText, colors.PRIMARY, btnAction).setClickSound(
+            'confirm'
+        );
     }
 
     /** Section title: large, in the theme color, shrunk only if a language makes it too long. */
@@ -454,6 +457,7 @@ export class ProfileScene extends Phaser.Scene {
             document.body.appendChild(this.hiddenInput);
 
             this.hiddenInput.addEventListener('input', (e) => {
+                playSynth(this, 'typing');
                 let val = /** @type {HTMLInputElement} */ (e.target).value
                     .toUpperCase()
                     .replace(/[^A-Z0-9 ]/g, '');

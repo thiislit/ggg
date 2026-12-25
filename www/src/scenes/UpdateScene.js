@@ -5,6 +5,7 @@ import { RetroButton } from '../ui/components/RetroButton.js';
 import { PIXEL_SKIN, addPixelFrame, fitText } from '../ui/components/PixelFrame.js';
 import { t } from '../managers/I18n.js';
 import { UpdateCheck, runUpdateAction } from '../managers/UpdateCheck.js';
+import { playSynth } from '../managers/SynthSound.js';
 
 /**
  * "New version" window above the main menu (see managers/UpdateCheck.js).
@@ -19,6 +20,7 @@ export class UpdateScene extends Phaser.Scene {
 
     /** @param {{ latest: string, required: boolean, action: string | null }} data */
     create(data) {
+        playSynth(this, 'panelOpen');
         const { width, height } = this.scale;
         const colors = CONFIG.THEME;
         const { latest, required, action } = data;
