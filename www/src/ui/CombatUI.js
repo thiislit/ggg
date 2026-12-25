@@ -135,7 +135,12 @@ export class CombatUI {
                 yoyo: true,
             });
             this.scene.scene.launch('SettingsScene');
+            // Against the CPU the match waits while OPTIONS is open (otherwise the round
+            // timer runs out behind it). A real online round runs on both phones: no pause.
+            const pauseMatch = !this.scene.online?.controlsRounds;
+            if (pauseMatch) this.scene.scene.pause();
             this.scene.scene.get('SettingsScene').events.once('settings-closed', () => {
+                if (pauseMatch) this.scene.scene.resume();
                 this.scene.applyTheme();
             });
         });

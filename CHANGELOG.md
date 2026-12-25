@@ -9,7 +9,16 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 
 ### Added
 - RIVAL FILES, opened from STATS: a card for each CPU rival with your record against it. Beat a rival twice to reveal its personality (how it plays and a tip to beat it); a golden PERSONALITY REVEALED notice announces it.
-- The Android back button also closes STATS and RIVAL FILES.
+- The Android back button also closes STATS, RIVAL FILES, WHAT'S NEW, VOICE settings and the photo screen, and leaves the online lobby to the menu.
+
+### Fixed
+- Choosing a move before the CPU had picked its own lost the first round on the spot (and later rounds reused the CPU's previous move); the CPU now chooses at the latest when the round resolves, without seeing your move.
+- Losing a Quick Play match to any rival other than ZORG showed WINNER and played the victory tune (and a player named ZORG saw a defeat when winning).
+- Opening OPTIONS during a round against the CPU let the timer run out behind it; the match now waits.
+- VIBRATION off is respected everywhere (choosing a move, PLAY/NEXT and buttons still vibrated).
+- Story level 3: Zorg's base shakes again after your first won round (it never triggered).
+- Returning to the main menu restarted the whole space background (layers redrawn, rockets and UFOs cut short, DIM undone).
+- Two quick taps on main menu buttons could start two modes at once.
 
 ## [1.4.0] - 2026-12-24
 

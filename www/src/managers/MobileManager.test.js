@@ -131,6 +131,42 @@ describe('MobileManager', () => {
             expect(mockSettingsScene.scene.stop).toHaveBeenCalledTimes(1);
         });
 
+        it('closes the overlays on top (stats, rival files, news) and goes back to them', () => {
+            ['StatsScene', 'RivalsScene', 'WhatsNewScene', 'FeedbackScene'].forEach((key) => {
+                const overlay = { scene: { key, stop: jest.fn() } };
+                mockGame.scene.getScenes.mockReturnValueOnce([
+                    { scene: { key: 'MainMenuScene' } },
+                    overlay,
+                ]);
+                backButtonCallback();
+                expect(overlay.scene.stop).toHaveBeenCalledTimes(1);
+            });
+            expect(mockCapacitorApp.exitApp).not.toHaveBeenCalled();
+        });
+
+        it('closes VOICE settings telling OPTIONS, and the photo screen like its CANCEL', () => {
+            const voice = {
+                scene: { key: 'VoiceSettingsScene', stop: jest.fn() },
+                events: { emit: jest.fn() },
+            };
+            mockGame.scene.getScenes.mockReturnValueOnce([voice]);
+            backButtonCallback();
+            expect(voice.events.emit).toHaveBeenCalledWith('voice-settings-closed');
+            expect(voice.scene.stop).toHaveBeenCalledTimes(1);
+
+            const photo = { scene: { key: 'PhotoScene' }, close: jest.fn() };
+            mockGame.scene.getScenes.mockReturnValueOnce([photo]);
+            backButtonCallback();
+            expect(photo.close).toHaveBeenCalledTimes(1);
+        });
+
+        it('leaves the online lobby to the main menu', () => {
+            const lobby = { scene: { key: 'OnlineLobbyScene', start: jest.fn() } };
+            mockGame.scene.getScenes.mockReturnValueOnce([lobby]);
+            backButtonCallback();
+            expect(lobby.scene.start).toHaveBeenCalledWith('MainMenuScene');
+        });
+
         it('should start MainMenuScene from GameScene', () => {
             const mockGameScene = { scene: { key: 'GameScene', start: jest.fn() } };
             mockGame.scene.getScenes.mockReturnValueOnce([mockGameScene]);

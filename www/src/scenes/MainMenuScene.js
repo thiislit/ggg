@@ -21,14 +21,16 @@ export class MainMenuScene extends Phaser.Scene {
     }
 
     async create() {
+        this.menuBusy = false; // the scene object is reused: a new visit starts unlocked
         UpdateCheck.check(); // read version.json in the background, used after WHAT'S NEW
         RoundStreak.reset(); // the round streak is per game session
         // Back in the menu, the background is space only (no campaign galaxy or black hole)
         /** @type {any} */ (this.scene.get('BackgroundScene'))?.changeBackground?.(null);
         const { width, height } = this.scale;
 
-        // Background (launched by SplashScene)
-        this.scene.launch('BackgroundScene');
+        // Background (launched by SplashScene). Launching it again would restart it on every
+        // visit: the layers redrawn, rockets and UFOs cut short, the DIM setting undone
+        if (!this.scene.isActive('BackgroundScene')) this.scene.launch('BackgroundScene');
         this.scene.sendToBack('BackgroundScene');
 
         this.cameras.main.setBackgroundColor('rgba(0,0,0,0)');
@@ -295,10 +297,9 @@ export class MainMenuScene extends Phaser.Scene {
                     duration: 50,
                     yoyo: true,
                     repeat: 2,
-                    onComplete: () => {
-                        this.menuBusy = false;
-                        action();
-                    },
+                    // Stays locked: every menu button leaves the screen, and a second tap
+                    // during the exit fade would start another mode on top of this one
+                    onComplete: () => action(),
                 });
             },
             scale

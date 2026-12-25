@@ -3,6 +3,7 @@ import { CONFIG } from '../../data/config.js';
 import { AudioManager } from '../../managers/AudioManager.js';
 import { PIXEL_SKIN, DEFAULT_PIXEL, addPixelFrame, labelStyleFor, fitText } from './PixelFrame.js';
 import { playSynth } from '../../managers/SynthSound.js';
+import { vibrate } from '../../managers/Vibration.js';
 
 const WIDTH = 304;
 const HEIGHT = 72;
@@ -120,7 +121,7 @@ export class RetroButton extends Phaser.GameObjects.Container {
     onDown() {
         if (this.clickSound) playSynth(this.scene, this.clickSound);
         else AudioManager.playSFX(this.scene, 'sfx_button');
-        if (navigator.vibrate) navigator.vibrate(20);
+        vibrate(20);
 
         if (this.skin) {
             this.setPressed(true);

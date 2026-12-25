@@ -58,11 +58,11 @@ export class GameOverScene extends Phaser.Scene {
             mainText = isWin ? t('RESULT_WIN') : t('RESULT_LOSE');
             color = isWin ? CONFIG.PALETTE.WIN_STR : CONFIG.PALETTE.DANGER_STR;
         } else {
-            // Quick mode (previous logic)
-            const isZorgWinner = winner === 'ZORG';
-            color = isZorgWinner ? CONFIG.PALETTE.LOSE_STR : CONFIG.THEME.primaryStr;
-            titleText = isZorgWinner ? t('DEFEATED_BY') : t('WINNER');
-            isWin = !isZorgWinner;
+            // Quick Play: the real result from GameScene (any rival can win, not only ZORG,
+            // and the player may even be called ZORG)
+            isWin = typeof data.isWin === 'boolean' ? data.isWin : winner !== 'ZORG';
+            color = isWin ? CONFIG.THEME.primaryStr : CONFIG.PALETTE.LOSE_STR;
+            titleText = isWin ? t('WINNER') : t('DEFEATED_BY');
         }
 
         // Result tune: level passed, victory or defeat

@@ -40,6 +40,15 @@ export const MobileManager = {
             } else if (key === 'FeedbackScene' || key === 'StatsScene' || key === 'RivalsScene') {
                 // Overlays on top of another screen: close and go back to it
                 currentScene.scene.stop();
+            } else if (key === 'WhatsNewScene') {
+                currentScene.scene.stop();
+            } else if (key === 'VoiceSettingsScene') {
+                currentScene.events.emit('voice-settings-closed');
+                currentScene.scene.stop();
+            } else if (key === 'PhotoScene') {
+                /** @type {any} */ (currentScene).close(); // same as its CANCEL: back to the profile
+            } else if (key === 'OnlineLobbyScene') {
+                currentScene.scene.start('MainMenuScene'); // its shutdown closes the room
             } else if (key === 'SettingsScene') {
                 currentScene.events.emit('settings-closed');
                 currentScene.scene.stop();

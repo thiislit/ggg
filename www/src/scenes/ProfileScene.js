@@ -245,7 +245,7 @@ export class ProfileScene extends Phaser.Scene {
         inputBg.on('pointerdown', triggerEdit);
 
         // Clear the input when leaving
-        this.events.on('shutdown', () => {
+        this.events.once('shutdown', () => {
             if (this.hiddenInput) {
                 this.hiddenInput.remove();
                 this.hiddenInput = null;

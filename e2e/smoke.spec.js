@@ -56,8 +56,11 @@ test.describe('RPS Retro in the browser', () => {
             p1: s.p1Health,
             p2: s.p2Health,
             moves: s.roundHistory.map((round) => round.player),
+            cpuMoves: s.roundHistory.map((round) => round.cpu),
         }));
         expect(after.moves).toEqual([0]); // the AI remembers the round
+        // Tapping right away: the CPU still has a real move (it chooses at the latest when the round resolves)
+        expect([0, 1, 2]).toContain(after.cpuMoves[0]);
         // Won, lost or drew: at most one life less in total
         expect(after.p1 + after.p2).toBeGreaterThanOrEqual(5);
     });

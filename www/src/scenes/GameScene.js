@@ -12,6 +12,7 @@ import { TutorialManager } from '../managers/TutorialManager.js';
 import { ChoiceControls } from '../ui/components/ChoiceControls.js';
 import { resolvePlayerAvatar } from '../managers/CustomAvatar.js';
 import { StatsManager } from '../managers/StatsManager.js';
+import { vibrate } from '../managers/Vibration.js';
 import { RoundStreak } from '../managers/RoundStreak.js';
 import { StreakBadge } from '../ui/components/StreakBadge.js';
 import { CLASH_HIT_MS } from '../ui/components/ClashEffect.js';
@@ -128,6 +129,7 @@ export class GameScene extends Phaser.Scene {
         this.activeBubbles = [];
 
         this.fatalityManager = new FatalityManager(this);
+        this.shake.stop(); // the shake outlives the scene: drop one left by a match quit midway
         this.ui.resetAIIndicator(); // the indicator starts red
 
         AudioManager.playMusic(this, ASSET_KEYS.AUDIO.MUSIC_BGM, { volume: 0.5 });
@@ -226,10 +228,11 @@ export class GameScene extends Phaser.Scene {
             this.online.onRoundStarted();
         } else {
             // The AI picks its move at a random moment in the first 3 seconds
-            this.time.delayedCall(Phaser.Math.Between(100, 3000), () => {
-                this.cpuChoiceThisRound = this.getCpuChoice();
-                this.ui.updateAIIndicator(CONFIG.COLORS.AI_READY_GREEN);
-            });
+            // (or right when the round resolves, if the player was faster)
+            this.cpuChoiceThisRound = null;
+            this.cpuPickTimer = this.time.delayedCall(Phaser.Math.Between(100, 3000), () =>
+                this.pickCpuChoice()
+            );
         }
 
         this.setState(GAME_STATE.COUNTDOWN);
@@ -254,7 +257,7 @@ export class GameScene extends Phaser.Scene {
         this.ui.stopTimer();
 
         AudioManager.playSFX(this, CHOICE_SFX[index]);
-        if (navigator.vibrate) navigator.vibrate(20);
+        vibrate(20);
 
         // Feedback on the chosen button
         const btn = this.p1Buttons[index];
@@ -280,11 +283,28 @@ export class GameScene extends Phaser.Scene {
     }
 
     /**
+     * The AI chooses this round's move (once per round). It only reads the previous
+     * rounds, so choosing late never lets it see the player's current move.
+     */
+    pickCpuChoice() {
+        if (this.cpuChoiceThisRound !== null && this.cpuChoiceThisRound !== undefined) return;
+        this.cpuPickTimer?.remove(false);
+        this.cpuPickTimer = null;
+        this.cpuChoiceThisRound = this.getCpuChoice();
+        this.ui.updateAIIndicator(CONFIG.COLORS.AI_READY_GREEN);
+    }
+
+    /**
      * Both moves are known: "Rock, Paper, Scissors... Shoot!" and then the result.
      * @param {number} playerChoice 0–2, or -1 if time ran out
-     * @param {number} [rivalChoice] AI: the stored choice · online: the rival's revealed move
+     * @param {number} [rivalChoice] online: the rival's revealed move (AI: left out)
      */
-    resolveRound(playerChoice, rivalChoice = this.cpuChoiceThisRound) {
+    resolveRound(playerChoice, rivalChoice) {
+        if (rivalChoice === undefined) {
+            // Against the AI: if the player chose before it did, it chooses now
+            this.pickCpuChoice();
+            rivalChoice = this.cpuChoiceThisRound;
+        }
         this.setState(GAME_STATE.LOCKED); // in case it comes from the timer
         this.ui.stopTimer();
         this.ui.animateResolutionShake(this.isPlayerRight, () => {
@@ -316,9 +336,7 @@ export class GameScene extends Phaser.Scene {
         );
 
         AudioManager.playSFX(this, outcome.sound);
-        if (outcome.playerHealthChange < 0 && DataManager.isVibrateEnabled() && navigator.vibrate) {
-            navigator.vibrate(100);
-        }
+        if (outcome.playerHealthChange < 0) vibrate(100);
 
         // The CPU reacts (its WIN is the player's LOSE)
         const cpuReaction = { WIN: 'LOSE', LOSE: 'WIN' }[outcome.result] || 'DRAW';
@@ -342,11 +360,13 @@ export class GameScene extends Phaser.Scene {
     /** After the result animation: fatality if someone ran out of lives, otherwise NEXT. */
     afterRoundResult(result, p1, p2) {
         // Story level 3: after the first won round Zorg's base starts collapsing
+        // (rounds won in THIS match: winsInRow counts matches and is 0 until the level is passed)
+        const roundsWon = this.roundHistory.filter((round) => round.result === 'WIN').length;
         if (
             result === 'WIN' &&
+            roundsWon === 1 &&
             CampaignManager.isActive() &&
-            CampaignManager.state.currentLevel === 3 &&
-            CampaignManager.state.winsInRow === 1
+            CampaignManager.state.currentLevel === 3
         ) {
             this.shake.start();
         }
@@ -372,9 +392,7 @@ export class GameScene extends Phaser.Scene {
         this.streakBadge.hide();
         this.setState(GAME_STATE.FATALITY);
 
-        if (DataManager.isVibrateEnabled() && navigator.vibrate) {
-            navigator.vibrate([200, 50, 200]);
-        }
+        vibrate([200, 50, 200]);
 
         // Hide the HUD for the fatality
         const els = this.ui.elements;
@@ -445,7 +463,7 @@ export class GameScene extends Phaser.Scene {
         this.nextRondaBtn.on('pointerdown', () => {
             AudioManager.playSFX(this, ASSET_KEYS.AUDIO.SFX_BUTTON);
             this.nextRondaBtn.setScale(0.9);
-            if (navigator.vibrate) navigator.vibrate(20);
+            vibrate(20);
         });
         this.nextRondaBtn.on('pointerup', () => {
             if (this.currentState !== GAME_STATE.IDLE) return; // prevents double taps

@@ -95,6 +95,8 @@ export class EpilogueScene extends Phaser.Scene {
             .setDepth(3000);
         this.tweens.add({ targets: this.tapText, alpha: 1, duration: 500, yoyo: true, repeat: -1 });
 
+        // Scene events outlive the visit: drop the previous one (the story can be finished again)
+        this.events.off('dialogue-typing-complete');
         this.events.on('dialogue-typing-complete', () => {
             this.isTyping = false;
             this.tapText.setAlpha(1);
