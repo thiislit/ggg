@@ -4,6 +4,16 @@
  */
 export const WHATS_NEW = [
     {
+        version: '1.4.0',
+        items: [
+            'TILT YOUR PHONE: IT IS A WINDOW TO SPACE',
+            'EVERY RIVAL HAS A PERSONALITY: FIND IT AND BEAT IT',
+            'NEW CHIPTUNE SOUNDS ALL OVER THE GAME',
+            'A BIGGER, CLEARER PROFILE SCREEN',
+            'SEND US IDEAS OR BUGS: OPTIONS > FEEDBACK',
+        ],
+    },
+    {
         version: '1.3.0',
         items: [
             'NEW VIEW: A PIXEL-ART UNIVERSE SLIDES BY ON EVERY SCREEN',

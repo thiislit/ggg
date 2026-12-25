@@ -98,6 +98,29 @@ function noteFreq(name) {
 const freqOf = (f) => (typeof f === 'string' ? noteFreq(f) : f);
 
 /**
+ * Every sound starts this many seconds from now. Scheduling for "right now" cuts the
+ * attack (a click) when the phone is busy and the audio thread is already a bit ahead.
+ */
+const LOOKAHEAD = 0.03;
+
+/** Seconds of white noise shared by every noise sound (made once per audio context). */
+const NOISE_SECONDS = 2;
+/** @type {WeakMap<BaseAudioContext, AudioBuffer>} */
+const noiseBuffers = new WeakMap();
+
+/** The shared noise buffer: filling a new one on every sound made the game stutter. */
+function sharedNoise(ctx) {
+    let buffer = noiseBuffers.get(ctx);
+    if (!buffer) {
+        buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * NOISE_SECONDS), ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+        noiseBuffers.set(ctx, buffer);
+    }
+    return buffer;
+}
+
+/**
  * One oscillator note with a quick attack and a decay.
  * @param {AudioContext} ctx
  * @param {AudioNode} out
@@ -105,7 +128,7 @@ const freqOf = (f) => (typeof f === 'string' ? noteFreq(f) : f);
  *           dur: number, vol?: number, attack?: number, vibrato?: number }} n
  */
 function tone(ctx, out, n) {
-    const start = ctx.currentTime + (n.at || 0);
+    const start = ctx.currentTime + LOOKAHEAD + (n.at || 0);
     const end = start + n.dur;
     const osc = ctx.createOscillator();
     osc.type = n.type || 'square';
@@ -140,13 +163,11 @@ function tone(ctx, out, n) {
  *           freq: number, to?: number, q?: number, attack?: number, pan?: [number, number] }} n
  */
 function noise(ctx, out, n) {
-    const start = ctx.currentTime + (n.at || 0);
+    const start = ctx.currentTime + LOOKAHEAD + (n.at || 0);
     const end = start + n.dur;
-    const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * (n.dur + 0.05)), ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     const src = ctx.createBufferSource();
-    src.buffer = buffer;
+    src.buffer = sharedNoise(ctx);
+    src.loop = true; // a random point of the shared noise, so it never sounds the same
     const filter = ctx.createBiquadFilter();
     filter.type = n.filter || 'bandpass';
     filter.Q.value = n.q ?? 1;
@@ -166,7 +187,7 @@ function noise(ctx, out, n) {
         node = node.connect(panner);
     }
     node.connect(out);
-    src.start(start);
+    src.start(start, Math.random() * NOISE_SECONDS);
     src.stop(end + 0.05);
     return (n.at || 0) + n.dur;
 }

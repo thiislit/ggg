@@ -7,13 +7,17 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-24
+
 ### Added
 - 19 chiptune sound effects generated in code: victory, defeat and level-up tunes, achievement, countdown ticks, rival ready, heart lost, win streak, confirm/back, switches on/off, selector arrows, error, typing, panels and the ship (turn, boost, push back). `docs/sound-test.html` (built with `npm run sounds:page`) plays them all, in Spanish or English.
+- `docs/play-store-release.md`: Google Play release kit (data safety answers, content questionnaires, ES/EN listing text, graphics and checklist).
 - Every CPU opponent has a personality that can be discovered and exploited: OCTAVIUS loves rock, MATEO loves scissors, ECHO copies your last move, RAPTOR hunts it, OSCAR cycles, MICHAEL keeps his move until he loses, and JOHN and ZORG read your habits. Their intro lines give a hint. The difficulty sets how much the personality shows; on HARD every opponent also reads your habits.
 - The phone is a window to space: tilting it (or moving the mouse) looks around, far space moving more than the asteroids near the glass. Opening a menu screen turns the ship, and in a match the ship speeds up on a won round, is pushed back on a lost one, goes faster in the decisive round and jumps when you win. LESS MOTION turns it all off.
 - FEEDBACK in OPTIONS: players write a bug or an idea and it reaches Sentry with the game version, language and platform (no name or profile).
 
 ### Changed
+- Privacy policy (ES/EN) explains the motion sensor (read only on the device, never sent) and states the game is aimed at players aged 13 and over.
 - Profile screen uses the whole height: bigger planet, name box, avatar and species, larger section titles in the theme color, and a dark panel behind each section. On short screens it shrinks to fit.
 - Online lobby errors tell apart "no internet" from "the online server is not answering", and are shown in a readable red.
 
@@ -89,7 +93,8 @@ release in the WHAT'S NEW screen (`www/src/data/WhatsNew.js`).
 ### Added
 - First complete version: Story mode with Captain Robert and Zorg (3 sectors and epilogue), Quick Play against CPU opponents, profiles, fatalities, dialogues and settings.
 
-[Unreleased]: https://github.com/thiislit/ggg/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/thiislit/ggg/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/thiislit/ggg/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/thiislit/ggg/compare/b6f91a4...v1.3.0
 [1.2.0]: https://github.com/thiislit/ggg/compare/28244e1...b6f91a4
 [1.1.0]: https://github.com/thiislit/ggg/compare/1710aba...28244e1

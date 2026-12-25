@@ -1,6 +1,6 @@
 {
   "name": "rps-retro",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "minimumVersion": "1.0.0",
   "description": "Juego retro de Piedra Papel o Tijera",
   "type": "module",
